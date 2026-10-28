@@ -9,7 +9,7 @@
   "password": {
     "title": "Password",
     "new": "New password",
-    "hint": "At least 8 characters.",
+    "hint": "8+ characters with upper and lower case letters and a number.",
     "change": "Change password",
     "changed": "Password updated"
   },
@@ -36,5 +36,22 @@
     "invalid": "That doesn’t look like a Hisabai backup.",
     "failed": "Restore failed. Your existing data is unchanged.",
     "rateLimited": "Too many restores. Try again later."
+  },
+  "security": {
+    "title": "Security",
+    "signOutAll": "Sign out of all devices",
+    "signOutAllHint": "Ends every active session on every device, including this one. Use it if you lost a phone or suspect someone else has access.",
+    "confirm": "Sign out of all devices?",
+    "recent": "Recent security activity",
+    "noEvents": "Nothing recorded yet.",
+    "events": {
+      "signup": "Account created",
+      "login": "Signed in",
+      "logout_all": "Signed out of all devices",
+      "password_changed": "Password changed",
+      "export": "Data exported",
+      "backup_download": "Backup downloaded",
+      "restore": "Backup restored"
+    }
   }
 }

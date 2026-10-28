@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useCallback, useState, useTransition } from "react";
 import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { signIn, signUp } from "./actions";
+import { TurnstileWidget } from "./turnstile-widget";
 import { signInSchema, signUpSchema } from "./schemas";
 
 type Values = { email: string; password: string; fullName?: string };
@@ -21,6 +22,9 @@ export function AuthForm({ mode, next }: { mode: "login" | "signup"; next?: stri
   const [showPassword, setShowPassword] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [confirmEmail, setConfirmEmail] = useState(false);
+  const [token, setToken] = useState("");
+  const [challenge, setChallenge] = useState(0);
+  const onToken = useCallback((t: string) => setToken(t), []);
 
   const {
     register,
@@ -34,7 +38,9 @@ export function AuthForm({ mode, next }: { mode: "login" | "signup"; next?: stri
   const onSubmit = (values: Values) => {
     setFormError(null);
     startTransition(async () => {
-      const result = isSignup ? await signUp(values) : await signIn(values, next);
+      const result = isSignup ? await signUp(values, token) : await signIn(values, next, token);
+      setChallenge((c) => c + 1); // tokens are single use
+      setToken("");
       if (result?.error) setFormError(result.error);
       if (result?.confirmEmail) setConfirmEmail(true);
     });
@@ -116,13 +122,15 @@ export function AuthForm({ mode, next }: { mode: "login" | "signup"; next?: stri
         </p>
       </div>
 
+      <TurnstileWidget onToken={onToken} resetKey={challenge} />
+
       {formError && (
         <p role="alert" className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">
           {t(formError)}
         </p>
       )}
 
-      <Button type="submit" size="lg" className="h-10 w-full text-sm" disabled={pending}>
+      <Button type="submit" size="lg" className="h-10 w-full text-sm" disabled={pending || (!!process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY && !token)}>
         {pending && <Loader2Icon className="size-4 animate-spin" aria-hidden="true" />}
         {isSignup ? t("signup.submit") : t("login.submit")}
       </Button>

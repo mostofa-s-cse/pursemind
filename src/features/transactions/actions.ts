@@ -36,8 +36,13 @@ export async function saveTransaction(id: string | null, input: unknown): Promis
 
   const res = id
     ? await supabase.from("transactions").update(row).eq("id", id).select("id").single()
-    : await supabase.from("transactions").insert({ ...row, user_id: user.id }).select("id").single();
+    : await supabase.from("transactions").insert({ ...row, user_id: user.id, client_request_id: v.requestId ?? null }).select("id").single();
 
+  // 23505 on client_request_id means this exact submission already went through: report success, create nothing.
+  if (res.error?.code === "23505" && v.requestId) {
+    refresh();
+    return { ok: true };
+  }
   if (res.error) return { ok: false, error: "errors.generic" };
   refresh();
   return { ok: true, data: { id: res.data.id } };

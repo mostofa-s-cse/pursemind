@@ -68,6 +68,44 @@ export type Database = {
           },
         ]
       }
+      audit_log: {
+        Row: {
+          created_at: string
+          event: string
+          id: number
+          ip: string | null
+          meta: Json
+          user_agent: string | null
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          event: string
+          id?: never
+          ip?: string | null
+          meta?: Json
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          event?: string
+          id?: never
+          ip?: string | null
+          meta?: Json
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "audit_log_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       budgets: {
         Row: {
           amount: number
@@ -601,6 +639,7 @@ export type Database = {
           account_id: string
           amount: number
           category_id: string | null
+          client_request_id: string | null
           created_at: string
           description: string | null
           id: string
@@ -619,6 +658,7 @@ export type Database = {
           account_id: string
           amount: number
           category_id?: string | null
+          client_request_id?: string | null
           created_at?: string
           description?: string | null
           id?: string
@@ -637,6 +677,7 @@ export type Database = {
           account_id?: string
           amount?: number
           category_id?: string | null
+          client_request_id?: string | null
           created_at?: string
           description?: string | null
           id?: string
@@ -692,6 +733,7 @@ export type Database = {
       transfers: {
         Row: {
           amount: number
+          client_request_id: string | null
           created_at: string
           description: string | null
           fee: number
@@ -703,6 +745,7 @@ export type Database = {
         }
         Insert: {
           amount: number
+          client_request_id?: string | null
           created_at?: string
           description?: string | null
           fee?: number
@@ -714,6 +757,7 @@ export type Database = {
         }
         Update: {
           amount?: number
+          client_request_id?: string | null
           created_at?: string
           description?: string | null
           fee?: number
@@ -804,10 +848,12 @@ export type Database = {
           p_description?: string
           p_fee?: number
           p_from: string
+          p_request_id?: string
           p_to: string
         }
         Returns: string
       }
+      health: { Args: never; Returns: number }
       net_worth_by_month: {
         Args: { p_months?: number }
         Returns: {
@@ -827,6 +873,15 @@ export type Database = {
       }
       restore_backup: { Args: { p: Json }; Returns: Json }
       seed_default_categories: { Args: { p_user: string }; Returns: undefined }
+      write_audit: {
+        Args: {
+          p_event: string
+          p_ip?: string
+          p_meta?: Json
+          p_user_agent?: string
+        }
+        Returns: undefined
+      }
     }
     Enums: {
       [_ in never]: never

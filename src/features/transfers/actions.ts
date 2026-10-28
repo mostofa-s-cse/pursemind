@@ -22,6 +22,7 @@ export async function createTransfer(input: unknown): Promise<ActionResult> {
     p_fee: v.fee,
     p_date: v.date,
     p_description: v.description ?? undefined,
+    p_request_id: v.requestId,
   });
   if (error) return { ok: false, error: "errors.generic" };
   refresh();

@@ -2,6 +2,8 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { getExportRows, type ExportRow } from "@/lib/data/report-data";
 import { today } from "@/lib/dates";
+import { audit } from "@/lib/security/audit";
+import { rateLimit, tooManyRequests } from "@/lib/security/rate-limit";
 
 export const runtime = "nodejs";
 
@@ -32,15 +34,16 @@ export async function GET(request: NextRequest) {
   } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
 
-  // Exports read a lot of rows, so they share the same DB-backed limiter as the AI endpoints.
-  const { data: allowed } = await supabase.rpc("check_rate_limit", { p_key: "export", p_limit: 20, p_window_seconds: 3600 });
-  if (allowed === false) return NextResponse.json({ error: "rate_limited" }, { status: 429 });
+  // Exports read a lot of rows, so they are throttled per user.
+  const limited = await rateLimit("export", user.id);
+  if (!limited.ok) return tooManyRequests(limited.retryAfter);
 
   const sp = request.nextUrl.searchParams;
   const format = sp.get("format") ?? "csv";
   const from = isDate(sp.get("from")) ? sp.get("from")! : `${today().slice(0, 4)}-01-01`;
   const to = isDate(sp.get("to")) ? sp.get("to")! : today();
   const rows = await getExportRows({ from, to });
+  await audit("export", { format, rows: rows.length });
   const name = `hisabai-${from}_to_${to}`;
 
   if (format === "csv") {

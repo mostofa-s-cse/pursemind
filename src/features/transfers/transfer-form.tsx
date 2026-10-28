@@ -49,6 +49,7 @@ function TransferForm({ accounts, locale, onDone }: { accounts: Account[]; local
       fee: "",
       date: today(),
       description: "",
+      requestId: crypto.randomUUID(),
     },
   });
   const { register, watch, setError, getValues, handleSubmit, formState: { errors } } = form;

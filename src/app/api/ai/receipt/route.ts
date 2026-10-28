@@ -33,7 +33,7 @@ const result = z.object({
 });
 
 export async function POST(request: NextRequest) {
-  const guard = await guardAi(20);
+  const guard = await guardAi(request, "aiReceipt");
   if (guard.error) return guard.error;
 
   const form = await request.formData().catch(() => null);

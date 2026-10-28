@@ -1,17 +1,21 @@
 import "server-only";
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { rateLimit, tooManyRequests, type Tier } from "@/lib/security/rate-limit";
+import { assertSameOrigin } from "@/lib/security/origin";
 
 /** Auth + per-user rate limit shared by every AI endpoint. Returns the client or an error response. */
-export async function guardAi(limit = 20) {
+export async function guardAi(request: Request, tier: Extract<Tier, "ai" | "aiChat" | "aiReceipt"> = "ai") {
+  const csrf = assertSameOrigin(request);
+  if (csrf) return { error: csrf };
   if (!process.env.ANTHROPIC_API_KEY) return { error: NextResponse.json({ error: "not_configured" }, { status: 503 }) };
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return { error: NextResponse.json({ error: "unauthorized" }, { status: 401 }) };
-  const { data: allowed } = await supabase.rpc("check_rate_limit", { p_key: "ai", p_limit: limit, p_window_seconds: 3600 });
-  if (allowed === false) return { error: NextResponse.json({ error: "rate_limited" }, { status: 429 }) };
+  const limited = await rateLimit(tier, user.id);
+  if (!limited.ok) return { error: tooManyRequests(limited.retryAfter) as NextResponse };
   return { supabase, user };
 }
 

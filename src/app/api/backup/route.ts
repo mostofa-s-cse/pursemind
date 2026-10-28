@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { today } from "@/lib/dates";
+import { audit } from "@/lib/security/audit";
 
 export const runtime = "nodejs";
 
@@ -28,6 +29,7 @@ export async function GET() {
     });
   }
 
+  await audit("backup_download");
   return new NextResponse(JSON.stringify(out), {
     headers: {
       "Content-Type": "application/json",

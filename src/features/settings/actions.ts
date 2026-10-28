@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireUser } from "@/lib/data/session";
+import { audit } from "@/lib/security/audit";
 import { fieldErrors } from "@/lib/validation";
 import type { ActionResult } from "@/types/domain";
 
@@ -21,7 +22,15 @@ export async function updateProfile(input: unknown): Promise<ActionResult> {
   return { ok: true };
 }
 
-const passwordSchema = z.object({ password: z.string().min(8, "validation.passwordShort").max(72) });
+const passwordSchema = z.object({
+  password: z
+    .string()
+    .min(8, "validation.passwordShort")
+    .max(72, "validation.passwordShort")
+    .regex(/[a-z]/, "validation.passwordShort")
+    .regex(/[A-Z]/, "validation.passwordShort")
+    .regex(/[0-9]/, "validation.passwordShort"),
+});
 
 export async function changePassword(input: unknown): Promise<ActionResult> {
   const parsed = passwordSchema.safeParse(input);
@@ -29,6 +38,7 @@ export async function changePassword(input: unknown): Promise<ActionResult> {
   const { supabase } = await requireUser();
   const { error } = await supabase.auth.updateUser({ password: parsed.data.password });
   if (error) return { ok: false, error: "errors.generic" };
+  await audit("password_changed");
   return { ok: true };
 }
 

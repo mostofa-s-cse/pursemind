@@ -6,7 +6,17 @@ export const signInSchema = z.object({
   password: z.string().min(8, "errors.weakPassword"),
 });
 
+// Sign-up and password changes require a stronger password; sign-in only checks length so older accounts still work.
+export const strongPassword = z
+  .string()
+  .min(8, "errors.weakPassword")
+  .max(72, "errors.weakPassword")
+  .regex(/[a-z]/, "errors.weakPassword")
+  .regex(/[A-Z]/, "errors.weakPassword")
+  .regex(/[0-9]/, "errors.weakPassword");
+
 export const signUpSchema = signInSchema.extend({
+  password: strongPassword,
   fullName: z.string().trim().min(1, "errors.nameRequired").max(80),
 });
 
@@ -14,3 +24,5 @@ export type SignInInput = z.infer<typeof signInSchema>;
 export type SignUpInput = z.infer<typeof signUpSchema>;
 
 export type AuthResult = { error?: string; confirmEmail?: boolean };
+
+export const turnstileField = z.string().max(2048).optional();

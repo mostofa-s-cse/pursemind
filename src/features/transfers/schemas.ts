@@ -9,6 +9,7 @@ export const transferSchema = z
     fee: nonNegativeMoney,
     date: isoDate,
     description: optionalText(200),
+    requestId: z.uuid().optional(),
   })
   .refine((v) => v.fromAccountId !== v.toAccountId, { path: ["toAccountId"], message: "validation.sameAccount" });
 

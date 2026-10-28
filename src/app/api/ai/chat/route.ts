@@ -18,7 +18,7 @@ export async function POST(request: NextRequest) {
   const parsed = body.safeParse(await request.json().catch(() => null));
   if (!parsed.success || parsed.data.messages.at(-1)?.role !== "user") return NextResponse.json({ error: "bad_request" }, { status: 400 });
 
-  const guard = await guardAi(40);
+  const guard = await guardAi(request, "aiChat");
   if (guard.error) return guard.error;
 
   const locale = localeFrom(request.cookies.get("i18next")?.value);

@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import { getT } from "@/i18n/server";
 import { PageHeader } from "@/components/shared/page-header";
 import { Panel } from "@/features/dashboard/stat-card";
-import { CategoryManager, DataBackup, PasswordForm, ProfileForm } from "@/features/settings/settings-forms";
+import { CategoryManager, DataBackup, PasswordForm, ProfileForm, SignOutEverywhere } from "@/features/settings/settings-forms";
 import { listCategories } from "@/lib/data/categories";
 import { getProfile, requireUser } from "@/lib/data/session";
+import { formatDate } from "@/lib/dates";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getT("common");
@@ -13,8 +14,12 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function SettingsPage() {
   const { t, lng } = await getT("settings");
-  const { user } = await requireUser();
-  const [profile, categories] = await Promise.all([getProfile(), listCategories()]);
+  const { user, supabase } = await requireUser();
+  const [profile, categories, { data: trail }] = await Promise.all([
+    getProfile(),
+    listCategories(),
+    supabase.from("audit_log").select("id, event, ip, created_at").order("created_at", { ascending: false }).limit(8),
+  ]);
 
   return (
     <div className="space-y-6">
@@ -28,6 +33,32 @@ export default async function SettingsPage() {
           <PasswordForm />
         </Panel>
       </div>
+      <Panel title={t("security.title")}>
+        <div className="space-y-5">
+          <div className="space-y-2">
+            <p className="text-sm text-muted-foreground">{t("security.signOutAllHint")}</p>
+            <SignOutEverywhere />
+          </div>
+          <div>
+            <h3 className="mb-2 text-sm font-medium">{t("security.recent")}</h3>
+            {trail?.length ? (
+              <ul className="divide-y rounded-xl border text-sm">
+                {trail.map((a) => (
+                  <li key={a.id} className="flex items-center justify-between gap-3 px-3 py-2.5">
+                    <span>{t(`security.events.${a.event}`)}</span>
+                    <span className="num text-xs text-muted-foreground">
+                      {formatDate(a.created_at, lng)}
+                      {a.ip && a.ip !== "unknown" ? ` · ${a.ip}` : ""}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-sm text-muted-foreground">{t("security.noEvents")}</p>
+            )}
+          </div>
+        </div>
+      </Panel>
       <Panel title={t("categories.title")}>
         <CategoryManager categories={categories} locale={lng} />
       </Panel>

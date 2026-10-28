@@ -29,7 +29,7 @@ export async function POST(request: NextRequest) {
   const parsed = body.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "bad_request" }, { status: 400 });
 
-  const guard = await guardAi(15);
+  const guard = await guardAi(request, "ai");
   if (guard.error) return guard.error;
   const { supabase, user } = guard;
 

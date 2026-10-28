@@ -43,6 +43,7 @@ const emptyValues = (accounts: Account[], d: Defaults = {}): TransactionFormInpu
   notes: "",
   receiptPath: "",
   isOutflow: false,
+  requestId: crypto.randomUUID(),
 });
 
 export function TransactionFormProvider({
@@ -85,6 +86,7 @@ export function TransactionFormProvider({
       notes: tx.notes ?? "",
       receiptPath: tx.receipt_url ?? "",
       isOutflow: tx.is_outflow,
+      requestId: undefined,
     });
     setNonce((n) => n + 1);
     setOpen(true);

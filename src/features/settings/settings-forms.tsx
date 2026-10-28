@@ -4,7 +4,7 @@ import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { useChangeLanguage, useT } from "next-i18next/client";
-import { DownloadIcon, Loader2Icon, PlusIcon, Trash2Icon, UploadIcon } from "lucide-react";
+import { DownloadIcon, Loader2Icon, LogOutIcon, PlusIcon, Trash2Icon, UploadIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
@@ -13,6 +13,7 @@ import { Field } from "@/components/shared/form";
 import { ConfirmButton } from "@/components/shared/confirm-button";
 import { cn } from "@/lib/utils";
 import type { Category } from "@/types/domain";
+import { signOutEverywhere } from "@/features/auth/actions";
 import { addCategory, changePassword, deleteCategory, updateProfile } from "./actions";
 
 type Errors = Record<string, string>;
@@ -252,5 +253,22 @@ export function DataBackup() {
         </DialogContent>
       </Dialog>
     </div>
+  );
+}
+
+export function SignOutEverywhere() {
+  const { t } = useT("settings");
+  return (
+    <form
+      action={signOutEverywhere}
+      onSubmit={(e) => {
+        if (!window.confirm(t("security.confirm"))) e.preventDefault();
+      }}
+    >
+      <Button type="submit" variant="outline" size="lg">
+        <LogOutIcon aria-hidden="true" />
+        {t("security.signOutAll")}
+      </Button>
+    </form>
   );
 }
