@@ -13,6 +13,8 @@ const schema = z
     NEXT_PUBLIC_SUPABASE_URL: z.url(),
     NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: z.string().min(10),
     NEXT_PUBLIC_SITE_URL: z.preprocess(blankToUndefined, z.url().default("http://localhost:3000")),
+    /** Shown on the Terms and Privacy pages. Server only; the pages are rendered on the server. */
+    CONTACT_EMAIL: optional(z.email()),
 
     ANTHROPIC_API_KEY: optional(z.string().min(10)),
     ANTHROPIC_MODEL: z.preprocess(blankToUndefined, z.string().min(3).default("claude-opus-5-5")),

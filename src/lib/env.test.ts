@@ -12,6 +12,11 @@ describe("env", () => {
     assert.equal(e.NEXT_PUBLIC_SITE_URL, "http://localhost:3000");
     assert.equal(e.UPSTASH_REDIS_REST_URL, undefined);
   });
+  it("validates the optional contact email", () => {
+    assert.equal(parseEnv({ ...base, CONTACT_EMAIL: "" }).CONTACT_EMAIL, undefined);
+    assert.equal(parseEnv({ ...base, CONTACT_EMAIL: "help@hisabai.app" }).CONTACT_EMAIL, "help@hisabai.app");
+    assert.throws(() => parseEnv({ ...base, CONTACT_EMAIL: "not an email" }), /CONTACT_EMAIL/);
+  });
   it("requires the Supabase settings", () => {
     assert.throws(() => parseEnv({}), /NEXT_PUBLIC_SUPABASE_URL/);
     assert.throws(() => parseEnv({ ...base, NEXT_PUBLIC_SUPABASE_URL: "not a url" }), /NEXT_PUBLIC_SUPABASE_URL/);

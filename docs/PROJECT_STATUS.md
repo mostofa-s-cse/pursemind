@@ -26,7 +26,7 @@ supabase status -o env          # API_URL + PUBLISHABLE_KEY go in .env.local (se
 pnpm dev                        # http://localhost:3000
 ```
 
-Checks (also run in CI): `pnpm exec tsc --noEmit`, `pnpm lint`, `pnpm test` (node:test unit tests for validation, cursor, env, session pool), `pnpm build`, `node scripts/check-i18n.mjs`. SQL contract tests (not in CI yet): `docker exec -i supabase_db_hisabai psql -U postgres -v ON_ERROR_STOP=1 -q < supabase/tests/queue.test.sql` and the same with `supabase/tests/storage.test.sql`.
+Checks (also run in CI): `pnpm exec tsc --noEmit`, `pnpm lint`, `pnpm test` (node:test unit tests for validation, cursor, env, session pool), `pnpm build`, `node scripts/check-i18n.mjs`. SQL contract tests (not in CI yet): `docker exec -i supabase_db_hisabai psql -U postgres -v ON_ERROR_STOP=1 -q < supabase/tests/queue.test.sql` and the same with `supabase/tests/storage.test.sql`. `supabase/tests/account-deletion.test.sql` must run as `-U supabase_admin -d postgres` (it needs `set role supabase_auth_admin`).
 
 Background worker (separate process; `pnpm worker:cleanup` runs the hourly file cleanup once; needs `SUPABASE_SERVICE_ROLE_KEY` from `supabase status -o env`, set in `.env.local`): `pnpm worker`. Without it, queued jobs wait (notifications go stale; nothing breaks). Env knobs: `WORKER_CONCURRENCY`, `WORKER_LEASE_SECONDS`. `AI_STUB=1` (web app and worker, dev only; the app refuses to build or start with it in production) returns canned text instead of calling Claude, to test the AI pipeline without an API key; test it against `next dev`, not `next start`.
 
@@ -44,7 +44,9 @@ Everything below was built and exercised in a browser unless marked otherwise.
 
 | Area | Route | Status |
 |---|---|---|
-| Auth (email + password, sign out, protected routes) | `/login` `/signup` | Done |
+| Auth (email + password, email confirmation, sign out, protected routes) | `/login` `/signup` | Done; confirmation verified with local Mailpit |
+| Password reset (emailed single-use link, validated `next` redirect) | `/forgot-password` `/reset-password` `/auth/callback` | Done, verified end to end |
+| Terms of Service and Privacy Policy (en/bn, public, linked from signup) | `/terms` `/privacy` | Done; plain-language draft, **have a lawyer review before launch** |
 | Dashboard (balance, income, expense, savings, budget, charts, health score, period filters) | `/dashboard` | Done |
 | Accounts and wallets, archive, delete, balance history | `/accounts`, `/accounts/[id]` | Done |
 | Transactions CRUD, search, filters, sort, pagination, receipt upload | `/transactions` + global add dialog | Done |
@@ -57,7 +59,7 @@ Everything below was built and exercised in a browser unless marked otherwise.
 | Notifications (budget, bill, debt, goal) | `/notifications` | Done |
 | Reports: daily, weekly, monthly, yearly, category, account, savings, net worth | `/reports` | Done |
 | Export CSV, Excel, PDF (background job, signed download) | `POST /api/export`, `/api/jobs/[id]/download` | Done, all formats verified incl. a browser click |
-| Settings: profile, language, password, custom categories, security (sign out everywhere, recent activity) | `/settings` | Done |
+| Settings: profile, language, password, custom categories, security (sign out everywhere, recent activity), delete account (password re-check, background job removes files and the auth user, everything cascades) | `/settings` | Done, verified end to end |
 | Health check for uptime monitors | `/api/health` | Done |
 | Backup (sync download) and restore (background job, atomic, id remap) | `/api/backup` `/api/restore` | Done, queued round trip verified (UI restore button not click-tested) |
 | AI insights (background job) and chat | `/ai`, `/api/ai/insights`, `/api/jobs/[id]`, `/api/ai/chat` | Pipeline verified end to end with `AI_STUB`; never run against the real Claude API |
@@ -80,7 +82,8 @@ Everything below was built and exercised in a browser unless marked otherwise.
 - PDF export is English only (jsPDF cannot shape Bangla). CSV and Excel keep Bangla.
 - Net-worth trend uses month-end balances of currently active accounts; debts count only in today's figure.
 - Receipt images are not in backups. Receipts are private storage objects under `<user_id>/...`.
-- No TOTP MFA, email templates, password reset flow, or social login. Local Supabase has email confirmation off; turn it on and add the redirect URL for production.
+- No TOTP MFA, custom email templates, or social login. Local Supabase has email confirmation on (mail goes to Mailpit, API `http://127.0.0.1:54324/api/v1/messages`); production needs real SMTP and the redirect URL.
+- Legal pages are a plain-language draft; set `CONTACT_EMAIL` and get them reviewed before launch.
 - Nothing deployed yet. Steps are in `README.md`.
 - Phases 4-5 of `docs/SYSTEM_DESIGN.md` are not started: HTTP-level load test, alerting and error tracking, production setup (Upstash, Turnstile, Supabase project, worker hosting).
 - The worker needs hosting in production (any container host); without it jobs queue up and `/api/health` reports `degraded`.
@@ -153,12 +156,17 @@ Reads run in Server Components. Writes are server actions that re-validate with 
 22. A test that is skipped is not a pass: keep pure logic out of modules that import `server-only` so it can be unit-tested.
 23. The project compiles as CommonJS, so scripts under `worker/` cannot use top-level `await`; wrap in an async `main()`.
 24. `gh` has two accounts logged in (`mostofa-s-cse`, `mostofa-shomvob`). Use SSH host alias `github-cse` for this repo; repo-local git identity is `mostofa-s-cse <98970470+mostofa-s-cse@users.noreply.github.com>`.
+25. Never call `signOut()` with the default scope on a throwaway client (e.g. to verify a password): the default is global and revokes every session of that user. Use `signOut({ scope: "local" })`.
+26. Deleting an auth user cascades as `supabase_auth_admin`, which has no privileges on `public` tables. Triggers fired by the cascade (`apply_transaction_balance`, `apply_goal_contribution`) must be `SECURITY DEFINER` (migration 011). Any new trigger on a user-owned table needs the same thought; `account-deletion.test.sql` catches it.
+27. Namespace for validation/error keys passed through `<Field>`/actions is `finance`/`auth` by default; keys from another namespace need the prefix (`settings:danger.errors.wrongPassword`) or the raw key is shown.
+28. Never run `git reset --hard` or a discarding checkout over uncommitted work (it cost 11 file edits once). History rewrites go through a separate worktree, `--force-with-lease` and a local backup tag.
+29. Dependabot was removed on purpose (its commits showed `dependabot[bot]` as a contributor). Update dependencies by hand and run `pnpm audit`; CI audits.
 
 ## Suggested next steps
 
 0. Continue `docs/SYSTEM_DESIGN.md` with Phase 3 (pgmq queue + worker; move recurring and notifications to cron, AI/export/restore to jobs).
 1. Put a real `ANTHROPIC_API_KEY` in `.env.local` and exercise `/ai` (three insight types, chat) and the receipt scanner; fix prompt or schema problems.
 2. Add automated tests: SQL tests for the money rules, plus Playwright flows for sign up, add account, transaction, transfer, budget.
-3. Production setup: create a Supabase project, `supabase db push`, set auth redirect URLs and email confirmation, add password reset, deploy to Vercel.
+3. Production setup: create a Supabase project, `supabase db push`, set auth redirect URLs, SMTP and `CONTACT_EMAIL`, deploy to Vercel and host the worker.
 4. Multi-currency with FX rates; Bangla-capable PDF (embed a Bengali font or render server-side HTML to PDF).
 5. Polish: onboarding checklist after signup, empty-state illustrations, PWA install, more receipt/OCR hints, per-account reconcile tool.

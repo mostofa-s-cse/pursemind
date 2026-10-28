@@ -195,6 +195,10 @@ Findings:
 - The worker acts as the job's owner (minted session + RLS), never with the service role against tables, so existing data functions stay safe. The service role has execute-only access to the queue functions and no table grants.
 - Page render did not drop much after removing the layout's recurring/notification work (small account: about 105-110 ms). What remains is two auth round trips (proxy and layout) plus the shell's four queries. Next candidate: verify the JWT locally with `getClaims()` (works without a network call on projects using asymmetric signing keys, the default for new Supabase projects) so the layout does not call the auth server again.
 
+### Account lifecycle (done, 2026-10-28)
+
+Password reset (single-use emailed link, rate tier `passwordReset` 3/hour, `next` redirect validated), email confirmation on, self-service deletion (password re-check, `account.delete` job: worker removes the user's files from the receipts/exports/imports buckets, then deletes the auth user and every table cascades, including `audit_log`). The cascade runs as `supabase_auth_admin`, so the balance triggers are `SECURITY DEFINER` with `search_path = ''` (migration 011). Public `/terms` and `/privacy` (en/bn) cover AI processing (Anthropic), providers and cookies; they are a draft for legal review.
+
 ### Phase 4: observability, tests, load
 - [ ] Logging, error tracking, health check, alerts
 - [ ] SQL tests (money rules, RLS matrix) and Playwright flows in CI

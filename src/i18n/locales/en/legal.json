@@ -1,0 +1,97 @@
+{
+  "updated": "Last updated: {{date}}",
+  "back": "Back",
+  "contact": "Questions? Email us:",
+  "footer": {
+    "terms": "Terms",
+    "privacy": "Privacy"
+  },
+  "terms": {
+    "title": "Terms of Service",
+    "intro": "These terms apply when you use Hisabai, a personal finance tracker for people in Bangladesh. By creating an account you agree to them.",
+    "sections": {
+      "service": {
+        "title": "What Hisabai is",
+        "body": "Hisabai helps you record and understand your own money: accounts, wallets, transactions, budgets, goals and debts. It is a tracking tool. It does not hold your money, move money, connect to your bank, or give financial, tax or legal advice."
+      },
+      "account": {
+        "title": "Your account",
+        "body": "Give accurate details and keep your password private. You are responsible for what happens under your account. Tell us if you think someone else has access to it. Hisabai will never ask for your bank password, PIN or one-time code."
+      },
+      "data": {
+        "title": "Your data",
+        "body": "The financial data you enter is yours. You can export it at any time from Reports and Settings, and you can delete your account and all its data from Settings. We use your data only to run the service for you, as described in the Privacy Policy."
+      },
+      "use": {
+        "title": "Acceptable use",
+        "body": "Do not break the law with Hisabai, try to access other people's data, probe or overload the service, or upload files that contain malware. We may limit or suspend an account that does."
+      },
+      "ai": {
+        "title": "AI insights and chat",
+        "body": "AI features write summaries and answers from the numbers in your account. They can be wrong or out of date. Treat them as a starting point for your own thinking, not as advice, and check important figures yourself."
+      },
+      "availability": {
+        "title": "Availability and changes",
+        "body": "We work to keep Hisabai running and your data safe, but the service is provided as it is, without a guarantee that it will always be available or error free. Keep your own copy of anything you cannot afford to lose by using the export feature. We may change or retire features, and will try to give notice of changes that matter."
+      },
+      "liability": {
+        "title": "Limits of liability",
+        "body": "To the extent the law allows, Hisabai and its owner are not liable for indirect or consequential loss, or for decisions you make based on the figures or AI output shown in the app."
+      },
+      "ending": {
+        "title": "Ending your use",
+        "body": "You can stop at any time and delete your account from Settings. We may suspend or close accounts that break these terms."
+      },
+      "changes": {
+        "title": "Changes to these terms",
+        "body": "If we change these terms in a way that matters, we will update the date above and, where we can, tell you in the app or by email. Continuing to use Hisabai after that means you accept the new terms."
+      }
+    }
+  },
+  "privacy": {
+    "title": "Privacy Policy",
+    "intro": "This explains what Hisabai collects, why, who else handles it, and the control you have. We do not sell your data and we do not show ads.",
+    "sections": {
+      "collect": {
+        "title": "What we collect",
+        "body": "Account details (name, email, password stored only as a hash), the financial records you enter (accounts, transactions, budgets, goals, debts, notes and attached receipts), your settings such as language, theme and categories, and a security log of sign-ins and sensitive actions. We also see your IP address and browser when you use the service, for security and rate limiting."
+      },
+      "use": {
+        "title": "How we use it",
+        "body": "To run Hisabai for you: show your balances and reports, send the emails you ask for (confirmation and password reset), prepare exports and backups, protect the service from abuse, and fix problems."
+      },
+      "ai": {
+        "title": "AI processing",
+        "body": "When you ask for an insight or use the chat, a summary of the relevant figures from your account is sent to Anthropic, our AI provider, to produce the answer. It is sent only when you use these features, and is not used by us for advertising."
+      },
+      "providers": {
+        "title": "Who else handles your data",
+        "body": "Supabase hosts the database, authentication and file storage. Upstash holds short-lived counters used to limit repeated requests. Cloudflare Turnstile checks that sign-up and sign-in come from a person. An email service delivers confirmation and reset messages. Anthropic processes AI requests as described above. These providers handle data only to deliver their part of the service."
+      },
+      "cookies": {
+        "title": "Cookies",
+        "body": "Hisabai uses only essential cookies and similar storage: your sign-in session, your language choice and your theme. There are no advertising or cross-site tracking cookies."
+      },
+      "security": {
+        "title": "Security",
+        "body": "Data is sent over encrypted connections, each user can only read their own rows, and sensitive actions are recorded in a log you can see in Settings. We never store bank passwords, PINs or one-time codes. No system is perfectly secure, so please use a strong, unique password."
+      },
+      "retention": {
+        "title": "Keeping and deleting data",
+        "body": "We keep your data while your account exists. When you delete your account, your profile, financial records, uploaded files and security log are removed. Short-lived technical logs and backups held by our hosting providers may take a little longer to expire."
+      },
+      "rights": {
+        "title": "Your choices",
+        "body": "You can view and edit your data in the app, export it, and delete it by deleting your account. If you want something we cannot do in the app, contact us."
+      },
+      "children": {
+        "title": "Children",
+        "body": "Hisabai is not intended for children under 13, and we do not knowingly collect their data."
+      },
+      "changes": {
+        "title": "Changes to this policy",
+        "body": "If we change this policy in a way that matters, we will update the date above and, where we can, tell you in the app or by email."
+      }
+    }
+  }
+}
