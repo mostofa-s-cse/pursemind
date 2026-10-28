@@ -4,16 +4,15 @@ import { TransactionFormProvider } from "@/features/transactions/transaction-for
 import { listAccounts } from "@/lib/data/accounts";
 import { listCategories } from "@/lib/data/categories";
 import { getProfile, requireUser } from "@/lib/data/session";
-import { syncNotifications } from "@/lib/data/notifications";
-import { today } from "@/lib/dates";
+import { enqueueJob } from "@/lib/jobs/enqueue";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const { supabase, user } = await requireUser();
   const { lng } = await getT();
 
-  // Materialise any recurring transactions that came due, then load shell data.
-  await supabase.rpc("process_recurring", { p_today: today() });
-  await syncNotifications();
+  // Recurring transactions are created by the scheduler (pg_cron) and alerts by the worker. The page only asks for
+  // a notification refresh, at most once per 15 minutes per user, and does not wait for it.
+  void enqueueJob("notifications.sync", {}, { minIntervalSeconds: 15 * 60 }).catch(() => undefined);
 
   const [profile, accounts, categories, unread] = await Promise.all([
     getProfile(),

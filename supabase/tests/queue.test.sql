@@ -19,6 +19,11 @@ select public.enqueue_job('notifications.sync', '{}', 'dedupe-1') as d2 \gset
 select pg_temp.check('same dedupe key returns the same job', :'d1' = :'d2');
 select pg_temp.check('dedupe created one row', (select count(*) = 1 from public.jobs where dedupe_key = 'dedupe-1'));
 
+-- min interval: a second request inside the window returns the existing job instead of creating one
+select public.enqueue_job('ai.insight', '{}', null, now(), interval '15 minutes') as mi1 \gset
+select pg_temp.check('min_interval returns the job created within the window', :'mi1' = :'job_a');
+select pg_temp.check('min_interval created no extra rows', (select count(*) = 1 from public.jobs where type = 'ai.insight'));
+
 -- per-user caps: 2 active per type
 select public.enqueue_job('export.report', '{}') \gset
 select public.enqueue_job('export.report', '{}') \gset

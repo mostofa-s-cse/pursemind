@@ -920,6 +920,7 @@ export type Database = {
       enqueue_job: {
         Args: {
           p_dedupe_key?: string
+          p_min_interval?: string
           p_payload?: Json
           p_run_after?: string
           p_type: string

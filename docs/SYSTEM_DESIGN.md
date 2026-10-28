@@ -138,7 +138,7 @@ Structured logs with request ids, error tracking, queue depth and job latency al
 |---|---|---|---|
 | Hosting | Vercel + Supabase cloud, Singapore region | closest region to Bangladesh, minimal ops | cost or compliance needs change |
 | Rate limit store | Upstash Redis | serverless-friendly HTTP, atomic sliding window | request volume makes Redis cost matter |
-| Queue | pgmq + Node worker | no new datastore, transactional enqueue with business writes | throughput exceeds what Postgres comfortably queues |
+| Queue | `jobs` table (`SKIP LOCKED`) + Node worker | job status must be readable by users, enqueue is transactional, caps and dedupe are plain constraints; pgmq would still need a status table | sustained throughput beyond what Postgres comfortably queues (it did 32k jobs/s of claim+complete in a local race) |
 | Aggregation | query `transactions` with a covering index (summary tables deferred) | measured: 1.4 ms for a month on 100k rows; summary tables add write amplification and drift risk | a real user's long-range report exceeds ~200 ms p95 |
 | Pagination | keyset cursor, no exact count | flat cost at any depth, verified identical order to SQL | never for infinite lists |
 
@@ -168,10 +168,23 @@ Known gaps carried forward: production needs real Upstash credentials (without t
 - [x] Summary tables evaluated and deliberately deferred (data above); dashboard RPC consolidation not needed (queries already run in parallel; DB time is a few ms)
 - Known: sorting by amount on very large histories sorts the user's rows (about 390 ms at 30k rows in dev); add an `(user_id, amount)` index if it becomes common.
 
-### Phase 3: queue and workers
-- [ ] pgmq, `jobs` table, worker service
-- [ ] Move recurring, notifications, AI, export, restore out of the request path
-- [ ] Load shedding and dead-letter handling
+### Phase 3: queue and workers (in progress, branch `dev`)
+- [x] `jobs` table queue (not pgmq, see decisions), claim with `FOR UPDATE SKIP LOCKED`, leases, heartbeats, retries with backoff, dead-letter shape, lease reaper
+- [x] Worker service (`worker/`): concurrency limit, per-job timeout, lease-lost abort, graceful drain on SIGTERM, structured logs, per-user session pool
+- [x] Load shedding (`overloaded` at 2000 queued) and per-user caps (2 per type, 6 total)
+- [x] Recurring transactions on `pg_cron` every 10 min (`process_recurring_all`); creating a rule still backfills immediately
+- [x] Notifications moved to the `notifications.sync` job; a page load asks for one at most every 15 min and does not wait
+- [ ] `ai.insight` as a job with polling UI
+- [ ] `export.report` as a job (file to Storage, signed URL)
+- [ ] `restore.backup` as a job
+- [ ] Surface queue depth in `/api/health` and alerts
+
+Measured: 5,000 jobs raced by 30 clients were each delivered exactly once (0 redeliveries, about 6,400 claim+complete batches/s). A job whose worker died is reaped and finished by another worker (attempt 2). 100 jobs for two tenants at worker concurrency 4 finish in about 1 s (about 100 jobs/s, avg 24 ms) with 0 failures. Contract tests: `supabase/tests/queue.test.sql` (37 checks).
+
+Findings:
+- The auth server keeps one pending sign-in token per user, so minting sessions for the same user in parallel made jobs steal each other's token (random retries, 2.3 jobs/s). The `SessionPool` serializes creation per user, shares one session across that user's concurrent jobs, and revokes it after 60 s idle: 2.3 to about 100 jobs/s and no failures. A minted access token stays valid until it expires even after sign-out, so the worker keeps tokens in memory only.
+- The worker acts as the job's owner (minted session + RLS), never with the service role against tables, so existing data functions stay safe. The service role has execute-only access to the queue functions and no table grants.
+- Page render did not drop much after removing the layout's recurring/notification work (small account: about 105-110 ms). What remains is two auth round trips (proxy and layout) plus the shell's four queries. Next candidate: verify the JWT locally with `getClaims()` (works without a network call on projects using asymmetric signing keys, the default for new Supabase projects) so the layout does not call the auth server again.
 
 ### Phase 4: observability, tests, load
 - [ ] Logging, error tracking, health check, alerts
