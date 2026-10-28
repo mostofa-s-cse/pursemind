@@ -402,6 +402,71 @@ export type Database = {
           },
         ]
       }
+      jobs: {
+        Row: {
+          attempts: number
+          created_at: string
+          dedupe_key: string | null
+          error: string | null
+          finished_at: string | null
+          id: string
+          lease_expires_at: string | null
+          locked_by: string | null
+          max_attempts: number
+          payload: Json
+          result: Json | null
+          run_after: string
+          started_at: string | null
+          status: string
+          type: string
+          user_id: string | null
+        }
+        Insert: {
+          attempts?: number
+          created_at?: string
+          dedupe_key?: string | null
+          error?: string | null
+          finished_at?: string | null
+          id?: string
+          lease_expires_at?: string | null
+          locked_by?: string | null
+          max_attempts?: number
+          payload?: Json
+          result?: Json | null
+          run_after?: string
+          started_at?: string | null
+          status?: string
+          type: string
+          user_id?: string | null
+        }
+        Update: {
+          attempts?: number
+          created_at?: string
+          dedupe_key?: string | null
+          error?: string | null
+          finished_at?: string | null
+          id?: string
+          lease_expires_at?: string | null
+          locked_by?: string | null
+          max_attempts?: number
+          payload?: Json
+          result?: Json | null
+          run_after?: string
+          started_at?: string | null
+          status?: string
+          type?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "jobs_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       notifications: {
         Row: {
           body: string | null
@@ -808,6 +873,38 @@ export type Database = {
           tx_count: number
         }[]
       }
+      claim_jobs: {
+        Args: { p_lease_seconds?: number; p_limit?: number; p_worker: string }
+        Returns: {
+          attempts: number
+          created_at: string
+          dedupe_key: string | null
+          error: string | null
+          finished_at: string | null
+          id: string
+          lease_expires_at: string | null
+          locked_by: string | null
+          max_attempts: number
+          payload: Json
+          result: Json | null
+          run_after: string
+          started_at: string | null
+          status: string
+          type: string
+          user_id: string | null
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "jobs"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      cleanup_jobs: { Args: { p_keep?: string }; Returns: number }
+      complete_job: {
+        Args: { p_id: string; p_result?: Json; p_worker: string }
+        Returns: boolean
+      }
       create_transfer: {
         Args: {
           p_amount: number
@@ -820,7 +917,29 @@ export type Database = {
         }
         Returns: string
       }
+      enqueue_job: {
+        Args: {
+          p_dedupe_key?: string
+          p_payload?: Json
+          p_run_after?: string
+          p_type: string
+        }
+        Returns: string
+      }
+      fail_job: {
+        Args: {
+          p_error: string
+          p_id: string
+          p_retryable?: boolean
+          p_worker: string
+        }
+        Returns: string
+      }
       health: { Args: never; Returns: number }
+      heartbeat_job: {
+        Args: { p_id: string; p_lease_seconds?: number; p_worker: string }
+        Returns: boolean
+      }
       net_worth_by_month: {
         Args: { p_months?: number }
         Returns: {
@@ -829,6 +948,21 @@ export type Database = {
         }[]
       }
       process_recurring: { Args: { p_today?: string }; Returns: number }
+      process_recurring_all: { Args: { p_today?: string }; Returns: number }
+      process_recurring_for: {
+        Args: { p_today: string; p_user: string }
+        Returns: number
+      }
+      queue_depth: {
+        Args: never
+        Returns: {
+          failed_last_hour: number
+          oldest_queued_seconds: number
+          queued: number
+          running: number
+        }[]
+      }
+      reap_expired_jobs: { Args: never; Returns: number }
       record_debt_payment: {
         Args: {
           p_account?: string
