@@ -24,7 +24,7 @@ export function PeriodFilter({ current, from, to }: { current: Period; from: str
       if (v === null) sp.delete(k);
       else sp.set(k, v);
     }
-    sp.delete("page");
+    sp.delete("after");
     router.push(`${pathname}?${sp.toString()}`, { scroll: false });
   };
 

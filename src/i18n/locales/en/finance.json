@@ -108,8 +108,6 @@
   },
   "transactions": {
     "title": "Transactions",
-    "count_one": "{{formatted}} transaction",
-    "count_other": "{{formatted}} transactions",
     "add": "Add transaction",
     "edit": "Edit transaction",
     "details": "Transaction details",
@@ -150,7 +148,9 @@
     "scan": "Scan with AI",
     "scanDone": "Filled in from the receipt. Please check it.",
     "scanFailed": "Couldn’t read that receipt. Enter the details manually.",
-    "scanUnavailable": "AI scanning isn’t set up yet."
+    "scanUnavailable": "AI scanning isn’t set up yet.",
+    "showing_one": "Showing {{formatted}} transaction",
+    "showing_other": "Showing {{formatted}} transactions"
   },
   "transfers": {
     "title": "Transfers",

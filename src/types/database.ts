@@ -476,35 +476,6 @@ export type Database = {
         }
         Relationships: []
       }
-      rate_limits: {
-        Row: {
-          hits: number
-          key: string
-          user_id: string
-          window_start: string
-        }
-        Insert: {
-          hits?: number
-          key: string
-          user_id: string
-          window_start: string
-        }
-        Update: {
-          hits?: number
-          key?: string
-          user_id?: string
-          window_start?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "rate_limits_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       recurring_transactions: {
         Row: {
           account_id: string
@@ -836,10 +807,6 @@ export type Database = {
           total: number
           tx_count: number
         }[]
-      }
-      check_rate_limit: {
-        Args: { p_key: string; p_limit: number; p_window_seconds: number }
-        Returns: boolean
       }
       create_transfer: {
         Args: {

@@ -3,7 +3,7 @@ import { ReceiptTextIcon } from "lucide-react";
 import { getT } from "@/i18n/server";
 import { EmptyState } from "@/components/shared/empty-state";
 import { PageHeader } from "@/components/shared/page-header";
-import { Pagination } from "@/components/shared/pagination";
+import { CursorPager } from "@/components/shared/pagination";
 import { AddTransactionButton } from "@/features/transactions/add-button";
 import { TransactionFilters } from "@/features/transactions/filters";
 import { TransactionList } from "@/features/transactions/transaction-list";
@@ -34,7 +34,7 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
       to: sp.to,
       sort: sp.sort === "amount" ? "amount" : "date",
       dir: sp.dir === "asc" ? "asc" : "desc",
-      page: Number(sp.page) || 1,
+      after: sp.after,
     }),
   ]);
 
@@ -44,7 +44,7 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
     <div className="space-y-5">
       <PageHeader
         title={t("transactions.title")}
-        description={t("transactions.count", { count: result.count, formatted: formatNumber(result.count, lng, 0) })}
+        description={t("transactions.showing", { count: result.rows.length, formatted: formatNumber(result.rows.length, lng, 0) })}
         actions={<AddTransactionButton />}
       />
       <TransactionFilters accounts={accounts} categories={categories} locale={lng} />
@@ -59,7 +59,7 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
       ) : (
         <>
           <TransactionList rows={result.rows} locale={lng} />
-          <Pagination page={result.page} pageSize={result.pageSize} count={result.count} searchParams={sp} basePath="/transactions" />
+          <CursorPager nextCursor={result.nextCursor} isFirstPage={!sp.after} searchParams={sp} basePath="/transactions" />
         </>
       )}
     </div>

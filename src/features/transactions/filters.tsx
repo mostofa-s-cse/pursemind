@@ -32,7 +32,7 @@ export function TransactionFilters({
       if (v) sp.set(k, v);
       else sp.delete(k);
     }
-    sp.delete("page");
+    sp.delete("after");
     router.replace(`${pathname}?${sp.toString()}`, { scroll: false });
   };
 

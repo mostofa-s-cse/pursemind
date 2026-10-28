@@ -1,5 +1,8 @@
 {
-  "app": { "name": "Hisabai", "tagline": "Know where every taka goes." },
+  "app": {
+    "name": "Hisabai",
+    "tagline": "Know where every taka goes."
+  },
   "nav": {
     "dashboard": "Dashboard",
     "accounts": "Accounts & Wallets",
@@ -39,7 +42,9 @@
     "retry": "Try again",
     "viewAll": "View all",
     "signOut": "Sign out",
-    "more": "More"
+    "more": "More",
+    "older": "Older",
+    "newest": "Newest"
   },
   "state": {
     "loading": "Loading…",
@@ -61,13 +66,27 @@
     "from": "From",
     "to": "To"
   },
-  "theme": { "light": "Light", "dark": "Dark", "system": "System", "toggle": "Change theme" },
-  "language": { "label": "Language", "en": "English", "bn": "বাংলা" },
+  "theme": {
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System",
+    "toggle": "Change theme"
+  },
+  "language": {
+    "label": "Language",
+    "en": "English",
+    "bn": "বাংলা"
+  },
   "confirm": {
     "title": "Are you sure?",
     "deleteBody": "This can’t be undone."
   },
-  "kind": { "income": "Income", "expense": "Expense", "transfer": "Transfer", "adjustment": "Adjustment" },
+  "kind": {
+    "income": "Income",
+    "expense": "Expense",
+    "transfer": "Transfer",
+    "adjustment": "Adjustment"
+  },
   "errors": {
     "generic": "Something went wrong. Please try again.",
     "unauthorized": "Please sign in again.",
