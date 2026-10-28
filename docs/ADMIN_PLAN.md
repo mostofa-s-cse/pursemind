@@ -1,0 +1,77 @@
+# Admin role: plan and status
+
+Status: **planned, not started** (decisions below still open). Update the checkboxes here whenever a piece ships, and mirror the summary in `docs/PROJECT_STATUS.md`.
+
+## Goal
+
+An `admin` who runs the application (users, platform settings, operations) without handing those powers to everyone. A `support` role gets a read-mostly subset. Regular users get none of it.
+
+## Ground rules
+
+- Role lives in the database (`profiles.role`: `user` | `support` | `admin`, default `user`). Never trust `user_metadata`; users can edit it.
+- Users cannot change their own role: `revoke update (role)` from `authenticated` plus a guard trigger. Changes only through `admin_set_role()`, which refuses self-changes and demoting the last admin.
+- First admin comes from a script (`pnpm admin:grant <email>`, service role, run by the owner), never from a sign-up path.
+- **Admins cannot read users' financial data** (transactions, balances, notes, receipts). Admin functions return metadata and aggregates only. No impersonation. State this in the Privacy Policy.
+- The service-role key stays out of the web app. Privileged actions are `SECURITY DEFINER` SQL functions (suspend, revoke sessions, settings) or worker jobs (`admin.*` job types: delete user, send email).
+- Every `admin_*` function checks `is_admin()` / `is_support()` inside, has `search_path = ''`, and revokes execute from `public, anon` (trap 19).
+- Non-admins get a 404 on `/admin` and `/api/admin`, not a 403.
+- Every admin action is validated with zod, same-origin checked, rate limited (new tier `admin`) and written to `admin_audit_log` (insert only, no update/delete grants).
+- Dangerous actions (delete user, change role, change settings) ask for the admin's password again. TOTP MFA is mandatory for admins before production.
+
+## Capabilities
+
+**Users:** search/list (email, name, sign-up, last sign-in, language, status, counts, storage size); suspend/unsuspend with reason (cuts all sessions); force sign-out; resend confirmation; trigger password reset email; change role; delete user (via the `account.delete` job).
+
+**Platform settings** (`app_settings`, each key zod-validated, cached 30-60 s):
+sign-up policy (open / invite-only / email-domain allowlist), maintenance mode (read-only + banner), feature switches (AI, export, restore, receipt scan), AI model and per-user caps (overrides `TIERS`), announcement banner (en/bn), blocked emails/IPs.
+
+**Operations:** job queue (depth, failed, retry/cancel, worker heartbeat), health and pg_cron last runs, AI usage (`ai_usage`: requests, tokens, per day/user, monthly cap alert), run storage cleanup.
+
+**Security:** global audit log viewer (filter by event/user/IP), failed-login spikes, rate-limit hits, admin action log.
+
+**Support/content:** look up a user by email (no financial data), broadcast notification.
+
+**Analytics (aggregate only):** sign-ups/day, active users, feature use, exports, storage.
+
+`support` can: read users, send reset email, force sign-out, read audit. It cannot: change settings, roles, or delete users.
+
+## Phases
+
+1. **Foundation**
+   - [ ] migration: `profiles.role`, `suspended_at/reason`, `admin_audit_log`, `is_admin()`/`is_support()`, `admin_set_role()`
+   - [ ] `requireAdmin()` guard, proxy gate, 404 for others
+   - [ ] `pnpm admin:grant` script
+   - [ ] admin shell (sidebar: Overview, Users, Settings, Jobs, AI usage, Audit, Announcements)
+   - [ ] SQL tests: role escalation, `admin_*` denied to users, last-admin guard, RLS matrix covers new tables
+2. **Users**
+   - [ ] list/search/detail (metadata only)
+   - [ ] suspend/unsuspend, force sign-out
+   - [ ] reset/confirmation email via worker job
+   - [ ] role change, delete user with password re-check
+3. **Platform settings**
+   - [ ] `app_settings` table, zod schema per key, cached reader
+   - [ ] enforce: sign-up policy, maintenance mode, feature switches, AI model/caps, banner
+4. **Operations**
+   - [ ] jobs dashboard, health/cron view
+   - [ ] `ai_usage` table and view, monthly cap alert
+   - [ ] audit log viewer
+5. **Hardening**
+   - [ ] TOTP MFA required for admins, shorter admin session
+   - [ ] broadcast notifications, aggregate analytics
+   - [ ] `support` role
+   - [ ] docs and Privacy Policy updated
+
+## Open decisions (defaults are what gets built if not changed)
+
+1. Scope for now: phases 1-3. *(default)*
+2. Admin cannot see financial data. *(default: yes)*
+3. Admin UI language: English only at first. *(default)*
+4. Sign-up policy default: open. *(default)*
+5. `support` role: later, phase 5. *(default)*
+6. First admin email: **needed from the owner**.
+
+## Tests to add
+
+- SQL: user updates own `role` -> denied; user calls `admin_*` -> denied; support cannot delete or change settings; last admin cannot be demoted; admin cannot change own role.
+- Unit: settings schemas, role guard.
+- Browser: non-admin gets 404 on `/admin`; admin can sign in and see the shell.

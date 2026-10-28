@@ -84,6 +84,7 @@ Everything below was built and exercised in a browser unless marked otherwise.
 - Net-worth trend uses month-end balances of currently active accounts; debts count only in today's figure.
 - Receipt images are not in backups. Receipts are private storage objects under `<user_id>/...`.
 - No TOTP MFA, custom email templates, or social login. Local Supabase has email confirmation on (mail goes to Mailpit, API `http://127.0.0.1:54324/api/v1/messages`); production needs real SMTP and the redirect URL.
+- No admin role yet: every user has the same powers and there are no platform-wide settings (plan in `docs/ADMIN_PLAN.md`).
 - Legal pages are a plain-language draft; set `CONTACT_EMAIL` and get them reviewed before launch.
 - Nothing deployed yet. Steps are in `README.md`.
 - Phases 4-5 of `docs/SYSTEM_DESIGN.md` are not started: HTTP-level load test, alerting and error tracking, production setup (Upstash, Turnstile, Supabase project, worker hosting).
@@ -167,6 +168,7 @@ Reads run in Server Components. Writes are server actions that re-validate with 
 
 ## Suggested next steps
 
+0a. **Admin role** (planned, awaiting go-ahead and the first admin's email): see `docs/ADMIN_PLAN.md`. Update its checkboxes as phases ship.
 0. Continue `docs/SYSTEM_DESIGN.md` with Phase 3 (pgmq queue + worker; move recurring and notifications to cron, AI/export/restore to jobs).
 1. Put a real `ANTHROPIC_API_KEY` in `.env.local` and exercise `/ai` (three insight types, chat) and the receipt scanner; fix prompt or schema problems.
 2. Add automated tests: SQL tests for the money rules (RLS matrix is done; the runner and CI job exist; add files under `supabase/tests/`), plus Playwright flows for sign up, add account, transaction, transfer, budget.
