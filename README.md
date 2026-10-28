@@ -14,9 +14,13 @@ cp .env.example .env.local          # fill NEXT_PUBLIC_SUPABASE_URL / _PUBLISHAB
 pnpm dev                            # http://localhost:3000
 ```
 
+Rate limiting uses Upstash Redis when `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` are set (required in production); locally it falls back to in-process memory. Set `NEXT_PUBLIC_TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` to turn on the bot check (Cloudflare's always-pass test keys are in `.env.example`).
+
 Optional: set `ANTHROPIC_API_KEY` in `.env.local` to switch on the AI assistant and receipt scanner (`ANTHROPIC_MODEL` defaults to `claude-opus-5-5`). The key is only read in server code.
 
-Useful scripts: `pnpm lint`, `pnpm build`, `node scripts/check-i18n.mjs` (fails if any translation key is missing in en or bn).
+Useful scripts: `pnpm lint`, `pnpm build`, `node scripts/check-i18n.mjs` (fails if any translation key is missing in en or bn). CI (`.github/workflows/ci.yml`) runs lint, typecheck, i18n check, build and a dependency audit on every push and pull request.
+
+Design docs: `docs/SYSTEM_DESIGN.md` (scale, security, queues, phased plan with status) and `docs/PROJECT_STATUS.md` (handover).
 
 ## Architecture
 
@@ -46,13 +50,15 @@ Reads happen in Server Components via `lib/data`. Writes are server actions that
 
 ## Security
 
-Supabase Auth (cookie sessions via `@supabase/ssr`); `proxy.ts` gates every route and `getUser()` revalidates the token. Only `authenticated` has table privileges (never `anon`). Server-side zod validation on every action. DB-backed rate limits (`check_rate_limit`) on AI, export and restore endpoints. Only the last 4 digits of an account number are stored. The AI key never reaches the browser.
+Supabase Auth (cookie sessions via `@supabase/ssr`); `proxy.ts` gates every route and `getUser()` revalidates the token. Layered controls: tiered rate limits (global, login per IP and per account, writes, AI, export, restore), Cloudflare Turnstile on login and signup, strict CSP with per-request nonce plus HSTS and other security headers, same-origin checks on state-changing API routes, zod validation on every action, idempotency keys on money writes, an append-only audit log, "sign out of all devices". Only `authenticated` has table privileges (never `anon`) and every table has RLS. Only the last 4 digits of an account number are stored. The AI key never reaches the browser.
 
 ## Deploy
 
 1. Create a Supabase project, then `supabase link --project-ref <ref>` and `supabase db push`.
 2. In Supabase Auth settings set the site URL and add `<your-domain>/auth/callback` as a redirect. Decide whether email confirmation is required (it is off locally).
-3. Deploy to Vercel (or any Node host) with `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_SITE_URL`, `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL`.
+3. Create an Upstash Redis database and a Cloudflare Turnstile widget.
+4. Deploy to Vercel (or any Node host) with `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_SITE_URL`, `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`, `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL`.
+5. Check `GET /api/health` returns `{"status":"ok"}` and point an uptime monitor at it.
 
 ## Known limitations
 

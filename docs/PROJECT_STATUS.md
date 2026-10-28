@@ -1,6 +1,6 @@
 # Hisabai: project status and handover
 
-Read this first in a new session. It says what exists, how it works, what was verified, what is missing, and the traps already hit. Last updated: 2026-10-28.
+Read this first in a new session. It says what exists, how it works, what was verified, what is missing, and the traps already hit. Last updated: 2026-10-28 (Phase 1 of `docs/SYSTEM_DESIGN.md` complete).
 
 ## What this is
 
@@ -26,13 +26,15 @@ supabase status -o env          # API_URL + PUBLISHABLE_KEY go in .env.local (se
 pnpm dev                        # http://localhost:3000
 ```
 
-Checks: `pnpm exec tsc --noEmit`, `pnpm lint`, `pnpm build`, `node scripts/check-i18n.mjs`.
+Checks (also run in CI): `pnpm exec tsc --noEmit`, `pnpm lint`, `pnpm build`, `node scripts/check-i18n.mjs`.
+
+Scale and security work follows `docs/SYSTEM_DESIGN.md`. Read it before touching rate limiting, queues, caching or auth.
 Regenerate DB types after any migration:
 `supabase gen types typescript --db-url postgresql://postgres:postgres@127.0.0.1:54322/postgres --schema public > src/types/database.ts`
 Apply a new migration to the running local DB with `supabase migration up`; `supabase db reset` wipes local data.
 
-`.env.local` already exists locally (gitignored) and points at the local Supabase. `ANTHROPIC_API_KEY` is empty, so AI shows a "not set up" notice.
-Local test users (local DB only): `iqbal@test.com` and `other@test.com`, password `password123`.
+`.env.local` already exists locally (gitignored) and points at the local Supabase. `ANTHROPIC_API_KEY` is empty, so AI shows a "not set up" notice. It also holds Cloudflare's public always-pass Turnstile test keys so the login challenge is exercised in dev. `UPSTASH_REDIS_*` is empty, so rate limiting uses in-process memory locally.
+Local test users (local DB only): `iqbal@test.com` and `other@test.com`, password `password123` (old accounts: sign-in accepts it, but sign-up and password changes now require upper + lower case and a digit).
 
 ## Features: status
 
@@ -53,7 +55,8 @@ Everything below was built and exercised in a browser unless marked otherwise.
 | Notifications (budget, bill, debt, goal) | `/notifications` | Done |
 | Reports: daily, weekly, monthly, yearly, category, account, savings, net worth | `/reports` | Done |
 | Export CSV, Excel, PDF | `/api/export` | Done, formats verified |
-| Settings: profile, language, password, custom categories | `/settings` | Done |
+| Settings: profile, language, password, custom categories, security (sign out everywhere, recent activity) | `/settings` | Done |
+| Health check for uptime monitors | `/api/health` | Done |
 | Backup and restore (atomic, id remap) | `/api/backup` `/api/restore` | Done, round trip verified |
 | AI insights and chat | `/ai`, `/api/ai/insights`, `/api/ai/chat` | Code done, never run against the real API |
 | AI receipt scanner | `/api/ai/receipt`, button in transaction form | Code done, never run against the real API |
@@ -65,6 +68,7 @@ Everything below was built and exercised in a browser unless marked otherwise.
 - Backup restore reproduces identical balances; a malformed file is rejected without touching data.
 - Bangla UI, Bangla digits in amount fields, dark mode, 390px mobile layout, desktop layout.
 - `tsc` clean, `pnpm build` passes, lint has 0 errors (a few informational warnings about react-hook-form `watch`).
+- Phase 1 security (details in `docs/SYSTEM_DESIGN.md`): rate limit tiers return 429 correctly, CSP has no violations in dev and production, idempotent replays create one row and move money once, audit log cannot be forged, Turnstile works end to end, security headers present.
 
 ## Not verified or missing
 
@@ -74,8 +78,10 @@ Everything below was built and exercised in a browser unless marked otherwise.
 - PDF export is English only (jsPDF cannot shape Bangla). CSV and Excel keep Bangla.
 - Net-worth trend uses month-end balances of currently active accounts; debts count only in today's figure.
 - Receipt images are not in backups. Receipts are private storage objects under `<user_id>/...`.
-- No email templates, password reset flow, or social login. Local Supabase has email confirmation off; turn it on and add the redirect URL for production.
+- No TOTP MFA, email templates, password reset flow, or social login. Local Supabase has email confirmation off; turn it on and add the redirect URL for production.
 - Nothing deployed yet. Steps are in `README.md`.
+- Phases 2-5 of `docs/SYSTEM_DESIGN.md` are not started: summary tables for fast dashboards, cursor pagination, queue + worker (recurring, notifications, AI, export, restore still run inside requests), load test, observability.
+- The dashboard layout still runs `process_recurring` and `syncNotifications` on every hard load; that moves to scheduled jobs in Phase 3.
 
 ## Architecture in one page
 
@@ -88,9 +94,11 @@ src/features/<name>/       schemas.ts (zod, shared) · actions.ts ("use server")
 src/lib/data/              server-only reads (cached with React cache where useful)
 src/lib/ai/                claude.ts (single askClaude), context.ts (facts the model may use), guard.ts
 src/lib/supabase/          client.ts, server.ts, proxy.ts (session refresh + route gate)
-src/proxy.ts               Next 16 name for middleware; only runs the Supabase session logic
+src/proxy.ts               Next 16 name for middleware: global/auth/write rate limits, session gate, CSP nonce
+src/lib/security/          rate-limit.ts (tiers), csp.ts, origin.ts (CSRF), audit.ts, turnstile.ts
 src/i18n/                  config.ts, server.ts (getT), locales/{en,bn}/*.json
-supabase/migrations/       001 init (schema, RLS, triggers, RPCs, grants), 002 net worth, 003 restore
+supabase/migrations/       001 init (schema, RLS, triggers, RPCs, grants), 002 net worth, 003 restore,
+                           004 security hardening (health, audit_log, idempotency keys)
 design-system/hisabai/     UI/UX guidance generated for this app (MASTER.md)
 scripts/check-i18n.mjs     key checker for both languages
 ```
@@ -104,6 +112,9 @@ Reads run in Server Components. Writes are server actions that re-validate with 
 - Transfers go through RPC `create_transfer`: two `transfer` legs plus an optional `expense` fee, all with `transfer_id`. Legs are not income or expense. Deleting a transfer cascades and restores balances.
 - Goal contributions are earmarks only; they never touch accounts or expense totals.
 - Debt repayments that use an account become `adjustment` rows.
+- Money writes carry a client-generated `requestId` (`client_request_id`, unique per user); a replay returns success without creating anything. Transfers go through `create_transfer(..., p_request_id)`.
+- `audit_log` is append-only for clients: no insert/update/delete grants, only the `write_audit()` security-definer function with an event allowlist. Call `audit(event)` from `src/lib/security/audit.ts`.
+- Rate limits live in `src/lib/security/rate-limit.ts` (tiers table is in `docs/SYSTEM_DESIGN.md`). New abuse-prone endpoints must pick a tier. Mutating server actions are limited per user centrally in `src/proxy.ts`.
 - Every table has RLS (`user_id = auth.uid()`). Composite FKs `(account_id, user_id)` stop cross-user references. Only role `authenticated` has table grants (never `anon`).
 - "Today" is Dhaka time (`lib/dates.ts`, week starts Saturday). Postgres functions that need a date take it or default to `Asia/Dhaka`.
 - Notification titles are i18n keys and bodies are JSON params, so they render in the reader's language.
@@ -118,10 +129,15 @@ Reads run in Server Components. Writes are server actions that re-validate with 
 6. Zod schemas parse strings into numbers, so forms use `useForm<Input, unknown, Output>` and send `getValues()` (raw) to the server action.
 7. `next-i18next` cookie name is `i18next`; the language switcher writes it. API routes read it from the request cookie.
 8. In the shell, `pkill -f "next start"` kills the calling shell itself; kill by PID.
-9. `gh` has two accounts logged in (`mostofa-s-cse`, `mostofa-shomvob`). Use SSH host alias `github-cse` for this repo; repo-local git identity is `mostofa-s-cse <98970470+mostofa-s-cse@users.noreply.github.com>`.
+9. Local dev: the `auth` tier allows 20 login/signup POSTs per 10 minutes per IP, and in dev every request is IP `unknown`, so heavy testing trips it. Restart the dev server to clear the in-memory counters.
+10. CSP: scripts need the nonce (set in `proxy.ts`, passed to next-themes in `layout.tsx`); styles allow `'unsafe-inline'` on purpose (see design doc). Never add a nonce to `style-src`: it would disable `'unsafe-inline'`.
+11. `updateSession(request, requestHeaders)` must keep the forwarded `cookie` header in sync after token refresh, or rotated sessions are lost.
+12. Kill servers by PID from `ss -ltnp | grep :3000`; `pkill -f` or `pgrep -f` patterns match the calling shell and kill it.
+13. `gh` has two accounts logged in (`mostofa-s-cse`, `mostofa-shomvob`). Use SSH host alias `github-cse` for this repo; repo-local git identity is `mostofa-s-cse <98970470+mostofa-s-cse@users.noreply.github.com>`.
 
 ## Suggested next steps
 
+0. Continue `docs/SYSTEM_DESIGN.md`: Phase 2 (summary tables, RPC consolidation, cursor pagination), then Phase 3 (pgmq queue + worker).
 1. Put a real `ANTHROPIC_API_KEY` in `.env.local` and exercise `/ai` (three insight types, chat) and the receipt scanner; fix prompt or schema problems.
 2. Add automated tests: SQL tests for the money rules, plus Playwright flows for sign up, add account, transaction, transfer, budget.
 3. Production setup: create a Supabase project, `supabase db push`, set auth redirect URLs and email confirmation, add password reset, deploy to Vercel.

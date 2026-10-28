@@ -111,15 +111,20 @@ Structured logs with request ids, error tracking, queue depth and job latency al
 
 ## Delivery plan and status
 
-### Phase 1: security and rate limiting
-- [ ] Redis rate limiter with tiers, applied in `proxy.ts` and route/actions
-- [ ] Security headers and CSP with nonce
-- [ ] Same-origin check on state-changing routes
-- [ ] Turnstile on login and signup
-- [ ] Audit log table and writer
-- [ ] Idempotency keys on transactions and transfers
-- [ ] Strong password rules, sign out everywhere
-- [ ] CI workflow and Dependabot
+### Phase 1: security and rate limiting (done, 2026-10-28)
+- [x] Tiered rate limiter (`src/lib/security/rate-limit.ts`): Upstash Redis sliding window, in-memory fallback for dev. Global per-IP and per-user write limits run in `src/proxy.ts`; login also limits per account; AI, export and restore limit per user.
+- [x] Security headers in `next.config.ts` (HSTS, nosniff, frame, referrer, permissions, COOP) and a per-request CSP in `src/proxy.ts` (`src/lib/security/csp.ts`).
+- [x] Same-origin (Origin header) check on state-changing route handlers (`src/lib/security/origin.ts`).
+- [x] Cloudflare Turnstile on login and signup, enforced only when `TURNSTILE_SECRET_KEY` is set.
+- [x] `audit_log` table, written only through `write_audit()`; shown in Settings > Security.
+- [x] Idempotency: `client_request_id` on transactions and transfers (unique per user); `create_transfer` is replay-safe.
+- [x] Password rules (8+, upper, lower, digit) in zod and Supabase config; "sign out of all devices".
+- [x] CI workflow (lint, typecheck, i18n check, build, `pnpm audit`) and Dependabot.
+- [x] `/api/health` for uptime checks.
+
+Verified: 20 login POSTs pass then 429 with `Retry-After`; CSP produces zero violations in dev and production builds; three replays of one transfer request change balances once; users cannot insert, update or delete audit rows or invent event types; Turnstile widget loads under the CSP and verification works against Cloudflare's test keys.
+
+Known gaps carried forward: production needs real Upstash credentials (without them the limiter is per-instance memory); TOTP MFA is not built; uploaded receipt bytes are not content-sniffed (bucket MIME/size rules only); the old `check_rate_limit` SQL function and `rate_limits` table are now unused and should be dropped in a later migration; `style-src` allows `'unsafe-inline'` because UI libraries inject unnonced `<style>` tags (scripts stay strictly nonce-based).
 
 ### Phase 2: database scale
 - [ ] `monthly_totals` with triggers and backfill
