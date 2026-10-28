@@ -26,7 +26,7 @@ supabase status -o env          # API_URL + PUBLISHABLE_KEY go in .env.local (se
 pnpm dev                        # http://localhost:3000
 ```
 
-Checks (also run in CI): `pnpm exec tsc --noEmit`, `pnpm lint`, `pnpm test` (node:test unit tests for validation, cursor, env, session pool), `pnpm build`, `node scripts/check-i18n.mjs`. SQL contract tests (not in CI yet): `docker exec -i supabase_db_hisabai psql -U postgres -v ON_ERROR_STOP=1 -q < supabase/tests/queue.test.sql` and the same with `supabase/tests/storage.test.sql`. `supabase/tests/account-deletion.test.sql` must run as `-U supabase_admin -d postgres` (it needs `set role supabase_auth_admin`).
+Checks (also run in CI): `pnpm exec tsc --noEmit`, `pnpm lint`, `pnpm test` (node:test unit tests for validation, cursor, env, session pool), `pnpm build`, `node scripts/check-i18n.mjs`. SQL contract tests (also a CI job, `database`): `pnpm test:sql` runs every `supabase/tests/*.test.sql` against the running local Supabase through `scripts/run-sql-tests.sh` (account-deletion runs as `supabase_admin` because it needs `set role supabase_auth_admin`).
 
 Background worker (separate process; `pnpm worker:cleanup` runs the hourly file cleanup once; needs `SUPABASE_SERVICE_ROLE_KEY` from `supabase status -o env`, set in `.env.local`): `pnpm worker`. Without it, queued jobs wait (notifications go stale; nothing breaks). Env knobs: `WORKER_CONCURRENCY`, `WORKER_LEASE_SECONDS`. `AI_STUB=1` (web app and worker, dev only; the app refuses to build or start with it in production) returns canned text instead of calling Claude, to test the AI pipeline without an API key; test it against `next dev`, not `next start`.
 
