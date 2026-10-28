@@ -1,6 +1,6 @@
 # Hisabai: project status and handover
 
-Read this first in a new session. It says what exists, how it works, what was verified, what is missing, and the traps already hit. Last updated: 2026-10-28 (Phase 1 of `docs/SYSTEM_DESIGN.md` complete).
+Read this first in a new session. It says what exists, how it works, what was verified, what is missing, and the traps already hit. Last updated: 2026-10-28 (Phases 1 and 2 of `docs/SYSTEM_DESIGN.md` complete).
 
 ## What this is
 
@@ -80,8 +80,10 @@ Everything below was built and exercised in a browser unless marked otherwise.
 - Receipt images are not in backups. Receipts are private storage objects under `<user_id>/...`.
 - No TOTP MFA, email templates, password reset flow, or social login. Local Supabase has email confirmation off; turn it on and add the redirect URL for production.
 - Nothing deployed yet. Steps are in `README.md`.
-- Phases 2-5 of `docs/SYSTEM_DESIGN.md` are not started: summary tables for fast dashboards, cursor pagination, queue + worker (recurring, notifications, AI, export, restore still run inside requests), load test, observability.
-- The dashboard layout still runs `process_recurring` and `syncNotifications` on every hard load; that moves to scheduled jobs in Phase 3.
+- Phases 3-5 of `docs/SYSTEM_DESIGN.md` are not started: queue + worker (recurring, notifications, AI, export, restore still run inside requests), HTTP-level load test, observability, production setup.
+- Database-level scale is measured (see "Measured results" in the design doc), but there has been no HTTP-level load test of the Next.js tier yet.
+- The dashboard layout still runs `process_recurring` and `syncNotifications` on every hard load; that is the ~120 ms floor on every page and moves to scheduled jobs in Phase 3.
+- The transactions list shows "Showing N" with Older/Newest buttons; there is no total count by design (keyset pagination).
 
 ## Architecture in one page
 
@@ -98,7 +100,10 @@ src/proxy.ts               Next 16 name for middleware: global/auth/write rate l
 src/lib/security/          rate-limit.ts (tiers), csp.ts, origin.ts (CSRF), audit.ts, turnstile.ts
 src/i18n/                  config.ts, server.ts (getT), locales/{en,bn}/*.json
 supabase/migrations/       001 init (schema, RLS, triggers, RPCs, grants), 002 net worth, 003 restore,
-                           004 security hardening (health, audit_log, idempotency keys)
+                           004 security hardening (health, audit_log, idempotency keys),
+                           005 query performance (covering index, net worth + balance history rewrites),
+                           006 cleanup (drop DB rate limiter) + pg_stat_statements
+supabase/bench/            load-test kit: seed.sql, queries.sql, dashboard.pgbench, drift.sql, clean.sql
 design-system/hisabai/     UI/UX guidance generated for this app (MASTER.md)
 scripts/check-i18n.mjs     key checker for both languages
 ```
@@ -132,12 +137,14 @@ Reads run in Server Components. Writes are server actions that re-validate with 
 9. Local dev: the `auth` tier allows 20 login/signup POSTs per 10 minutes per IP, and in dev every request is IP `unknown`, so heavy testing trips it. Restart the dev server to clear the in-memory counters.
 10. CSP: scripts need the nonce (set in `proxy.ts`, passed to next-themes in `layout.tsx`); styles allow `'unsafe-inline'` on purpose (see design doc). Never add a nonce to `style-src`: it would disable `'unsafe-inline'`.
 11. `updateSession(request, requestHeaders)` must keep the forwarded `cookie` header in sync after token refresh, or rotated sessions are lost.
-12. Kill servers by PID from `ss -ltnp | grep :3000`; `pkill -f` or `pgrep -f` patterns match the calling shell and kill it.
-13. `gh` has two accounts logged in (`mostofa-s-cse`, `mostofa-shomvob`). Use SSH host alias `github-cse` for this repo; repo-local git identity is `mostofa-s-cse <98970470+mostofa-s-cse@users.noreply.github.com>`.
+12. Net worth and balance history assume `accounts.current_balance == opening_balance + sum(signed_amount)`. Bulk loads that disable the balance trigger must recompute balances afterwards; check with `supabase/bench/drift.sql`.
+13. Under RLS the planner will not use indexes for non-leakproof operators like `ILIKE`; do not add trigram indexes expecting them to help the app (details in the design doc).
+14. Kill servers by PID from `ss -ltnp | grep :3000`; `pkill -f` or `pgrep -f` patterns match the calling shell and kill it.
+15. `gh` has two accounts logged in (`mostofa-s-cse`, `mostofa-shomvob`). Use SSH host alias `github-cse` for this repo; repo-local git identity is `mostofa-s-cse <98970470+mostofa-s-cse@users.noreply.github.com>`.
 
 ## Suggested next steps
 
-0. Continue `docs/SYSTEM_DESIGN.md`: Phase 2 (summary tables, RPC consolidation, cursor pagination), then Phase 3 (pgmq queue + worker).
+0. Continue `docs/SYSTEM_DESIGN.md` with Phase 3 (pgmq queue + worker; move recurring and notifications to cron, AI/export/restore to jobs).
 1. Put a real `ANTHROPIC_API_KEY` in `.env.local` and exercise `/ai` (three insight types, chat) and the receipt scanner; fix prompt or schema problems.
 2. Add automated tests: SQL tests for the money rules, plus Playwright flows for sign up, add account, transaction, transfer, budget.
 3. Production setup: create a Supabase project, `supabase db push`, set auth redirect URLs and email confirmation, add password reset, deploy to Vercel.

@@ -20,6 +20,8 @@ Optional: set `ANTHROPIC_API_KEY` in `.env.local` to switch on the AI assistant 
 
 Useful scripts: `pnpm lint`, `pnpm build`, `node scripts/check-i18n.mjs` (fails if any translation key is missing in en or bn). CI (`.github/workflows/ci.yml`) runs lint, typecheck, i18n check, build and a dependency audit on every push and pull request.
 
+Load testing: `supabase/bench/` has a seed (`seed.sql`, ~1M transactions), per-query timings (`queries.sql`), a concurrency script for `pgbench` (`dashboard.pgbench`), a balance-drift check and a cleanup script. Local databases only.
+
 Design docs: `docs/SYSTEM_DESIGN.md` (scale, security, queues, phased plan with status) and `docs/PROJECT_STATUS.md` (handover).
 
 ## Architecture

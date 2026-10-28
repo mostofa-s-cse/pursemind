@@ -37,7 +37,7 @@ Rules of the design:
 2. Anything slow, costly or bursty (AI, export, restore, bulk scans) runs as a queued job, never inside a user request.
 3. Every external call has a timeout, a retry policy and a fallback.
 4. The database enforces correctness (RLS, constraints, triggers, RPCs). The app layer is not trusted to.
-5. No request path may do work proportional to the user's history. Reads use pre-aggregated tables.
+5. No request path may do work proportional to the user's total history. Range queries must be bounded by their date window or page size. (Measured, not assumed: see "Measured results".)
 
 ## Rate limiting
 
@@ -70,12 +70,45 @@ Threats considered: credential stuffing, account enumeration, IDOR (mitigated by
 
 ## Data and performance
 
-- `monthly_totals` (user, month, account, category, kind): maintained by triggers on `transactions`. Dashboard and reports read this instead of scanning transactions.
-- Dashboard collapses to one or two RPCs.
-- Cursor pagination for transactions; no exact `count` on hot paths.
+- Aggregates (cashflow, category and account totals, trend) run straight on `transactions` using a covering index (`transactions_user_date_cover_idx`) for index-only scans. Summary tables were evaluated and deferred (see below).
+- Net worth and balance history derive from `accounts.current_balance` minus the recent window, so cost no longer grows with total history. They rely on the invariant `current_balance = opening_balance + sum(signed_amount)`, which triggers maintain; `supabase/bench/drift.sql` verifies it (must return no rows).
+- Transactions list uses keyset (cursor) pagination: cost depends on page size, not depth, and no exact `count` is taken.
 - Idempotency: `client_request_id` unique per user on transactions and transfers.
-- Per-user cache with tag invalidation after writes for expensive reads.
-- Indexes reviewed with `EXPLAIN`; `pg_stat_statements` enabled; Supabase transaction pooler in production; PITR backups.
+- `pg_stat_statements` enabled. Supabase transaction pooler and PITR backups in production.
+
+### Measured results (2026-10-28)
+
+Method: `supabase/bench/` seeds 300 tenants, ~990k transactions, plus one 103k-row outlier; queries run as an authenticated user with RLS on, 20 iterations each, local Docker Postgres (12 cores, indicative only).
+
+Typical tenant (~3.3k rows): every dashboard and report query is under 3 ms except net worth (8.7 ms).
+
+Heavy tenant (103k rows), before and after migration 005:
+
+| Query | Before | After |
+|---|---|---|
+| net worth, 12 months | 281 ms | 17 ms |
+| balance history, 60 days | 10 ms | 1.8 ms |
+| trend, 6 months | 16 ms | 10 ms |
+| year by month | 25 ms | 16 ms |
+| 5 years by month | 100 ms | 68 ms |
+| category totals, 1 year | 18 ms | 9.6 ms |
+| list with exact count | 10 ms | 4.7 ms (and keyset removes the count) |
+| list at offset 3000 | 37 ms | 0.4 ms (keyset: flat at any depth) |
+| month cashflow / categories / accounts | 1.4-2.3 ms | 0.9-1.7 ms |
+
+Covering index cost: 109 MB per million rows, about 1% slower inserts (20k rows: 2.19 s vs 2.16 s).
+
+Concurrency (pgbench, one dashboard's read queries per "transaction", random tenants, RLS on): about 2,100 loads/s at 10 clients (4.8 ms) and about 2,000 loads/s at 50 clients (25 ms), 0 failures. 500 concurrent users loading a page every 10 s is about 50 loads/s, so roughly 40x headroom here; scale expectations down proportionally for a 2-core managed instance (still several times over). The container stops at about 90 connections, which is why production must use the Supabase pooler.
+
+Page render (production build, user with 30k transactions): 118-158 ms median for every page, flat across page types. That floor is the shell (auth round trip plus the layout's recurring/notification work), not the page's own queries. It is Phase 3's target.
+
+Findings that changed the plan:
+- Summary tables are not justified at these sizes: a month query on 100k rows already takes 1.4 ms. Revisit if a real user's long-range report exceeds about 200 ms p95; the daily summary design is sketched below.
+- Trigram indexes for search were built and then removed: under row-level security the planner will not use them, because `ILIKE` is not leakproof and RLS evaluates its policy first (as superuser the index took search from 78 ms to 2.4 ms). If search becomes hot, use a `security definer` RPC that filters `user_id = auth.uid()` explicitly.
+- A CTE referenced once inside a per-row subquery gets inlined and re-run per row (net worth took 178 ms until marked `MATERIALIZED`). Check plans for repeated subqueries.
+- My first parity check failed because the benchmark data had stale balances (bulk load with the balance trigger off). The rewrites were then verified against an independent calculation from raw rows: zero mismatches.
+
+Deferred design (only if needed): `daily_totals(user_id, day, account_id, category_id, kind, total, tx_count)` maintained by the existing transaction trigger, read by the range aggregates.
 
 ## Queue and workers
 
@@ -106,8 +139,8 @@ Structured logs with request ids, error tracking, queue depth and job latency al
 | Hosting | Vercel + Supabase cloud, Singapore region | closest region to Bangladesh, minimal ops | cost or compliance needs change |
 | Rate limit store | Upstash Redis | serverless-friendly HTTP, atomic sliding window | request volume makes Redis cost matter |
 | Queue | pgmq + Node worker | no new datastore, transactional enqueue with business writes | throughput exceeds what Postgres comfortably queues |
-| Aggregation | trigger-maintained summary tables | O(1) dashboard reads, simple to reason about | write amplification shows up in profiles |
-| Pagination | cursor | stable and fast on large tables | never for infinite lists |
+| Aggregation | query `transactions` with a covering index (summary tables deferred) | measured: 1.4 ms for a month on 100k rows; summary tables add write amplification and drift risk | a real user's long-range report exceeds ~200 ms p95 |
+| Pagination | keyset cursor, no exact count | flat cost at any depth, verified identical order to SQL | never for infinite lists |
 
 ## Delivery plan and status
 
@@ -126,11 +159,14 @@ Verified: 20 login POSTs pass then 429 with `Retry-After`; CSP produces zero vio
 
 Known gaps carried forward: production needs real Upstash credentials (without them the limiter is per-instance memory); TOTP MFA is not built; uploaded receipt bytes are not content-sniffed (bucket MIME/size rules only); the old `check_rate_limit` SQL function and `rate_limits` table are now unused and should be dropped in a later migration; `style-src` allows `'unsafe-inline'` because UI libraries inject unnonced `<style>` tags (scripts stay strictly nonce-based).
 
-### Phase 2: database scale
-- [ ] `monthly_totals` with triggers and backfill
-- [ ] Dashboard and reports on summary tables, RPC consolidation
-- [ ] Cursor pagination
-- [ ] Index and query-plan review
+### Phase 2: database scale (done, 2026-10-28)
+- [x] Benchmark harness in `supabase/bench/` (seed, queries, pgbench script, drift check, cleanup)
+- [x] Measured 1M rows, a 103k-row heavy tenant and 50 concurrent tenants (results above)
+- [x] Covering index; `net_worth_by_month` and `account_balance_history` rewritten (verified identical results)
+- [x] Keyset pagination for transactions (verified: no duplicates or gaps across date, amount, ascending and filtered walks; same order as SQL under heavy date ties; malformed cursors ignored)
+- [x] Removed the dead DB rate limiter; `pg_stat_statements` on
+- [x] Summary tables evaluated and deliberately deferred (data above); dashboard RPC consolidation not needed (queries already run in parallel; DB time is a few ms)
+- Known: sorting by amount on very large histories sorts the user's rows (about 390 ms at 30k rows in dev); add an `(user_id, amount)` index if it becomes common.
 
 ### Phase 3: queue and workers
 - [ ] pgmq, `jobs` table, worker service
