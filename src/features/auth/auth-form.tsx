@@ -5,11 +5,12 @@ import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useT } from "next-i18next/client";
-import { EyeIcon, EyeOffIcon, Loader2Icon } from "lucide-react";
+import { EyeIcon, EyeOffIcon, Loader2Icon, LockKeyholeIcon, MailIcon, UserRoundIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { signIn, signUp } from "./actions";
+import { IconField } from "./icon-field";
 import { TurnstileWidget } from "./turnstile-widget";
 import { signInSchema, signUpSchema } from "./schemas";
 
@@ -61,14 +62,16 @@ export function AuthForm({ mode, next }: { mode: "login" | "signup"; next?: stri
       {isSignup && (
         <div className="space-y-1.5">
           <Label htmlFor="fullName">{t("fields.name")}</Label>
-          <Input
-            id="fullName"
-            autoComplete="name"
-            className="h-10"
-            aria-invalid={!!errors.fullName}
-            aria-describedby={errors.fullName ? "fullName-error" : undefined}
-            {...register("fullName")}
-          />
+          <IconField icon={UserRoundIcon}>
+            <Input
+              id="fullName"
+              autoComplete="name"
+              className="h-11 ps-10"
+              aria-invalid={!!errors.fullName}
+              aria-describedby={errors.fullName ? "fullName-error" : undefined}
+              {...register("fullName")}
+            />
+          </IconField>
           {errors.fullName && (
             <p id="fullName-error" role="alert" className="text-xs text-destructive">
               {fieldError(errors.fullName.message)}
@@ -79,16 +82,18 @@ export function AuthForm({ mode, next }: { mode: "login" | "signup"; next?: stri
 
       <div className="space-y-1.5">
         <Label htmlFor="email">{t("fields.email")}</Label>
-        <Input
-          id="email"
-          type="email"
-          inputMode="email"
-          autoComplete="email"
-          className="h-10"
-          aria-invalid={!!errors.email}
-          aria-describedby={errors.email ? "email-error" : undefined}
-          {...register("email")}
-        />
+        <IconField icon={MailIcon}>
+          <Input
+            id="email"
+            type="email"
+            inputMode="email"
+            autoComplete="email"
+            className="h-11 ps-10"
+            aria-invalid={!!errors.email}
+            aria-describedby={errors.email ? "email-error" : undefined}
+            {...register("email")}
+          />
+        </IconField>
         {errors.email && (
           <p id="email-error" role="alert" className="text-xs text-destructive">
             {fieldError(errors.email.message)}
@@ -98,12 +103,12 @@ export function AuthForm({ mode, next }: { mode: "login" | "signup"; next?: stri
 
       <div className="space-y-1.5">
         <Label htmlFor="password">{t("fields.password")}</Label>
-        <div className="relative">
+        <IconField icon={LockKeyholeIcon}>
           <Input
             id="password"
             type={showPassword ? "text" : "password"}
             autoComplete={isSignup ? "new-password" : "current-password"}
-            className="h-10 pe-11"
+            className="h-11 ps-10 pe-11"
             aria-invalid={!!errors.password}
             aria-describedby="password-help"
             {...register("password")}
@@ -116,7 +121,7 @@ export function AuthForm({ mode, next }: { mode: "login" | "signup"; next?: stri
           >
             {showPassword ? <EyeOffIcon className="size-4" /> : <EyeIcon className="size-4" />}
           </button>
-        </div>
+        </IconField>
         {!isSignup && (
           <div className="text-end">
             <Link href="/forgot-password" className="text-xs font-medium text-primary hover:underline">
@@ -137,7 +142,7 @@ export function AuthForm({ mode, next }: { mode: "login" | "signup"; next?: stri
         </p>
       )}
 
-      <Button type="submit" size="lg" className="h-10 w-full text-sm" disabled={pending || (!!process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY && !token)}>
+      <Button type="submit" variant="gradient" size="lg" className="h-11 w-full rounded-xl text-sm" disabled={pending || (!!process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY && !token)}>
         {pending && <Loader2Icon className="size-4 animate-spin" aria-hidden="true" />}
         {isSignup ? t("signup.submit") : t("login.submit")}
       </Button>

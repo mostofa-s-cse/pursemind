@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { env } from "@/lib/env";
 import type { Database } from "@/types/database";
 
-const PUBLIC_PATHS = ["/login", "/signup", "/forgot-password", "/terms", "/privacy", "/auth", "/api/health"];
+const PUBLIC_PATHS = ["/", "/login", "/signup", "/forgot-password", "/terms", "/privacy", "/auth", "/api/health"];
 
 /** True when the token claims to be issued more than `toleranceSec` in the future relative to `nowSec`. */
 export function isFutureToken(token: string | undefined, nowSec = Math.floor(Date.now() / 1000), toleranceSec = 30): boolean {

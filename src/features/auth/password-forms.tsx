@@ -5,11 +5,12 @@ import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useT } from "next-i18next/client";
-import { EyeIcon, EyeOffIcon, Loader2Icon, MailCheckIcon } from "lucide-react";
+import { EyeIcon, EyeOffIcon, Loader2Icon, LockKeyholeIcon, MailCheckIcon, MailIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { requestPasswordReset, updatePassword } from "./actions";
+import { IconField } from "./icon-field";
 import { forgotPasswordSchema, resetPasswordSchema } from "./schemas";
 import { TurnstileWidget } from "./turnstile-widget";
 
@@ -66,7 +67,9 @@ export function ForgotPasswordForm() {
     >
       <div className="space-y-1.5">
         <Label htmlFor="fp-email">{t("fields.email")}</Label>
-        <Input id="fp-email" type="email" inputMode="email" autoComplete="email" className="h-10" aria-invalid={!!errors.email} aria-describedby={errors.email ? "fp-email-error" : undefined} {...register("email")} />
+        <IconField icon={MailIcon}>
+          <Input id="fp-email" type="email" inputMode="email" autoComplete="email" className="h-11 ps-10" aria-invalid={!!errors.email} aria-describedby={errors.email ? "fp-email-error" : undefined} {...register("email")} />
+        </IconField>
         <FieldError id="fp-email-error" message={errors.email?.message} t={t} />
       </div>
       <TurnstileWidget onToken={onToken} resetKey={challenge} />
@@ -75,7 +78,7 @@ export function ForgotPasswordForm() {
           {t(formError)}
         </p>
       )}
-      <Button type="submit" size="lg" className="h-10 w-full text-sm" disabled={pending || (needsToken && !token)}>
+      <Button type="submit" variant="gradient" size="lg" className="h-11 w-full rounded-xl text-sm" disabled={pending || (needsToken && !token)}>
         {pending && <Loader2Icon className="size-4 animate-spin" aria-hidden="true" />}
         {t("forgot.submit")}
       </Button>
@@ -113,8 +116,8 @@ export function ResetPasswordForm() {
     >
       <div className="space-y-1.5">
         <Label htmlFor="rp-password">{t("reset.password")}</Label>
-        <div className="relative">
-          <Input id="rp-password" type={show ? "text" : "password"} autoComplete="new-password" className="h-10 pe-11" aria-invalid={!!errors.password} aria-describedby="rp-help" {...register("password")} />
+        <IconField icon={LockKeyholeIcon}>
+          <Input id="rp-password" type={show ? "text" : "password"} autoComplete="new-password" className="h-11 ps-10 pe-11" aria-invalid={!!errors.password} aria-describedby="rp-help" {...register("password")} />
           <button
             type="button"
             onClick={() => setShow((v) => !v)}
@@ -123,14 +126,16 @@ export function ResetPasswordForm() {
           >
             {show ? <EyeOffIcon className="size-4" /> : <EyeIcon className="size-4" />}
           </button>
-        </div>
+        </IconField>
         <p id="rp-help" role={errors.password ? "alert" : undefined} className={errors.password ? "text-xs text-destructive" : "text-xs text-muted-foreground"}>
           {errors.password ? t(errors.password.message ?? "errors.weakPassword") : t("fields.passwordHint")}
         </p>
       </div>
       <div className="space-y-1.5">
         <Label htmlFor="rp-confirm">{t("reset.confirm")}</Label>
-        <Input id="rp-confirm" type={show ? "text" : "password"} autoComplete="new-password" className="h-10" aria-invalid={!!errors.confirm} aria-describedby={errors.confirm ? "rp-confirm-error" : undefined} {...register("confirm")} />
+        <IconField icon={LockKeyholeIcon}>
+          <Input id="rp-confirm" type={show ? "text" : "password"} autoComplete="new-password" className="h-11 ps-10" aria-invalid={!!errors.confirm} aria-describedby={errors.confirm ? "rp-confirm-error" : undefined} {...register("confirm")} />
+        </IconField>
         <FieldError id="rp-confirm-error" message={errors.confirm?.message} t={t} />
       </div>
       {formError && (
@@ -143,7 +148,7 @@ export function ResetPasswordForm() {
           )}
         </p>
       )}
-      <Button type="submit" size="lg" className="h-10 w-full text-sm" disabled={pending}>
+      <Button type="submit" variant="gradient" size="lg" className="h-11 w-full rounded-xl text-sm" disabled={pending}>
         {pending && <Loader2Icon className="size-4 animate-spin" aria-hidden="true" />}
         {t("reset.submit")}
       </Button>

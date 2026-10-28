@@ -1,0 +1,223 @@
+{
+  "nav": {
+    "features": "Features",
+    "ai": "AI insights",
+    "security": "Security",
+    "faq": "FAQ",
+    "login": "Sign in",
+    "signup": "Get started",
+    "menu": "Menu"
+  },
+  "hero": {
+    "badge": "Made for Bangladesh · ৳ BDT",
+    "title1": "Every taka,",
+    "title2": "finally in one place.",
+    "sub": "Track bKash, Nagad, Rocket, banks and cash side by side. Set budgets that warn you early, chase savings goals, and let AI explain where your money went.",
+    "ctaPrimary": "Create your account",
+    "ctaSecondary": "Sign in",
+    "note": "We never ask for your bank password, PIN or OTP.",
+    "scroll": "See what’s inside"
+  },
+  "mock": {
+    "sample": "Sample data",
+    "total": "Total balance",
+    "growth": "+12.4% this month",
+    "wallets": {
+      "bkash": "bKash",
+      "nagad": "Nagad",
+      "rocket": "Rocket",
+      "cash": "Cash"
+    },
+    "recent": "Recent",
+    "groceries": "Groceries",
+    "salary": "Salary",
+    "transport": "Rickshaw",
+    "internet": "Internet bill",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "budget": "Food budget",
+    "budgetUsed": "72% used",
+    "goal": "Eid trip fund",
+    "goalOf": "of",
+    "income": "Salary received",
+    "ai": "You spent 18% less on food than last month. Nice work."
+  },
+  "strip": {
+    "title": "Your wallets, side by side",
+    "bank": "Bank",
+    "savings": "Savings"
+  },
+  "features": {
+    "title": "Everything your money needs",
+    "subtitle": "One calm app instead of notebooks, SMS and spreadsheets.",
+    "items": {
+      "wallets": {
+        "title": "Wallets and accounts",
+        "body": "bKash, Nagad, Rocket, Upay, banks and cash with live balances and balance history."
+      },
+      "transactions": {
+        "title": "Fast transactions",
+        "body": "Add income and expenses in seconds, attach receipts, search and filter years of history."
+      },
+      "budgets": {
+        "title": "Smart budgets",
+        "body": "Monthly category budgets that warn you at 80% and again when you go over."
+      },
+      "goals": {
+        "title": "Savings goals",
+        "body": "Save for Eid, a trip or a laptop. See exactly how much to set aside each month."
+      },
+      "debts": {
+        "title": "Lent and borrowed",
+        "body": "Remember who owes whom. Record repayments and see what is still open."
+      },
+      "recurring": {
+        "title": "Recurring and bills",
+        "body": "Salary, rent and subscriptions are added for you, with reminders before they are due."
+      },
+      "reports": {
+        "title": "Reports and exports",
+        "body": "Daily to yearly reports, net worth and category breakdowns. Export to CSV, Excel or PDF."
+      },
+      "transfers": {
+        "title": "Transfers with fees",
+        "body": "Move money between wallets and record the cash-out fee in one atomic step."
+      }
+    }
+  },
+  "budgets": {
+    "kicker": "Budgets",
+    "title": "Know before you overspend",
+    "body": "Set a monthly budget for each category. Hisabai shows progress at a glance and nudges you at 80%, so month-end is never a surprise.",
+    "points": [
+      "Warnings before you hit the limit",
+      "Copy last month’s budgets in one tap",
+      "Clear colors: on track, close, over"
+    ],
+    "food": "Food",
+    "transport": "Transport",
+    "shopping": "Shopping",
+    "onTrack": "On track",
+    "close": "Almost there",
+    "over": "Over budget"
+  },
+  "ai": {
+    "kicker": "AI insights",
+    "title": "Ask your money anything",
+    "body": "Get plain-language summaries, spending patterns and saving ideas, written from your own numbers. Ask follow-up questions in English or Bangla.",
+    "points": [
+      "Monthly insights from your real data",
+      "Chat about your spending",
+      "Your data is sent only when you ask"
+    ],
+    "q": "Where did most of my money go in October?",
+    "a1": "Food was your biggest spend at ৳12,400, followed by rent and transport.",
+    "a2": "You can reach your Eid goal by setting aside ৳4,200 a month.",
+    "you": "You",
+    "bot": "Hisabai AI"
+  },
+  "reports": {
+    "kicker": "Reports",
+    "title": "See the whole picture",
+    "body": "Beautiful charts for income, expenses, savings and net worth. Slice by day, week, month or year, then export it when you need to share.",
+    "cats": {
+      "food": "Food",
+      "rent": "Rent",
+      "transport": "Transport",
+      "bills": "Bills"
+    },
+    "spent": "Spent this month",
+    "income": "Income",
+    "expense": "Expense",
+    "savings": "Savings"
+  },
+  "how": {
+    "title": "Up and running in minutes",
+    "steps": {
+      "one": {
+        "title": "Create your account",
+        "body": "Sign up with your email. No bank login, ever."
+      },
+      "two": {
+        "title": "Add your wallets",
+        "body": "Enter your balances for bKash, Nagad, banks and cash."
+      },
+      "three": {
+        "title": "Track and learn",
+        "body": "Log spending, set budgets and read your insights."
+      }
+    }
+  },
+  "bn": {
+    "title": "English and বাংলা",
+    "body": "Switch language any time. Bangla digits, ৳ amounts and Bangla fonts throughout.",
+    "sample": "১২,৪৫,৮০০ ৳"
+  },
+  "security": {
+    "title": "Built to keep your money private",
+    "body": "Your records are yours alone. We built Hisabai so that you stay in control.",
+    "items": {
+      "isolation": {
+        "title": "Private by design",
+        "body": "Every row is locked to your account at the database level."
+      },
+      "noBank": {
+        "title": "No bank credentials",
+        "body": "We never store bank passwords, PINs or one-time codes."
+      },
+      "bots": {
+        "title": "Abuse protection",
+        "body": "Bot checks and rate limits guard sign-in and sensitive actions."
+      },
+      "log": {
+        "title": "Activity you can see",
+        "body": "A sign-in and security log, plus sign out of all devices."
+      },
+      "export": {
+        "title": "Take it with you",
+        "body": "Download a full backup or export your reports any time."
+      },
+      "delete": {
+        "title": "Delete everything",
+        "body": "Remove your account and all data yourself from Settings."
+      }
+    }
+  },
+  "faq": {
+    "title": "Questions, answered",
+    "items": {
+      "bank": {
+        "q": "Does Hisabai connect to my bank or wallet?",
+        "a": "No. You add your own transactions, so nothing can touch your real money and we never need your bank login."
+      },
+      "wallets": {
+        "q": "Which wallets and banks can I track?",
+        "a": "bKash, Nagad, Rocket, Upay, any bank account and cash. Each is an account you name and color yourself."
+      },
+      "ai": {
+        "q": "What does the AI see?",
+        "a": "Only when you ask for an insight or use the chat, a summary of the relevant numbers is sent to Anthropic to write the answer. Read the Privacy Policy for details."
+      },
+      "export": {
+        "q": "Can I export my data?",
+        "a": "Yes. Download CSV, Excel or PDF reports, or a full backup you can restore later."
+      },
+      "delete": {
+        "q": "Can I delete my account?",
+        "a": "Yes, from Settings. Your records and uploaded files are removed."
+      }
+    }
+  },
+  "cta": {
+    "title": "Take control of your taka today",
+    "body": "Create your account and see where your money really goes.",
+    "button": "Get started",
+    "secondary": "I already have an account"
+  },
+  "footer": {
+    "tagline": "Personal finance for Bangladesh.",
+    "rights": "© {{year}} Hisabai",
+    "terms": "Terms",
+    "privacy": "Privacy"
+  }
+}

@@ -46,6 +46,7 @@ Everything below was built and exercised in a browser unless marked otherwise.
 |---|---|---|
 | Auth (email + password, email confirmation, sign out, protected routes) | `/login` `/signup` | Done; confirmation verified with local Mailpit |
 | Password reset (emailed single-use link, validated `next` redirect) | `/forgot-password` `/reset-password` `/auth/callback` | Done, verified end to end |
+| Landing page (hero with animated phone preview, wallets marquee, features, budgets/AI/reports spotlights, security, FAQ, CTA; en/bn; signed-in visitors go to `/dashboard`) | `/` | Done, checked in browser (desktop, 390px, light/dark, Bangla) |
 | Terms of Service and Privacy Policy (en/bn, public, linked from signup) | `/terms` `/privacy` | Done; plain-language draft, **have a lawyer review before launch** |
 | Dashboard (balance, income, expense, savings, budget, charts, health score, period filters) | `/dashboard` | Done |
 | Accounts and wallets, archive, delete, balance history | `/accounts`, `/accounts/[id]` | Done |
@@ -162,6 +163,7 @@ Reads run in Server Components. Writes are server actions that re-validate with 
 28. Never run `git reset --hard` or a discarding checkout over uncommitted work (it cost 11 file edits once). History rewrites go through a separate worktree, `--force-with-lease` and a local backup tag.
 29. Dependabot was removed on purpose (its commits showed `dependabot[bot]` as a contributor). Update dependencies by hand and run `pnpm audit`; CI audits.
 30. Supabase default grants give `authenticated`/`anon` TRUNCATE, REFERENCES and TRIGGER on new tables; TRUNCATE ignores RLS. Migration 012 revokes them and changes the default privileges; `rls.test.sql` fails if they come back. New tables still need explicit grants (trap 1).
+31. Landing/auth visuals are pure CSS + inline SVG (no image files, no animation library). Shared utilities live at the end of `globals.css` (`.mesh`, `.glass`, `.icon-chip-solid`, `.reveal`, `.draw`, `.grow`, `.float`); `.draw`/`.grow` stay paused until the nearest `<Reveal>` sets `data-in`, so put animated SVG inside a `Reveal`. Numbers and quotes in the preview are sample data and labelled as such; do not add invented stats or testimonials.
 
 ## Suggested next steps
 
