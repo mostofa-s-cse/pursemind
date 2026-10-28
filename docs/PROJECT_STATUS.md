@@ -166,7 +166,7 @@ Reads run in Server Components. Writes are server actions that re-validate with 
 
 0. Continue `docs/SYSTEM_DESIGN.md` with Phase 3 (pgmq queue + worker; move recurring and notifications to cron, AI/export/restore to jobs).
 1. Put a real `ANTHROPIC_API_KEY` in `.env.local` and exercise `/ai` (three insight types, chat) and the receipt scanner; fix prompt or schema problems.
-2. Add automated tests: SQL tests for the money rules, plus Playwright flows for sign up, add account, transaction, transfer, budget.
+2. Add automated tests: SQL tests for the money rules and the RLS matrix (the runner and CI job exist; add files under `supabase/tests/`), plus Playwright flows for sign up, add account, transaction, transfer, budget.
 3. Production setup: create a Supabase project, `supabase db push`, set auth redirect URLs, SMTP and `CONTACT_EMAIL`, deploy to Vercel and host the worker.
 4. Multi-currency with FX rates; Bangla-capable PDF (embed a Bengali font or render server-side HTML to PDF).
 5. Polish: onboarding checklist after signup, empty-state illustrations, PWA install, more receipt/OCR hints, per-account reconcile tool.

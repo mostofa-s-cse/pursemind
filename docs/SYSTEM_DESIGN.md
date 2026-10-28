@@ -140,6 +140,7 @@ Structured logs with request ids, error tracking, queue depth and job latency al
 | Rate limit store | Upstash Redis | serverless-friendly HTTP, atomic sliding window | request volume makes Redis cost matter |
 | Queue | `jobs` table (`SKIP LOCKED`) + Node worker | job status must be readable by users, enqueue is transactional, caps and dedupe are plain constraints; pgmq would still need a status table | sustained throughput beyond what Postgres comfortably queues (it did 32k jobs/s of claim+complete in a local race) |
 | Aggregation | query `transactions` with a covering index (summary tables deferred) | measured: 1.4 ms for a month on 100k rows; summary tables add write amplification and drift risk | a real user's long-range report exceeds ~200 ms p95 |
+| Auth check | `getUser()` on every request, not `getClaims()` | local JWT verification would keep revoked sessions (sign out everywhere, deleted account) valid until expiry, about an hour | revocation moves to short-lived tokens or a denylist |
 | Pagination | keyset cursor, no exact count | flat cost at any depth, verified identical order to SQL | never for infinite lists |
 
 ## Delivery plan and status
@@ -201,7 +202,8 @@ Password reset (single-use emailed link, rate tier `passwordReset` 3/hour, `next
 
 ### Phase 4: observability, tests, load
 - [ ] Logging, error tracking, health check, alerts
-- [ ] SQL tests (money rules, RLS matrix) and Playwright flows in CI
+- [x] SQL contract tests (queue, storage, account deletion) run in CI (`database` job, 2026-10-28)
+- [ ] More SQL tests (money rules, RLS matrix) and Playwright flows in CI
 - [ ] k6 load test against the targets, tune, record results here
 
 ### Phase 5: production
