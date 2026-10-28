@@ -1,0 +1,129 @@
+# Hisabai: project status and handover
+
+Read this first in a new session. It says what exists, how it works, what was verified, what is missing, and the traps already hit. Last updated: 2026-10-28.
+
+## What this is
+
+Hisabai (হিসাবাই) is a personal finance and wallet manager for people in Bangladesh. One user tracks cash, bank accounts and mobile wallets (bKash, Nagad, Rocket, Upay), income and expenses, transfers, budgets, savings goals, debts, recurring bills, reports, and gets AI insights. Default currency is ৳ BDT. UI is English and Bangla, light and dark, mobile-first.
+
+Owner: GitHub `mostofa-s-cse`. Repo: `mostofa-s-cse/hisabai` (private). The owner wants only their own username as author and contributor, so never add co-author trailers or other names to commits.
+
+## Stack
+
+- Next.js 16.4 (App Router, Turbopack), React 19, TypeScript, Tailwind v4, shadcn/ui (base-nova style, built on Base UI, not Radix)
+- Supabase: Postgres, Auth, Storage. Client libs `@supabase/supabase-js` and `@supabase/ssr`. No Prisma.
+- Forms: react-hook-form + zod v4. Charts: Recharts. Toasts: sonner. Theme: next-themes.
+- i18n: `next-i18next` v16 in cookie mode (no `/en` in URLs), namespaces `common auth finance reports ai settings`.
+- AI: `@anthropic-ai/sdk`, default model `claude-opus-5-5` (override with `ANTHROPIC_MODEL`).
+- Exports: `exceljs` (xlsx), `jspdf` + `jspdf-autotable` (pdf), hand-written CSV.
+
+## Run it
+
+```bash
+pnpm install
+supabase start                  # Docker; applies supabase/migrations
+supabase status -o env          # API_URL + PUBLISHABLE_KEY go in .env.local (see .env.example)
+pnpm dev                        # http://localhost:3000
+```
+
+Checks: `pnpm exec tsc --noEmit`, `pnpm lint`, `pnpm build`, `node scripts/check-i18n.mjs`.
+Regenerate DB types after any migration:
+`supabase gen types typescript --db-url postgresql://postgres:postgres@127.0.0.1:54322/postgres --schema public > src/types/database.ts`
+Apply a new migration to the running local DB with `supabase migration up`; `supabase db reset` wipes local data.
+
+`.env.local` already exists locally (gitignored) and points at the local Supabase. `ANTHROPIC_API_KEY` is empty, so AI shows a "not set up" notice.
+Local test users (local DB only): `iqbal@test.com` and `other@test.com`, password `password123`.
+
+## Features: status
+
+Everything below was built and exercised in a browser unless marked otherwise.
+
+| Area | Route | Status |
+|---|---|---|
+| Auth (email + password, sign out, protected routes) | `/login` `/signup` | Done |
+| Dashboard (balance, income, expense, savings, budget, charts, health score, period filters) | `/dashboard` | Done |
+| Accounts and wallets, archive, delete, balance history | `/accounts`, `/accounts/[id]` | Done |
+| Transactions CRUD, search, filters, sort, pagination, receipt upload | `/transactions` + global add dialog | Done |
+| Transfers with fee (atomic) | `/transfers` | Done |
+| Budgets per category per month, alerts, copy last month | `/budgets` | Done |
+| Savings goals, deposit/withdraw, per-day/month needed | `/goals` | Done |
+| Debts (lent/borrowed), repayments | `/debts` | Done |
+| Recurring transactions (auto-created on load) | `/recurring` | Done |
+| Financial calendar | `/calendar` | Done |
+| Notifications (budget, bill, debt, goal) | `/notifications` | Done |
+| Reports: daily, weekly, monthly, yearly, category, account, savings, net worth | `/reports` | Done |
+| Export CSV, Excel, PDF | `/api/export` | Done, formats verified |
+| Settings: profile, language, password, custom categories | `/settings` | Done |
+| Backup and restore (atomic, id remap) | `/api/backup` `/api/restore` | Done, round trip verified |
+| AI insights and chat | `/ai`, `/api/ai/insights`, `/api/ai/chat` | Code done, never run against the real API |
+| AI receipt scanner | `/api/ai/receipt`, button in transaction form | Code done, never run against the real API |
+
+## Verified
+
+- Money logic against a throwaway Postgres: balances, transfers with fee, tamper attempts on `current_balance`, goal contributions, recurring catch-up, debt repayment, rate limiter.
+- Cross-user isolation in the app: second user gets 404 on the first user's account URL and empty backup/export. Unauthenticated requests redirect to `/login`.
+- Backup restore reproduces identical balances; a malformed file is rejected without touching data.
+- Bangla UI, Bangla digits in amount fields, dark mode, 390px mobile layout, desktop layout.
+- `tsc` clean, `pnpm build` passes, lint has 0 errors (a few informational warnings about react-hook-form `watch`).
+
+## Not verified or missing
+
+- AI features have not been called with a real `ANTHROPIC_API_KEY`. Prompts, fallback params and the receipt JSON schema are untested end to end.
+- No automated tests. Everything was checked by hand.
+- Multi-currency: accounts have a `currency` column but there is no FX conversion; all totals assume BDT.
+- PDF export is English only (jsPDF cannot shape Bangla). CSV and Excel keep Bangla.
+- Net-worth trend uses month-end balances of currently active accounts; debts count only in today's figure.
+- Receipt images are not in backups. Receipts are private storage objects under `<user_id>/...`.
+- No email templates, password reset flow, or social login. Local Supabase has email confirmation off; turn it on and add the redirect URL for production.
+- Nothing deployed yet. Steps are in `README.md`.
+
+## Architecture in one page
+
+```
+src/app/(auth)/            login, signup
+src/app/(app)/             all signed-in pages; layout loads accounts+categories, runs process_recurring
+                           and syncNotifications, wraps TransactionFormProvider + AppShell
+src/app/api/               export, backup, restore, ai/{insights,chat,receipt}
+src/features/<name>/       schemas.ts (zod, shared) · actions.ts ("use server") · client forms/UI
+src/lib/data/              server-only reads (cached with React cache where useful)
+src/lib/ai/                claude.ts (single askClaude), context.ts (facts the model may use), guard.ts
+src/lib/supabase/          client.ts, server.ts, proxy.ts (session refresh + route gate)
+src/proxy.ts               Next 16 name for middleware; only runs the Supabase session logic
+src/i18n/                  config.ts, server.ts (getT), locales/{en,bn}/*.json
+supabase/migrations/       001 init (schema, RLS, triggers, RPCs, grants), 002 net worth, 003 restore
+design-system/hisabai/     UI/UX guidance generated for this app (MASTER.md)
+scripts/check-i18n.mjs     key checker for both languages
+```
+
+Reads run in Server Components. Writes are server actions that re-validate with the same zod schema and return `ActionResult` (`{ok}` or `{ok:false, error, fieldErrors}`); error strings are i18n keys. After writes they call `revalidatePath("/", "layout")`.
+
+## Rules the code depends on
+
+- Money is `numeric(18,2)`. In TypeScript use `lib/money.ts` (`toPaisa`, `sumMoney`, `subMoney`); never add floats.
+- `accounts.current_balance` is owned by a trigger on `transactions` (`signed_amount` is a generated column). Editing it directly is ignored (guarded by `pg_trigger_depth()`).
+- Transfers go through RPC `create_transfer`: two `transfer` legs plus an optional `expense` fee, all with `transfer_id`. Legs are not income or expense. Deleting a transfer cascades and restores balances.
+- Goal contributions are earmarks only; they never touch accounts or expense totals.
+- Debt repayments that use an account become `adjustment` rows.
+- Every table has RLS (`user_id = auth.uid()`). Composite FKs `(account_id, user_id)` stop cross-user references. Only role `authenticated` has table grants (never `anon`).
+- "Today" is Dhaka time (`lib/dates.ts`, week starts Saturday). Postgres functions that need a date take it or default to `Asia/Dhaka`.
+- Notification titles are i18n keys and bodies are JSON params, so they render in the reader's language.
+
+## Traps already hit (do not repeat)
+
+1. New Supabase CLI does not auto-grant table privileges to `authenticated`. The init migration grants them explicitly; keep doing that for new tables (default privileges are set too).
+2. Never pass components or functions from a Server Component to a Client Component (icons in nav data caused this). Client components import the nav config themselves.
+3. shadcn here is Base UI: use `render={<Link/>}` (and `nativeButton={false}` for non-buttons) instead of `asChild`.
+4. `cacheComponents` was turned off in `next.config.ts` on purpose; the app is fully dynamic and auth-gated.
+5. Native `<select>` (`components/ui/native-select.tsx`) is used for forms on purpose (mobile UX, easy with react-hook-form).
+6. Zod schemas parse strings into numbers, so forms use `useForm<Input, unknown, Output>` and send `getValues()` (raw) to the server action.
+7. `next-i18next` cookie name is `i18next`; the language switcher writes it. API routes read it from the request cookie.
+8. In the shell, `pkill -f "next start"` kills the calling shell itself; kill by PID.
+9. `gh` has two accounts logged in (`mostofa-s-cse`, `mostofa-shomvob`). Use SSH host alias `github-cse` for this repo; repo-local git identity is `mostofa-s-cse <98970470+mostofa-s-cse@users.noreply.github.com>`.
+
+## Suggested next steps
+
+1. Put a real `ANTHROPIC_API_KEY` in `.env.local` and exercise `/ai` (three insight types, chat) and the receipt scanner; fix prompt or schema problems.
+2. Add automated tests: SQL tests for the money rules, plus Playwright flows for sign up, add account, transaction, transfer, budget.
+3. Production setup: create a Supabase project, `supabase db push`, set auth redirect URLs and email confirmation, add password reset, deploy to Vercel.
+4. Multi-currency with FX rates; Bangla-capable PDF (embed a Bengali font or render server-side HTML to PDF).
+5. Polish: onboarding checklist after signup, empty-state illustrations, PWA install, more receipt/OCR hints, per-account reconcile tool.
