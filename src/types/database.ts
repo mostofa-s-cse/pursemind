@@ -98,6 +98,27 @@ export type Database = {
         }
         Relationships: []
       }
+      app_settings: {
+        Row: {
+          key: string
+          updated_at: string
+          updated_by: string | null
+          value: Json
+        }
+        Insert: {
+          key: string
+          updated_at?: string
+          updated_by?: string | null
+          value: Json
+        }
+        Update: {
+          key?: string
+          updated_at?: string
+          updated_by?: string | null
+          value?: Json
+        }
+        Relationships: []
+      }
       audit_log: {
         Row: {
           created_at: string
@@ -903,6 +924,7 @@ export type Database = {
         Args: { p_ip?: string; p_user: string }
         Returns: number
       }
+      admin_get_settings: { Args: never; Returns: Json }
       admin_get_user: { Args: { p_ip?: string; p_user: string }; Returns: Json }
       admin_grant_cli: {
         Args: { p_email: string; p_role: string }
@@ -932,6 +954,10 @@ export type Database = {
       admin_overview: { Args: never; Returns: Json }
       admin_set_role: {
         Args: { p_ip?: string; p_role: string; p_user: string }
+        Returns: undefined
+      }
+      admin_set_setting: {
+        Args: { p_ip?: string; p_key: string; p_value: Json }
         Returns: undefined
       }
       admin_suspend_user: {
@@ -1051,6 +1077,7 @@ export type Database = {
         Args: { p_today: string; p_user: string }
         Returns: number
       }
+      public_settings: { Args: never; Returns: Json }
       queue_depth: {
         Args: never
         Returns: {
@@ -1072,6 +1099,7 @@ export type Database = {
       }
       restore_backup: { Args: { p: Json }; Returns: Json }
       seed_default_categories: { Args: { p_user: string }; Returns: undefined }
+      signup_check: { Args: { p_email: string }; Returns: string }
       write_audit: {
         Args: {
           p_event: string

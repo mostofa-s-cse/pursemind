@@ -20,4 +20,5 @@ export async function pollJob(jobId: string, timeoutMs = 180_000): Promise<PollO
 }
 
 /** Maps an enqueue refusal (HTTP status + error code) to the code the UI translates. */
-export const enqueueFailureCode = (status: number, error?: string) => (status === 429 ? "busy" : status === 503 ? "overloaded" : (error ?? "generic"));
+export const enqueueFailureCode = (status: number, error?: string) =>
+  error === "feature_disabled" ? "feature_disabled" : status === 429 ? "busy" : status === 503 ? "overloaded" : (error ?? "generic");

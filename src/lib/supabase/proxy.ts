@@ -24,7 +24,7 @@ export function jwtIssuedAt(token: string | undefined): number | null {
 /**
  * Refreshes the auth session, gates every non-public route, and forwards `requestHeaders`
  * (CSP nonce etc.) to the app. Returns the response plus the verified user so the caller can
- * apply per-user rate limits without a second auth round trip.
+ * apply per-user rate limits without a second auth round trip. The Supabase client is returned too, so the caller can ask the database about the user's role.
  */
 export async function updateSession(request: NextRequest, requestHeaders: Headers) {
   const forward = () => NextResponse.next({ request: { headers: requestHeaders } });
@@ -71,16 +71,16 @@ export async function updateSession(request: NextRequest, requestHeaders: Header
     url.pathname = "/login";
     url.search = "";
     if (request.method === "GET") url.searchParams.set("next", pathname);
-    return { response: NextResponse.redirect(url), user: null };
+    return { response: NextResponse.redirect(url), user: null, supabase };
   }
 
   if (activeUser && (pathname === "/login" || pathname === "/signup" || pathname === "/")) {
     const url = request.nextUrl.clone();
     url.pathname = "/dashboard";
     url.search = "";
-    return { response: NextResponse.redirect(url), user: activeUser };
+    return { response: NextResponse.redirect(url), user: activeUser, supabase };
   }
 
   response.headers.set("Cache-Control", "private, no-store");
-  return { response, user: activeUser };
+  return { response, user: activeUser, supabase };
 }

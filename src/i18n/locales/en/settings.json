@@ -39,7 +39,8 @@
     "restoring": "Restoring your data…",
     "busy": "A restore is already in progress.",
     "overloaded": "We’re busy right now. Try again in a minute.",
-    "timeout": "This is taking longer than usual. Check back in a few minutes."
+    "timeout": "This is taking longer than usual. Check back in a few minutes.",
+    "feature_disabled": "Restoring backups is switched off for now. Please try again later."
   },
   "security": {
     "title": "Security",

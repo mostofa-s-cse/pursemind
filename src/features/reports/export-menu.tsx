@@ -19,7 +19,7 @@ export function ExportMenu({ from, to }: { from: string; to: string }) {
     if (busy) return;
     setBusy(format);
     const toastId = toast.loading(t("export.preparing"));
-    const fail = (code: string) => toast.error(t(["busy", "overloaded", "rate_limited", "timeout"].includes(code) ? `export.${code}` : "export.failed"), { id: toastId });
+    const fail = (code: string) => toast.error(t(["busy", "overloaded", "rate_limited", "timeout", "feature_disabled"].includes(code) ? `export.${code}` : "export.failed"), { id: toastId });
     try {
       const res = await fetch("/api/export", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ format, from, to }) });
       const started = await res.json().catch(() => ({}));

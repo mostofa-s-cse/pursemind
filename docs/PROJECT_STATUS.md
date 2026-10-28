@@ -85,7 +85,7 @@ Everything below was built and exercised in a browser unless marked otherwise.
 - Net-worth trend uses month-end balances of currently active accounts; debts count only in today's figure.
 - Receipt images are not in backups. Receipts are private storage objects under `<user_id>/...`.
 - No TOTP MFA, custom email templates, or social login. Local Supabase has email confirmation on (mail goes to Mailpit, API `http://127.0.0.1:54324/api/v1/messages`); production needs real SMTP and the redirect URL.
-- Admin area: no platform settings, ops dashboards, audit viewer, admin MFA or "send reset email" yet (phases 3-5 and the PKCE note in `docs/ADMIN_PLAN.md`). No first admin exists in production; create one with `pnpm admin:grant <email>`.
+- Platform settings: stored, enforced in code (sign-up policy and blocklist at the database, feature switches, AI caps/model, banners, maintenance mode) but there is no `/admin/settings` screen to change them and the enforcement paths have not been clicked through in a browser. Admin area: no ops dashboards, audit viewer, admin MFA or "send reset email" yet (phases 3-5 and the PKCE note in `docs/ADMIN_PLAN.md`). No first admin exists in production; create one with `pnpm admin:grant <email>`.
 - Legal pages are a plain-language draft; set `CONTACT_EMAIL` and get them reviewed before launch.
 - Nothing deployed yet. Steps are in `README.md`.
 - Phases 4-5 of `docs/SYSTEM_DESIGN.md` are not started: HTTP-level load test, alerting and error tracking, production setup (Upstash, Turnstile, Supabase project, worker hosting).
@@ -169,10 +169,12 @@ Reads run in Server Components. Writes are server actions that re-validate with 
 32. `profiles` is FOR ALL for its owner, so role/suspension are protected by column grants plus the `profiles_guard` trigger (migration 013). Never re-grant insert/delete/update on `profiles` to `authenticated`, and never read a role from `user_metadata`. New `SECURITY DEFINER` and trigger functions need `revoke execute ... from public, anon` too (`queue.test.sql` lists what anon may run).
 33. `service_role` has no table privileges on purpose; server-side privileged work goes through definer functions granted to it (`admin_grant_cli`, the queue functions).
 34. Password-reset and confirmation links use PKCE, so the link only works in the browser that asked for it (the code verifier is a cookie there). Anything that sends such an email on someone else's behalf (admin tools) needs the `token_hash` flow first. See `docs/ADMIN_PLAN.md`.
+35. Sign-up rules live in a trigger on `auth.users` (migration 015) because the auth server's `/signup` is public. It also blocks users created through the auth admin API while sign-ups are closed. `public_settings()` and `signup_check()` are executable by anon on purpose and must never return the blocklist or allowlist; `queue.test.sql` lists the anon-executable functions.
+36. `getSettings()` caches for 30 s per instance and uses a cookie-less client so one cached value is safe for everyone. After saving a setting call `invalidateSettings()`. Do not put `server-only` in `src/lib/settings` (the proxy and the worker use it).
 
 ## Suggested next steps
 
-0a. **Admin role**: phases 1-2 done; build phase 3 (platform settings and their enforcement) next, then the token_hash email flow for admin-sent reset emails, see `docs/ADMIN_PLAN.md` and tick its checkboxes as pieces ship. Need the first production admin's email.
+0a. **Admin role (resume here)**: phases 1-2 done. Phase 3 is half done and paused: migration 015, the settings reader and all enforcement are committed and tested at unit/SQL level, but there is no admin screen yet and no browser check of the enforcement. Follow "Resume here (phase 3)" in `docs/ADMIN_PLAN.md`. After that: the token_hash email flow for admin-sent reset emails, see `docs/ADMIN_PLAN.md` and tick its checkboxes as pieces ship. Need the first production admin's email.
 0. Continue `docs/SYSTEM_DESIGN.md` with Phase 3 (pgmq queue + worker; move recurring and notifications to cron, AI/export/restore to jobs).
 1. Put a real `ANTHROPIC_API_KEY` in `.env.local` and exercise `/ai` (three insight types, chat) and the receipt scanner; fix prompt or schema problems.
 2. Add automated tests: SQL tests for the money rules (RLS matrix is done; the runner and CI job exist; add files under `supabase/tests/`), plus Playwright flows for sign up, add account, transaction, transfer, budget.

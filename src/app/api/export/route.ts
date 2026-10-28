@@ -1,3 +1,4 @@
+import { getSettings } from "@/lib/settings";
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { today } from "@/lib/dates";
@@ -15,6 +16,7 @@ export const runtime = "nodejs";
 export async function POST(request: NextRequest) {
   const csrf = assertSameOrigin(request);
   if (csrf) return csrf;
+  if (!(await getSettings()).features.export) return NextResponse.json({ error: "feature_disabled" }, { status: 503 });
 
   const supabase = await createClient();
   const {

@@ -40,6 +40,11 @@ export async function signUp(input: unknown, turnstileToken?: string): Promise<A
   if (!(await rateLimit("auth", ip)).ok) return { error: "errors.rateLimited" };
 
   const supabase = await createClient();
+  // Friendly message first; the database trigger on auth.users enforces the same rules for any other route in.
+  const { data: rule } = await supabase.rpc("signup_check", { p_email: parsed.data.email });
+  if (rule === "closed") return { error: "errors.signupClosed" };
+  if (rule === "not_allowed") return { error: "errors.signupNotAllowed" };
+
   const { data, error } = await supabase.auth.signUp({
     email: parsed.data.email,
     password: parsed.data.password,
@@ -50,6 +55,7 @@ export async function signUp(input: unknown, turnstileToken?: string): Promise<A
   });
 
   if (error) {
+    if (/database error|not allowed/i.test(error.message)) return { error: "errors.signupNotAllowed" };
     return { error: /registered|exists/i.test(error.message) ? "errors.emailTaken" : "errors.invalidEmail" };
   }
   // With email confirmation on there is no session yet.

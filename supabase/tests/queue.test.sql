@@ -136,8 +136,9 @@ select pg_temp.check('balance reflects exactly three charges', (select current_b
 select pg_temp.check('rule moved to next month', (select next_run_date = date '2026-11-15' from public.recurring_transactions where description = 'qa rent'));
 
 -- ---- privileges on every new function -------------------------------------
-select pg_temp.check('anon can execute only health() and queue_depth()',
-  (select coalesce(array_agg(p.proname::text order by p.proname::text), '{}'::text[]) = array['health', 'queue_depth']
+-- public_settings() and signup_check() are meant for the signed-out web app and return nothing secret (see admin-settings.test.sql)
+select pg_temp.check('anon can execute only health(), queue_depth(), public_settings() and signup_check()',
+  (select coalesce(array_agg(p.proname::text order by p.proname::text), '{}'::text[]) = array['health', 'public_settings', 'queue_depth', 'signup_check']
      from pg_proc p join pg_namespace n on n.oid = p.pronamespace
     where n.nspname = 'public' and has_function_privilege('anon', p.oid, 'execute')));
 

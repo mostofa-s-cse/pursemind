@@ -32,7 +32,7 @@ export function AiPanel({ configured, initial, locale }: { configured: boolean; 
   const endRef = useRef<HTMLDivElement>(null);
 
   const fail = (code: string) =>
-    setError(t(`errors.${["not_configured", "rate_limited", "not_enough_data", "refused", "overloaded", "busy", "timeout"].includes(code) ? code : "generic"}`));
+    setError(t(`errors.${["not_configured", "rate_limited", "not_enough_data", "refused", "overloaded", "busy", "timeout", "feature_disabled"].includes(code) ? code : "generic"}`));
 
   const generate = async (kind: Kind) => {
     setError(null);

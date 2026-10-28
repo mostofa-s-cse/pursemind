@@ -2,12 +2,13 @@ import type { NextRequest } from "next/server";
 import { updateSession } from "@/lib/supabase/proxy";
 import { buildCsp } from "@/lib/security/csp";
 import { clientIp, rateLimit, tooManyRequests } from "@/lib/security/rate-limit";
+import { getSettings, isMaintenanceExempt } from "@/lib/settings";
 
 const AUTH_PATHS = ["/login", "/signup"];
 
 /**
  * Edge of the app, in this order: global per-IP limit, stricter limit on auth submissions,
- * session refresh + route gate, per-user write limit, CSP nonce + security headers.
+ * session refresh + route gate, maintenance (read-only) mode, per-user write limit, CSP nonce + security headers.
  */
 export async function proxy(request: NextRequest) {
   const ip = clientIp(request.headers);
@@ -28,7 +29,14 @@ export async function proxy(request: NextRequest) {
   requestHeaders.set("x-nonce", nonce);
   requestHeaders.set("Content-Security-Policy", csp);
 
-  const { response, user } = await updateSession(request, requestHeaders);
+  const { response, user, supabase } = await updateSession(request, requestHeaders);
+
+  // Maintenance mode: signed-in users can look but not change anything, except support and admin (so they can switch
+  // it off again). Sign-in, auth links, health checks and the admin area stay reachable. Costs nothing when it is off.
+  if (isWrite && user && !isMaintenanceExempt(pathname) && (await getSettings()).maintenance.enabled) {
+    const { data: staff } = await supabase.rpc("is_support");
+    if (!staff) return Response.json({ error: "maintenance" }, { status: 503, headers: { "Retry-After": "60", "Cache-Control": "no-store" } });
+  }
 
   // Per-user write limit covers server actions and mutating API routes in one place.
   if (isWrite && user) {

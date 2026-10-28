@@ -25,7 +25,8 @@
     "busy": "An export is already being prepared.",
     "overloaded": "We’re busy right now. Try again in a minute.",
     "rate_limited": "Too many exports. Try again later.",
-    "timeout": "This is taking longer than usual. Try again in a moment."
+    "timeout": "This is taking longer than usual. Try again in a moment.",
+    "feature_disabled": "Exports are switched off for now. Please try again later."
   },
   "goalsSaved": "Saved in goals",
   "savingsAccounts": "Savings accounts",

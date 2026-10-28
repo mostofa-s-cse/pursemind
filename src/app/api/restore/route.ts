@@ -1,3 +1,4 @@
+import { getSettings } from "@/lib/settings";
 import { randomUUID } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
@@ -16,6 +17,7 @@ const MAX_BYTES = 25 * 1024 * 1024;
 export async function POST(request: NextRequest) {
   const csrf = assertSameOrigin(request);
   if (csrf) return csrf;
+  if (!(await getSettings()).features.restore) return NextResponse.json({ error: "feature_disabled" }, { status: 503 });
 
   const supabase = await createClient();
   const {

@@ -42,6 +42,7 @@
     "refused": "The assistant couldn’t help with that request.",
     "overloaded": "We’re busy right now. Please try again in a minute.",
     "busy": "An analysis is already running. It will appear here when it’s done.",
-    "timeout": "This is taking longer than usual. Check back in a minute."
+    "timeout": "This is taking longer than usual. Check back in a minute.",
+    "feature_disabled": "This feature is switched off for now. Please try again later."
   }
 }

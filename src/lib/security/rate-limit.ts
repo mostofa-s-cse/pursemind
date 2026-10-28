@@ -29,13 +29,14 @@ const redis = env().UPSTASH_REDIS_REST_URL
   ? new Redis({ url: env().UPSTASH_REDIS_REST_URL!, token: env().UPSTASH_REDIS_REST_TOKEN! })
   : null;
 
-const limiters = new Map<Tier, Ratelimit>();
-const limiterFor = (tier: Tier) => {
-  let l = limiters.get(tier);
+const limiters = new Map<string, Ratelimit>();
+const limiterFor = (tier: Tier, limit: number) => {
+  // Keyed by limit too: an admin-set cap needs its own limiter (and its own counters).
+  const key = `${tier}:${limit}`;
+  let l = limiters.get(key);
   if (!l && redis) {
-    const { limit, windowSec } = TIERS[tier];
-    l = new Ratelimit({ redis, limiter: Ratelimit.slidingWindow(limit, `${windowSec} s`), prefix: `hisabai:rl:${tier}`, analytics: false });
-    limiters.set(tier, l);
+    l = new Ratelimit({ redis, limiter: Ratelimit.slidingWindow(limit, `${TIERS[tier].windowSec} s`), prefix: `hisabai:rl:${key}`, analytics: false });
+    limiters.set(key, l);
   }
   return l;
 };
@@ -43,8 +44,8 @@ const limiterFor = (tier: Tier) => {
 // ---- in-memory fallback (development only) ----
 const hits = new Map<string, number[]>();
 let lastSweep = 0;
-function memoryLimit(tier: Tier, id: string): LimitResult {
-  const { limit, windowSec } = TIERS[tier];
+function memoryLimit(tier: Tier, id: string, limit: number): LimitResult {
+  const { windowSec } = TIERS[tier];
   const now = Date.now();
   const windowMs = windowSec * 1000;
   const key = `${tier}:${id}`;
@@ -62,16 +63,18 @@ function memoryLimit(tier: Tier, id: string): LimitResult {
 
 let warned = false;
 
-export async function rateLimit(tier: Tier, identifier: string): Promise<LimitResult> {
+/** `limitOverride` lets an admin-configured cap replace the tier's built-in limit (the window stays the same). */
+export async function rateLimit(tier: Tier, identifier: string, limitOverride?: number): Promise<LimitResult> {
   const cfg = TIERS[tier];
-  const limiter = limiterFor(tier);
+  const limit = limitOverride ?? cfg.limit;
+  const limiter = limiterFor(tier, limit);
 
   if (!limiter) {
     if (process.env.NODE_ENV === "production" && !warned) {
       warned = true;
       console.warn("[rate-limit] UPSTASH_REDIS_REST_URL is not set: using per-instance memory, which is not a real limit in production.");
     }
-    return memoryLimit(tier, identifier);
+    return memoryLimit(tier, identifier, limit);
   }
 
   try {

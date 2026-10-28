@@ -202,7 +202,7 @@ export function DataBackup() {
     startTransition(async () => {
       const toastId = toast.loading(t("backup.restoring"));
       const fail = (code: string) =>
-        toast.error(t(code === "invalid_file" ? "backup.invalid" : ["rate_limited", "busy", "overloaded", "timeout"].includes(code) ? `backup.${code}` : "backup.failed"), { id: toastId });
+        toast.error(t(code === "invalid_file" ? "backup.invalid" : ["rate_limited", "busy", "overloaded", "timeout", "feature_disabled"].includes(code) ? `backup.${code}` : "backup.failed"), { id: toastId });
       try {
         const res = await fetch("/api/restore", { method: "POST", body: fileText });
         const started = await res.json().catch(() => ({}));

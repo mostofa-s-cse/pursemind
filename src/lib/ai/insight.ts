@@ -1,5 +1,5 @@
 import "server-only";
-import { askClaude, AiError, FINANCE_SYSTEM, MODEL } from "@/lib/ai/claude";
+import { askClaude, AiError, currentModel, FINANCE_SYSTEM } from "@/lib/ai/claude";
 import { buildFinancialContext, hasEnoughData } from "@/lib/ai/context";
 import { requireUser } from "@/lib/data/session";
 import type { AI_KINDS } from "@/lib/jobs/schemas";
@@ -41,7 +41,7 @@ export async function generateInsight(kind: InsightKind, locale: "en" | "bn"): P
 
   const { data, error } = await supabase
     .from("financial_insights")
-    .insert({ user_id: user.id, kind, period_start: ctx.month.start, period_end: ctx.month.end, locale, content, model: MODEL })
+    .insert({ user_id: user.id, kind, period_start: ctx.month.start, period_end: ctx.month.end, locale, content, model: await currentModel() })
     .select("id, created_at")
     .single();
   if (error || !data) throw new AiError("upstream", "could not save insight");

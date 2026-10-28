@@ -1,6 +1,6 @@
 # Admin role: plan and status
 
-Status: **Phases 1 and 2 done (2026-10-28)**, phase 3 next (the two email actions in phase 2 are still open). Decisions below are the defaults being built. Update the checkboxes here whenever a piece ships, and mirror the summary in `docs/PROJECT_STATUS.md`.
+Status: **Phases 1 and 2 done; phase 3 half done and paused (2026-10-28)**. The database, the settings reader and all enforcement are committed; the admin screen to edit settings is the next step (see "Resume here" below). The two email actions in phase 2 are still open. Decisions below are the defaults being built. Update the checkboxes here whenever a piece ships, and mirror the summary in `docs/PROJECT_STATUS.md`.
 
 ## Goal
 
@@ -50,9 +50,23 @@ sign-up policy (open / invite-only / email-domain allowlist), maintenance mode (
    - [x] role change and delete ask for the admin's password again (delete also needs the target's email typed); shared `verifyPassword` in `src/lib/security/reauth.ts`
    - [x] `admin-users.test.sql` (29 checks) and `schemas.test.ts`; verified in a browser: suspend kicks the user out at once and blocks sign-in, lifting works, wrong password refused, role change, sign-out, support restrictions, delete via the worker
    - [ ] send password-reset / resend-confirmation email for a user. Blocked on cross-device links: our reset link uses PKCE, so it only works in the browser that requested it. Fix first: switch the recovery and confirmation emails to the `token_hash` flow (custom templates in `supabase/config.toml` + an `/auth/confirm` route using `verifyOtp`), which also fixes "open the reset link on my phone" for everyone
-3. **Platform settings**
-   - [ ] `app_settings` table, zod schema per key, cached reader
-   - [ ] enforce: sign-up policy, maintenance mode, feature switches, AI model/caps, banner
+3. **Platform settings** (backend and enforcement done, admin UI and verification open)
+   - [x] migration 015: `app_settings` (admin-only table, six keys: `signup_policy`, `maintenance`, `features`, `ai_limits`, `announcement`, `blocklist`), `public_settings()` (non-secret effective values, callable by anon), `signup_check(email)` (`ok` / `closed` / `not_allowed`), `admin_get_settings()`, `admin_set_setting()` (validates sign-up and blocklist entries in SQL, logs changes; the blocklist is never logged in full), and a `before insert` trigger on `auth.users` that enforces sign-up rules even when someone calls the public auth endpoint directly
+   - [x] `admin-settings.test.sql` (18 checks); `queue.test.sql` allowlist of anon-executable functions now includes `public_settings` and `signup_check`
+   - [x] `src/lib/settings` (`schema.ts` pure + `index.ts` cached reader, 30 s TTL, cookie-less, falls back to last known/defaults) with unit tests (`schema.test.ts`)
+   - [x] enforcement wired: sign-up action pre-check plus DB trigger (`errors.signupClosed` / `errors.signupNotAllowed`); feature switches in `guardAi` (ai, receipt_scan), `/api/export`, `/api/restore` (503 `feature_disabled`, translated in the UIs); AI hourly caps via `rateLimit(tier, id, override)`; model override via `currentModel()` (web and worker); site banner (`SiteBanner` in the root layout); maintenance read-only gate in `src/proxy.ts` (503 for signed-in non-staff writes, exempt paths in `MAINTENANCE_EXEMPT`)
+   - [ ] **admin screen `/admin/settings`** (admin only; add "Settings" to `admin-nav.tsx` with `adminOnly: true`)
+   - [ ] **zod form schemas and `saveSetting` server action** (pure schemas in `src/features/admin/settings-schemas.ts` with unit tests: text areas to lists via `parseList`, check `isDomain`/`isEmailAddress`, blank AI caps become unset; action = `adminContext("admin")` + `reauthenticate` + `rpc("admin_set_setting")` + `invalidateSettings()` + `revalidatePath("/", "layout")`)
+   - [ ] **browser verification** of every enforcement path (none was clicked yet): close sign-ups and try the UI and `POST /auth/v1/signup` directly; domains mode; blocklist; switch off AI/export/restore/receipt scan; lower an AI cap; change the model; announcement and maintenance banners (en/bn); maintenance blocks a normal user's write and still lets an admin work
+   - [ ] confirm how GoTrue reports the trigger's exception (we map `/database error|not allowed/i` to `errors.signupNotAllowed`)
+
+### Resume here (phase 3)
+1. Read `src/lib/settings/schema.ts` (stored shapes, defaults, `bannerFor`, `parseList`) and `supabase/migrations/20261028000015_platform_settings.sql`.
+2. Build `settings-schemas.ts` + tests, `saveSetting` in `src/features/admin/actions.ts`, then `/admin/settings` with one card per key, each with its own "Your password" field and Save button (pattern: `src/features/admin/user-actions.tsx`; use plain English, no i18n). Read current values with `rpc("admin_get_settings")` and show who changed them and when.
+3. Run the browser checklist above, then tick the boxes, update `docs/PROJECT_STATUS.md`, commit, push `dev`, sync `main`.
+
+Known limits to mention in the UI/docs: sign-ups set to `closed` also block users created through the auth admin API (the trigger cannot tell them apart), so open them briefly to add someone; the maintenance gate blocks every signed-in write including sign-out (server actions share a URL), so users simply close the tab; IP blocklist is not built (email and domain only).
+
 4. **Operations**
    - [ ] jobs dashboard, health/cron view
    - [ ] `ai_usage` table and view, monthly cap alert

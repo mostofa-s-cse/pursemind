@@ -4,6 +4,7 @@ import { Geist_Mono, Hind_Siliguri, IBM_Plex_Sans, Plus_Jakarta_Sans } from "nex
 import { I18nProvider } from "next-i18next/client";
 import { ThemeProvider } from "next-themes";
 import { Toaster } from "sonner";
+import { SiteBanner } from "@/components/layout/site-banner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { getResources, getT } from "@/i18n/server";
 import "./globals.css";
@@ -57,7 +58,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <html lang={lng} data-scroll-behavior="smooth" suppressHydrationWarning className={`${plex.variable} ${bengali.variable} ${display.variable} ${mono.variable}`}>
         <body>
           <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange nonce={nonce}>
-            <TooltipProvider delay={150}>{children}</TooltipProvider>
+            <TooltipProvider delay={150}>
+              <SiteBanner locale={lng} />
+              {children}
+            </TooltipProvider>
             <Toaster position="top-center" richColors closeButton />
           </ThemeProvider>
         </body>

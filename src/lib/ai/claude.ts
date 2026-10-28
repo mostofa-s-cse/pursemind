@@ -1,8 +1,12 @@
 import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
 import { env } from "@/lib/env";
+import { getSettings } from "@/lib/settings";
 
-export const MODEL = env().ANTHROPIC_MODEL;
+/** The admin-set model (Settings > AI) wins over the ANTHROPIC_MODEL environment default. */
+export async function currentModel(): Promise<string> {
+  return (await getSettings()).ai_limits.model ?? env().ANTHROPIC_MODEL;
+}
 
 export class AiError extends Error {
   constructor(
@@ -39,9 +43,10 @@ export async function askClaude({ system, messages, maxTokens = 4000, effort = "
       : "## Stub analysis\n- This is canned text from AI_STUB mode.\n- No model was called.\n- Numbers are not real analysis.";
   }
   const anthropic = getClient();
+  const model = await currentModel();
   try {
     const response = await anthropic.beta.messages.create({
-      model: MODEL,
+      model,
       max_tokens: maxTokens,
       system,
       messages,
