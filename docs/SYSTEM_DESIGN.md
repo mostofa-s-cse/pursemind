@@ -168,7 +168,7 @@ Known gaps carried forward: production needs real Upstash credentials (without t
 - [x] Summary tables evaluated and deliberately deferred (data above); dashboard RPC consolidation not needed (queries already run in parallel; DB time is a few ms)
 - Known: sorting by amount on very large histories sorts the user's rows (about 390 ms at 30k rows in dev); add an `(user_id, amount)` index if it becomes common.
 
-### Phase 3: queue and workers (in progress, branch `dev`)
+### Phase 3: queue and workers (done on branch `dev`, 2026-10-28; alerting still open)
 - [x] `jobs` table queue (not pgmq, see decisions), claim with `FOR UPDATE SKIP LOCKED`, leases, heartbeats, retries with backoff, dead-letter shape, lease reaper
 - [x] Worker service (`worker/`): concurrency limit, per-job timeout, lease-lost abort, graceful drain on SIGTERM, structured logs, per-user session pool
 - [x] Load shedding (`overloaded` at 2000 queued) and per-user caps (2 per type, 6 total)
@@ -176,9 +176,17 @@ Known gaps carried forward: production needs real Upstash credentials (without t
 - [x] Notifications moved to the `notifications.sync` job; a page load asks for one at most every 15 min and does not wait
 - [x] `ai.insight` as a job: `POST /api/ai/insights` returns 202 and a job id, the worker calls Claude, the UI polls `GET /api/jobs/:id` (status, result, vetted error codes only; double clicks dedupe to one job). The interactive chat stays in-request on purpose (short, low effort, user is waiting on it).
 - [x] Queue depth in `/api/health`: `degraded` when the oldest runnable job has waited over 5 minutes (stalled worker), 503 only when the database is down
-- [ ] `export.report` as a job (file to Storage, signed URL)
-- [ ] `restore.backup` as a job
-- [ ] Alerting on queue depth / failed jobs (needs a monitoring destination)
+- [x] `export.report` as a job: `POST /api/export` returns 202; the worker builds CSV/Excel/PDF as the user and stores it in the private `exports` bucket; `GET /api/jobs/:id/download` redirects to a 60 s signed URL for the owner only. The old synchronous `GET /api/export` is removed.
+- [x] `restore.backup` as a job: the route validates the file with zod, parks the validated copy in the private `imports` bucket and enqueues; the worker re-validates and runs the atomic restore function as the user, then deletes the file.
+- [x] Housekeeping: the worker deletes files older than 24 h from `exports` and `imports` every hour (`pnpm worker:cleanup` runs it once); receipts are never touched.
+- [ ] Alerting on queue depth / failed jobs (needs a monitoring destination; `/api/health` already exposes the numbers)
+
+Verified end to end: all three export formats come back with correct MIME types and magic bytes through signed URLs (and from a browser click); a backup round-trips through the queue with identical balances, the import file is deleted and the audit trail records it; cleanup removed exactly the 2 backdated files and kept 4 fresh ones; `supabase/tests/storage.test.sql` (7 checks) proves users cannot read or write each other's folders and anonymous users see nothing.
+
+Findings:
+- Dedupe returned the in-flight job even when the new request differed (another date range, another backup file), which would have handed a user someone else's result. `enqueueJob` now compares payloads: identical request returns the same job, a different one gets `429 busy`; the route also deletes the file it uploaded when the enqueue is refused, so refused restores leave no orphan.
+- Supabase Storage blocks raw SQL deletes on `storage.objects` (a built-in protection); cleanup therefore uses the Storage API with the service role, limited to the two transient buckets.
+- A skipped test is not a passing test: a unit test silently skipped because its module imported `server-only`; the pure function now lives in its own module and the suite runs 58 tests with 0 skipped.
 
 Measured: 5,000 jobs raced by 30 clients were each delivered exactly once (0 redeliveries, about 6,400 claim+complete batches/s). A job whose worker died is reaped and finished by another worker (attempt 2). 100 jobs for two tenants at worker concurrency 4 finish in about 1 s (about 100 jobs/s, avg 24 ms) with 0 failures. Contract tests: `supabase/tests/queue.test.sql` (37 checks).
 
