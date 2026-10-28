@@ -1,0 +1,57 @@
+import type { Metadata, Viewport } from "next";
+import { Geist_Mono, Hind_Siliguri, IBM_Plex_Sans } from "next/font/google";
+import { I18nProvider } from "next-i18next/client";
+import { ThemeProvider } from "next-themes";
+import { Toaster } from "sonner";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import { getResources, getT } from "@/i18n/server";
+import "./globals.css";
+
+const plex = IBM_Plex_Sans({
+  variable: "--font-plex",
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  display: "swap",
+});
+
+// IBM Plex has no Bengali glyphs; the stack falls through to this face.
+const bengali = Hind_Siliguri({
+  variable: "--font-bengali",
+  subsets: ["bengali", "latin"],
+  weight: ["400", "500", "600", "700"],
+  display: "swap",
+});
+
+const mono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
+
+export const metadata: Metadata = {
+  title: { default: "Hisabai", template: "%s · Hisabai" },
+  description: "Personal finance and wallet management for Bangladesh.",
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#fbfaf7" },
+    { media: "(prefers-color-scheme: dark)", color: "#0d1324" },
+  ],
+};
+
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const { i18n, lng } = await getT();
+  const resources = getResources(i18n);
+
+  return (
+    <I18nProvider language={lng} resources={resources}>
+      <html lang={lng} data-scroll-behavior="smooth" suppressHydrationWarning className={`${plex.variable} ${bengali.variable} ${mono.variable}`}>
+        <body>
+          <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+            <TooltipProvider delay={150}>{children}</TooltipProvider>
+            <Toaster position="top-center" richColors closeButton />
+          </ThemeProvider>
+        </body>
+      </html>
+    </I18nProvider>
+  );
+}

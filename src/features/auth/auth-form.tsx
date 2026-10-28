@@ -1,0 +1,138 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import Link from "next/link";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useT } from "next-i18next/client";
+import { EyeIcon, EyeOffIcon, Loader2Icon } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { signIn, signUp } from "./actions";
+import { signInSchema, signUpSchema } from "./schemas";
+
+type Values = { email: string; password: string; fullName?: string };
+
+export function AuthForm({ mode, next }: { mode: "login" | "signup"; next?: string }) {
+  const { t } = useT("auth");
+  const isSignup = mode === "signup";
+  const [pending, startTransition] = useTransition();
+  const [showPassword, setShowPassword] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [confirmEmail, setConfirmEmail] = useState(false);
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<Values>({
+    resolver: zodResolver(isSignup ? signUpSchema : signInSchema) as never,
+    defaultValues: { email: "", password: "", fullName: "" },
+  });
+
+  const onSubmit = (values: Values) => {
+    setFormError(null);
+    startTransition(async () => {
+      const result = isSignup ? await signUp(values) : await signIn(values, next);
+      if (result?.error) setFormError(result.error);
+      if (result?.confirmEmail) setConfirmEmail(true);
+    });
+  };
+
+  if (confirmEmail) {
+    return (
+      <p role="status" className="rounded-xl border bg-card p-4 text-sm text-muted-foreground">
+        {t("signup.checkEmail")}
+      </p>
+    );
+  }
+
+  const fieldError = (key?: string) => (key ? t(key) : null);
+
+  return (
+    <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
+      {isSignup && (
+        <div className="space-y-1.5">
+          <Label htmlFor="fullName">{t("fields.name")}</Label>
+          <Input
+            id="fullName"
+            autoComplete="name"
+            className="h-10"
+            aria-invalid={!!errors.fullName}
+            aria-describedby={errors.fullName ? "fullName-error" : undefined}
+            {...register("fullName")}
+          />
+          {errors.fullName && (
+            <p id="fullName-error" role="alert" className="text-xs text-destructive">
+              {fieldError(errors.fullName.message)}
+            </p>
+          )}
+        </div>
+      )}
+
+      <div className="space-y-1.5">
+        <Label htmlFor="email">{t("fields.email")}</Label>
+        <Input
+          id="email"
+          type="email"
+          inputMode="email"
+          autoComplete="email"
+          className="h-10"
+          aria-invalid={!!errors.email}
+          aria-describedby={errors.email ? "email-error" : undefined}
+          {...register("email")}
+        />
+        {errors.email && (
+          <p id="email-error" role="alert" className="text-xs text-destructive">
+            {fieldError(errors.email.message)}
+          </p>
+        )}
+      </div>
+
+      <div className="space-y-1.5">
+        <Label htmlFor="password">{t("fields.password")}</Label>
+        <div className="relative">
+          <Input
+            id="password"
+            type={showPassword ? "text" : "password"}
+            autoComplete={isSignup ? "new-password" : "current-password"}
+            className="h-10 pe-11"
+            aria-invalid={!!errors.password}
+            aria-describedby="password-help"
+            {...register("password")}
+          />
+          <button
+            type="button"
+            onClick={() => setShowPassword((v) => !v)}
+            aria-label={showPassword ? t("fields.hidePassword") : t("fields.showPassword")}
+            className="absolute end-1 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-md text-muted-foreground hover:text-foreground"
+          >
+            {showPassword ? <EyeOffIcon className="size-4" /> : <EyeIcon className="size-4" />}
+          </button>
+        </div>
+        <p id="password-help" className={errors.password ? "text-xs text-destructive" : "text-xs text-muted-foreground"} role={errors.password ? "alert" : undefined}>
+          {errors.password ? fieldError(errors.password.message) : isSignup ? t("fields.passwordHint") : null}
+        </p>
+      </div>
+
+      {formError && (
+        <p role="alert" className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">
+          {t(formError)}
+        </p>
+      )}
+
+      <Button type="submit" size="lg" className="h-10 w-full text-sm" disabled={pending}>
+        {pending && <Loader2Icon className="size-4 animate-spin" aria-hidden="true" />}
+        {isSignup ? t("signup.submit") : t("login.submit")}
+      </Button>
+
+      <p className="text-center text-sm text-muted-foreground">
+        {isSignup ? t("signup.haveAccount") : t("login.noAccount")}{" "}
+        <Link href={isSignup ? "/login" : "/signup"} className="font-medium text-primary hover:underline">
+          {isSignup ? t("signup.signInLink") : t("login.signUpLink")}
+        </Link>
+      </p>
+    </form>
+  );
+}

@@ -1,0 +1,167 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { toast } from "sonner";
+import { useT } from "next-i18next/client";
+import { HandCoinsIcon, Loader2Icon, PencilIcon, PlusIcon } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { NativeSelect } from "@/components/ui/native-select";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Field, MoneyInput } from "@/components/shared/form";
+import { today } from "@/lib/dates";
+import type { Account, Debt } from "@/types/domain";
+import { recordPayment, saveDebt } from "./actions";
+import { debtSchema, paymentSchema, type DebtFormInput, type DebtValues, type PaymentFormInput, type PaymentValues } from "./schemas";
+
+export function DebtFormButton({ debt, edit }: { debt?: Debt; edit?: boolean }) {
+  const { t } = useT("finance");
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button variant={edit ? "ghost" : "default"} size={edit ? "icon-sm" : "lg"} onClick={() => setOpen(true)} aria-label={edit ? t("debts.edit") : undefined}>
+        {edit ? <PencilIcon /> : (<><PlusIcon aria-hidden="true" />{t("debts.add")}</>)}
+      </Button>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-md">
+          {open && <DebtForm debt={debt} onDone={() => setOpen(false)} />}
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}
+
+function DebtForm({ debt, onDone }: { debt?: Debt; onDone: () => void }) {
+  const { t } = useT("finance");
+  const { t: tc } = useT("common");
+  const [pending, startTransition] = useTransition();
+  const form = useForm<DebtFormInput, unknown, DebtValues>({
+    resolver: zodResolver(debtSchema),
+    defaultValues: {
+      personName: debt?.person_name ?? "",
+      direction: (debt?.direction as "lent" | "borrowed") ?? "lent",
+      principal: debt ? String(debt.principal) : "",
+      dueDate: debt?.due_date ?? "",
+      notes: debt?.notes ?? "",
+    },
+  });
+  const { register, setError, getValues, handleSubmit, formState: { errors } } = form;
+
+  const submit = () =>
+    startTransition(async () => {
+      const res = await saveDebt(debt?.id ?? null, getValues());
+      if (res.ok) {
+        toast.success(tc("state.saved"));
+        onDone();
+      } else if (res.fieldErrors) {
+        for (const [f, m] of Object.entries(res.fieldErrors)) setError(f as keyof DebtFormInput, { message: m });
+      } else toast.error(tc(res.error));
+    });
+
+  return (
+    <form onSubmit={handleSubmit(submit)} noValidate className="space-y-4">
+      <DialogHeader>
+        <DialogTitle>{debt ? t("debts.edit") : t("debts.add")}</DialogTitle>
+        <DialogDescription>{t("debts.formHint")}</DialogDescription>
+      </DialogHeader>
+      <Field id="debt-dir" label={t("debts.direction")}>
+        <NativeSelect id="debt-dir" {...register("direction")}>
+          <option value="lent">{t("debts.lent")}</option>
+          <option value="borrowed">{t("debts.borrowed")}</option>
+        </NativeSelect>
+      </Field>
+      <Field id="debt-person" label={t("debts.person")} error={errors.personName?.message}>
+        <Input id="debt-person" className="h-10" autoFocus maxLength={80} {...register("personName")} />
+      </Field>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field id="debt-amount" label={t("debts.amount")} error={errors.principal?.message}>
+          <MoneyInput id="debt-amount" aria-invalid={!!errors.principal} {...register("principal")} />
+        </Field>
+        <Field id="debt-due" label={t("debts.dueDate")} optional>
+          <Input id="debt-due" type="date" className="h-10" {...register("dueDate")} />
+        </Field>
+      </div>
+      <Field id="debt-notes" label={t("transactions.notes")} optional>
+        <Textarea id="debt-notes" rows={2} maxLength={500} {...register("notes")} />
+      </Field>
+      <DialogFooter>
+        <Button type="button" variant="outline" size="lg" onClick={onDone}>{tc("actions.cancel")}</Button>
+        <Button type="submit" size="lg" disabled={pending}>
+          {pending && <Loader2Icon className="animate-spin" aria-hidden="true" />}
+          {pending ? tc("actions.saving") : tc("actions.save")}
+        </Button>
+      </DialogFooter>
+    </form>
+  );
+}
+
+export function PaymentButton({ debt, accounts }: { debt: Debt; accounts: Account[] }) {
+  const { t } = useT("finance");
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button variant="outline" size="lg" onClick={() => setOpen(true)}>
+        <HandCoinsIcon aria-hidden="true" />
+        {t("debts.recordPayment")}
+      </Button>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="sm:max-w-md">
+          {open && <PaymentForm debt={debt} accounts={accounts} onDone={() => setOpen(false)} />}
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}
+
+function PaymentForm({ debt, accounts, onDone }: { debt: Debt; accounts: Account[]; onDone: () => void }) {
+  const { t } = useT("finance");
+  const { t: tc } = useT("common");
+  const [pending, startTransition] = useTransition();
+  const form = useForm<PaymentFormInput, unknown, PaymentValues>({
+    resolver: zodResolver(paymentSchema),
+    defaultValues: { debtId: debt.id, amount: "", accountId: "", date: today() },
+  });
+  const { register, setError, getValues, handleSubmit, formState: { errors } } = form;
+
+  const submit = () =>
+    startTransition(async () => {
+      const res = await recordPayment(getValues());
+      if (res.ok) {
+        toast.success(tc("state.saved"));
+        onDone();
+      } else if (res.fieldErrors) {
+        for (const [f, m] of Object.entries(res.fieldErrors)) setError(f as keyof PaymentFormInput, { message: m });
+      } else toast.error(tc(res.error));
+    });
+
+  return (
+    <form onSubmit={handleSubmit(submit)} noValidate className="space-y-4">
+      <DialogHeader>
+        <DialogTitle>{t("debts.recordPayment")}: {debt.person_name}</DialogTitle>
+        <DialogDescription>{t(debt.direction === "lent" ? "debts.paymentHintLent" : "debts.paymentHintBorrowed")}</DialogDescription>
+      </DialogHeader>
+      <Field id="pay-amount" label={t("debts.amount")} error={errors.amount?.message}>
+        <MoneyInput id="pay-amount" autoFocus aria-invalid={!!errors.amount} {...register("amount")} />
+      </Field>
+      <Field id="pay-account" label={t("debts.account")} hint={t("debts.accountHint")} optional>
+        <NativeSelect id="pay-account" {...register("accountId")}>
+          <option value="">{t("debts.noAccount")}</option>
+          {accounts.map((a) => (<option key={a.id} value={a.id}>{a.name}</option>))}
+        </NativeSelect>
+      </Field>
+      <Field id="pay-date" label={t("transactions.date")} error={errors.date?.message}>
+        <Input id="pay-date" type="date" className="h-10" {...register("date")} />
+      </Field>
+      <DialogFooter>
+        <Button type="button" variant="outline" size="lg" onClick={onDone}>{tc("actions.cancel")}</Button>
+        <Button type="submit" size="lg" disabled={pending}>
+          {pending && <Loader2Icon className="animate-spin" aria-hidden="true" />}
+          {pending ? tc("actions.saving") : tc("actions.confirm")}
+        </Button>
+      </DialogFooter>
+    </form>
+  );
+}

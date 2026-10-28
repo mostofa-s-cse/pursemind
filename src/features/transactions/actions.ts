@@ -1,0 +1,67 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { requireUser } from "@/lib/data/session";
+import { fieldErrors } from "@/lib/validation";
+import type { ActionResult } from "@/types/domain";
+import { transactionSchema } from "./schemas";
+
+const refresh = () => revalidatePath("/", "layout");
+
+export async function saveTransaction(id: string | null, input: unknown): Promise<ActionResult<{ id: string }>> {
+  const parsed = transactionSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: "errors.generic", fieldErrors: fieldErrors(parsed.error) };
+  const v = parsed.data;
+  const { supabase, user } = await requireUser();
+
+  // Only expense categories on expenses and income categories on income.
+  if (v.categoryId) {
+    const { data: cat } = await supabase.from("categories").select("kind").eq("id", v.categoryId).maybeSingle();
+    if (!cat || (v.type !== "adjustment" && cat.kind !== v.type)) {
+      return { ok: false, error: "errors.generic", fieldErrors: { categoryId: "validation.categoryMismatch" } };
+    }
+  }
+
+  const row = {
+    account_id: v.accountId,
+    type: v.type,
+    amount: v.amount,
+    is_outflow: v.type === "adjustment" ? v.isOutflow : false,
+    category_id: v.type === "adjustment" ? null : v.categoryId,
+    description: v.description,
+    transaction_date: v.date,
+    notes: v.notes,
+    receipt_url: v.receiptPath,
+  };
+
+  const res = id
+    ? await supabase.from("transactions").update(row).eq("id", id).select("id").single()
+    : await supabase.from("transactions").insert({ ...row, user_id: user.id }).select("id").single();
+
+  if (res.error) return { ok: false, error: "errors.generic" };
+  refresh();
+  return { ok: true, data: { id: res.data.id } };
+}
+
+export async function deleteTransaction(id: string): Promise<ActionResult> {
+  const { supabase } = await requireUser();
+  const { data: tx } = await supabase.from("transactions").select("transfer_id, receipt_url").eq("id", id).maybeSingle();
+  if (!tx) return { ok: false, error: "errors.notFound" };
+  // Transfer legs and their fee are one unit: remove the whole transfer so balances stay consistent.
+  if (tx.transfer_id) {
+    const { error } = await supabase.from("transfers").delete().eq("id", tx.transfer_id);
+    if (error) return { ok: false, error: "errors.generic" };
+  } else {
+    const { error } = await supabase.from("transactions").delete().eq("id", id);
+    if (error) return { ok: false, error: "errors.generic" };
+  }
+  if (tx.receipt_url) await supabase.storage.from("receipts").remove([tx.receipt_url]);
+  refresh();
+  return { ok: true };
+}
+
+export async function getReceiptUrl(path: string): Promise<string | null> {
+  const { supabase } = await requireUser();
+  const { data } = await supabase.storage.from("receipts").createSignedUrl(path, 60 * 10);
+  return data?.signedUrl ?? null;
+}

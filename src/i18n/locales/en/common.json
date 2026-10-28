@@ -1,0 +1,77 @@
+{
+  "app": { "name": "Hisabai", "tagline": "Know where every taka goes." },
+  "nav": {
+    "dashboard": "Dashboard",
+    "accounts": "Accounts & Wallets",
+    "transactions": "Transactions",
+    "transfers": "Transfers",
+    "budgets": "Budgets",
+    "goals": "Savings Goals",
+    "debts": "Debts",
+    "recurring": "Recurring",
+    "calendar": "Calendar",
+    "reports": "Reports",
+    "ai": "AI Assistant",
+    "notifications": "Notifications",
+    "settings": "Settings",
+    "more": "More",
+    "main": "Main navigation",
+    "skip": "Skip to main content"
+  },
+  "actions": {
+    "save": "Save",
+    "saving": "Saving…",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "add": "Add",
+    "create": "Create",
+    "search": "Search",
+    "filter": "Filter",
+    "clear": "Clear",
+    "apply": "Apply",
+    "export": "Export",
+    "archive": "Archive",
+    "restore": "Restore",
+    "confirm": "Confirm",
+    "back": "Back",
+    "close": "Close",
+    "retry": "Try again",
+    "viewAll": "View all",
+    "signOut": "Sign out",
+    "more": "More"
+  },
+  "state": {
+    "loading": "Loading…",
+    "empty": "Nothing here yet",
+    "error": "Something went wrong",
+    "saved": "Saved",
+    "deleted": "Deleted",
+    "undo": "Undo",
+    "required": "Required",
+    "optional": "Optional"
+  },
+  "period": {
+    "today": "Today",
+    "week": "This week",
+    "month": "This month",
+    "last_month": "Last month",
+    "year": "This year",
+    "custom": "Custom range",
+    "from": "From",
+    "to": "To"
+  },
+  "theme": { "light": "Light", "dark": "Dark", "system": "System", "toggle": "Change theme" },
+  "language": { "label": "Language", "en": "English", "bn": "বাংলা" },
+  "confirm": {
+    "title": "Are you sure?",
+    "deleteBody": "This can’t be undone."
+  },
+  "kind": { "income": "Income", "expense": "Expense", "transfer": "Transfer", "adjustment": "Adjustment" },
+  "errors": {
+    "generic": "Something went wrong. Please try again.",
+    "unauthorized": "Please sign in again.",
+    "rateLimited": "Too many requests. Please wait a moment.",
+    "notFound": "We couldn’t find that."
+  }
+}

@@ -1,0 +1,54 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { requireUser } from "@/lib/data/session";
+import { fieldErrors } from "@/lib/validation";
+import type { ActionResult } from "@/types/domain";
+import { recurringSchema } from "./schemas";
+
+const refresh = () => revalidatePath("/", "layout");
+
+export async function saveRecurring(id: string | null, input: unknown): Promise<ActionResult> {
+  const parsed = recurringSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: "errors.generic", fieldErrors: fieldErrors(parsed.error) };
+  const v = parsed.data;
+  if (v.endDate && v.endDate < v.startDate) {
+    return { ok: false, error: "errors.generic", fieldErrors: { endDate: "validation.endBeforeStart" } };
+  }
+  const { supabase, user } = await requireUser();
+
+  const row = {
+    type: v.type,
+    account_id: v.accountId,
+    category_id: v.categoryId,
+    amount: v.amount,
+    description: v.description,
+    frequency: v.frequency,
+    start_date: v.startDate,
+    end_date: v.endDate,
+    remind_days_before: v.remindDaysBefore,
+  };
+  // Editing keeps the schedule position; only a new rule starts at its start date.
+  const res = id
+    ? await supabase.from("recurring_transactions").update(row).eq("id", id)
+    : await supabase.from("recurring_transactions").insert({ ...row, user_id: user.id, next_run_date: v.startDate });
+  if (res.error) return { ok: false, error: "errors.generic" };
+  refresh();
+  return { ok: true };
+}
+
+export async function setRecurringActive(id: string, active: boolean): Promise<ActionResult> {
+  const { supabase } = await requireUser();
+  const { error } = await supabase.from("recurring_transactions").update({ is_active: active }).eq("id", id);
+  if (error) return { ok: false, error: "errors.generic" };
+  refresh();
+  return { ok: true };
+}
+
+export async function deleteRecurring(id: string): Promise<ActionResult> {
+  const { supabase } = await requireUser();
+  const { error } = await supabase.from("recurring_transactions").delete().eq("id", id);
+  if (error) return { ok: false, error: "errors.generic" };
+  refresh();
+  return { ok: true };
+}

@@ -1,0 +1,44 @@
+{
+  "title": "AI Assistant",
+  "subtitle": "Insights built from your own numbers. Nothing is invented.",
+  "kinds": {
+    "monthly_analysis": {
+      "title": "Monthly analysis",
+      "desc": "Where your money went and what changed."
+    },
+    "savings_tips": {
+      "title": "Savings & budget tips",
+      "desc": "Practical ways to save more."
+    },
+    "forecast": {
+      "title": "Spending forecast",
+      "desc": "Where this month and the next ones are heading."
+    }
+  },
+  "generate": "Generate",
+  "regenerate": "Refresh",
+  "thinking": "Analysing your finances…",
+  "emptyInsight": "Tap Generate to create this insight from your latest data.",
+  "generatedAt": "Generated {{when}}",
+  "disclaimer": "General guidance, not financial advice.",
+  "chat": {
+    "title": "Ask about your money",
+    "hint": "Answers use your real balances, budgets and transactions.",
+    "placeholder": "e.g. Why was my spending high this month?",
+    "send": "Send",
+    "s1": "Where can I cut spending this month?",
+    "s2": "Will I stay within my budget?",
+    "s3": "How much should I save for my goals?"
+  },
+  "setup": {
+    "title": "AI isn’t switched on yet",
+    "body": "Add your Anthropic API key to the server environment to enable insights. It never leaves the server."
+  },
+  "errors": {
+    "generic": "The assistant couldn’t answer right now. Please try again.",
+    "not_configured": "AI isn’t set up on this server yet.",
+    "rate_limited": "You’ve used the hourly limit. Try again a little later.",
+    "not_enough_data": "Add some accounts and transactions first, then try again.",
+    "refused": "The assistant couldn’t help with that request."
+  }
+}

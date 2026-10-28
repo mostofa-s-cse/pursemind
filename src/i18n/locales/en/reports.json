@@ -1,0 +1,34 @@
+{
+  "title": "Reports",
+  "subtitle": "Understand your income, spending and net worth over time.",
+  "breakdown": "Breakdown",
+  "noData": "No data for this period",
+  "count": "Count",
+  "views": {
+    "daily": "Daily",
+    "weekly": "Weekly",
+    "monthly": "Monthly",
+    "yearly": "Yearly",
+    "categories": "By category",
+    "accounts": "By account",
+    "savings": "Savings",
+    "networth": "Net worth"
+  },
+  "export": {
+    "label": "Export",
+    "csv": "CSV (.csv)",
+    "xlsx": "Excel (.xlsx)",
+    "pdf": "PDF (.pdf)"
+  },
+  "goalsSaved": "Saved in goals",
+  "savingsAccounts": "Savings accounts",
+  "goalsTarget": "Goal targets total",
+  "savedPerMonth": "Net saved per month",
+  "assets": "Assets",
+  "liabilities": "Liabilities",
+  "netWorth": "Net worth",
+  "netWorthTrend": "Net worth over 12 months",
+  "assetBreakdown": "What you own",
+  "owedToMe": "Money owed to me",
+  "trendNote": "Based on your active accounts’ month-end balances. Debts are included in today’s figure only."
+}

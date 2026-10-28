@@ -1,0 +1,256 @@
+"use client";
+
+import { useRef, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
+import { useChangeLanguage, useT } from "next-i18next/client";
+import { DownloadIcon, Loader2Icon, PlusIcon, Trash2Icon, UploadIcon } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { NativeSelect } from "@/components/ui/native-select";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Field } from "@/components/shared/form";
+import { ConfirmButton } from "@/components/shared/confirm-button";
+import { cn } from "@/lib/utils";
+import type { Category } from "@/types/domain";
+import { addCategory, changePassword, deleteCategory, updateProfile } from "./actions";
+
+type Errors = Record<string, string>;
+
+export function ProfileForm({ name, locale }: { name: string; locale: string }) {
+  const { t } = useT("settings");
+  const { t: tc } = useT("common");
+  const changeLanguage = useChangeLanguage();
+  const [pending, startTransition] = useTransition();
+  const [errors, setErrors] = useState<Errors>({});
+  const [fullName, setFullName] = useState(name);
+  const [lang, setLang] = useState(locale);
+
+  return (
+    <form
+      className="space-y-4"
+      noValidate
+      onSubmit={(e) => {
+        e.preventDefault();
+        startTransition(async () => {
+          const res = await updateProfile({ fullName, locale: lang });
+          if (res.ok) {
+            setErrors({});
+            toast.success(tc("state.saved"));
+            if (lang !== locale) await changeLanguage(lang);
+          } else setErrors(res.fieldErrors ?? {});
+        });
+      }}
+    >
+      <Field id="set-name" label={t("profile.name")} error={errors.fullName}>
+        <Input id="set-name" className="h-10" value={fullName} maxLength={80} onChange={(e) => setFullName(e.target.value)} />
+      </Field>
+      <Field id="set-lang" label={tc("language.label")}>
+        <NativeSelect id="set-lang" value={lang} onChange={(e) => setLang(e.target.value)}>
+          <option value="en">{tc("language.en")}</option>
+          <option value="bn">{tc("language.bn")}</option>
+        </NativeSelect>
+      </Field>
+      <p className="text-xs text-muted-foreground">{t("profile.currencyNote")}</p>
+      <Button type="submit" size="lg" disabled={pending}>
+        {pending && <Loader2Icon className="animate-spin" aria-hidden="true" />}
+        {tc("actions.save")}
+      </Button>
+    </form>
+  );
+}
+
+export function PasswordForm() {
+  const { t } = useT("settings");
+  const [pending, startTransition] = useTransition();
+  const [password, setPassword] = useState("");
+  const [errors, setErrors] = useState<Errors>({});
+
+  return (
+    <form
+      className="space-y-4"
+      noValidate
+      onSubmit={(e) => {
+        e.preventDefault();
+        startTransition(async () => {
+          const res = await changePassword({ password });
+          if (res.ok) {
+            setPassword("");
+            setErrors({});
+            toast.success(t("password.changed"));
+          } else setErrors(res.fieldErrors ?? { password: "validation.passwordShort" });
+        });
+      }}
+    >
+      <Field id="set-pass" label={t("password.new")} error={errors.password} hint={t("password.hint")}>
+        <Input id="set-pass" type="password" autoComplete="new-password" className="h-10" value={password} onChange={(e) => setPassword(e.target.value)} />
+      </Field>
+      <Button type="submit" size="lg" variant="outline" disabled={pending || !password}>
+        {pending && <Loader2Icon className="animate-spin" aria-hidden="true" />}
+        {t("password.change")}
+      </Button>
+    </form>
+  );
+}
+
+const SWATCHES = ["#16a34a", "#f97316", "#0ea5e9", "#8b5cf6", "#ec4899", "#eab308", "#14b8a6", "#64748b"];
+
+export function CategoryManager({ categories, locale }: { categories: Category[]; locale: string }) {
+  const { t } = useT("settings");
+  const { t: tc } = useT("common");
+  const router = useRouter();
+  const [pending, startTransition] = useTransition();
+  const [name, setName] = useState("");
+  const [nameBn, setNameBn] = useState("");
+  const [kind, setKind] = useState<"expense" | "income">("expense");
+  const [color, setColor] = useState(SWATCHES[0]);
+  const [errors, setErrors] = useState<Errors>({});
+
+  const label = (c: Category) => (locale === "bn" && c.name_bn ? c.name_bn : c.name);
+
+  return (
+    <div className="space-y-5">
+      <form
+        noValidate
+        className="space-y-3 rounded-xl border bg-muted/30 p-3 sm:p-4"
+        onSubmit={(e) => {
+          e.preventDefault();
+          startTransition(async () => {
+            const res = await addCategory({ name, nameBn, kind, color });
+            if (res.ok) {
+              setName("");
+              setNameBn("");
+              setErrors({});
+              toast.success(tc("state.saved"));
+              router.refresh();
+            } else setErrors(res.fieldErrors ?? {});
+          });
+        }}
+      >
+        <div className="grid gap-3 sm:grid-cols-3">
+          <Field id="cat-name" label={t("categories.name")} error={errors.name}>
+            <Input id="cat-name" className="h-10" value={name} maxLength={60} onChange={(e) => setName(e.target.value)} />
+          </Field>
+          <Field id="cat-bn" label={t("categories.nameBn")} optional>
+            <Input id="cat-bn" lang="bn" className="h-10" value={nameBn} maxLength={60} onChange={(e) => setNameBn(e.target.value)} />
+          </Field>
+          <Field id="cat-kind" label={t("categories.kind")}>
+            <NativeSelect id="cat-kind" value={kind} onChange={(e) => setKind(e.target.value as "expense" | "income")}>
+              <option value="expense">{tc("kind.expense")}</option>
+              <option value="income">{tc("kind.income")}</option>
+            </NativeSelect>
+          </Field>
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex gap-2" role="group" aria-label={t("categories.color")}>
+            {SWATCHES.map((c) => (
+              <button key={c} type="button" aria-label={c} aria-pressed={color === c} onClick={() => setColor(c)} className={cn("size-7 rounded-full ring-offset-2 ring-offset-background", color === c && "ring-2 ring-foreground")} style={{ backgroundColor: c }} />
+            ))}
+          </div>
+          <Button type="submit" size="lg" disabled={pending || !name.trim()}>
+            {pending ? <Loader2Icon className="animate-spin" aria-hidden="true" /> : <PlusIcon aria-hidden="true" />}
+            {t("categories.add")}
+          </Button>
+        </div>
+      </form>
+
+      {(["expense", "income"] as const).map((k) => (
+        <div key={k}>
+          <h3 className="mb-2 text-sm font-medium text-muted-foreground">{tc(`kind.${k}`)}</h3>
+          <ul className="flex flex-wrap gap-2">
+            {categories
+              .filter((c) => c.kind === k)
+              .map((c) => (
+                <li key={c.id} className="flex items-center gap-2 rounded-full border bg-card py-1 ps-3 pe-1 text-sm">
+                  <span className="size-2.5 rounded-full" style={{ backgroundColor: c.color }} aria-hidden="true" />
+                  {label(c)}
+                  {c.is_default ? (
+                    <span className="me-2 text-[0.65rem] text-muted-foreground">{t("categories.builtin")}</span>
+                  ) : (
+                    <ConfirmButton
+                      label={`${tc("actions.delete")}: ${label(c)}`}
+                      description={t("categories.deleteBody")}
+                      action={deleteCategory.bind(null, c.id)}
+                      variant="ghost"
+                      size="icon-sm"
+                      iconOnly
+                    >
+                      <Trash2Icon aria-hidden="true" />
+                    </ConfirmButton>
+                  )}
+                </li>
+              ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function DataBackup() {
+  const { t } = useT("settings");
+  const { t: tc } = useT("common");
+  const router = useRouter();
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [fileText, setFileText] = useState<string | null>(null);
+  const [fileName, setFileName] = useState("");
+  const [pending, startTransition] = useTransition();
+
+  const restore = () =>
+    startTransition(async () => {
+      const res = await fetch("/api/restore", { method: "POST", body: fileText });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) {
+        toast.success(t("backup.restored", { count: data.counts?.transactions ?? 0 }));
+        setFileText(null);
+        router.refresh();
+      } else toast.error(t(data.error === "invalid_file" ? "backup.invalid" : data.error === "rate_limited" ? "backup.rateLimited" : "backup.failed"));
+    });
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap gap-3">
+        <Button variant="outline" size="lg" nativeButton={false} render={<a href="/api/backup" download />}>
+          <DownloadIcon aria-hidden="true" />
+          {t("backup.download")}
+        </Button>
+        <Button variant="outline" size="lg" onClick={() => inputRef.current?.click()}>
+          <UploadIcon aria-hidden="true" />
+          {t("backup.choose")}
+        </Button>
+        <input
+          ref={inputRef}
+          type="file"
+          accept="application/json,.json"
+          className="sr-only"
+          onChange={async (e) => {
+            const f = e.target.files?.[0];
+            if (!f) return;
+            setFileName(f.name);
+            setFileText(await f.text());
+            e.target.value = "";
+          }}
+        />
+      </div>
+      <p className="text-xs text-muted-foreground">{t("backup.note")}</p>
+
+      <Dialog open={fileText !== null} onOpenChange={(o) => !o && setFileText(null)}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>{t("backup.confirmTitle")}</DialogTitle>
+            <DialogDescription>{t("backup.confirmBody", { file: fileName })}</DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" size="lg" onClick={() => setFileText(null)}>
+              {tc("actions.cancel")}
+            </Button>
+            <Button variant="destructive" size="lg" disabled={pending} onClick={restore}>
+              {pending && <Loader2Icon className="animate-spin" aria-hidden="true" />}
+              {t("backup.restore")}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}

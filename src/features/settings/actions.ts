@@ -1,0 +1,67 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
+import { requireUser } from "@/lib/data/session";
+import { fieldErrors } from "@/lib/validation";
+import type { ActionResult } from "@/types/domain";
+
+const profileSchema = z.object({
+  fullName: z.string().trim().min(1, "validation.nameRequired").max(80, "validation.tooLong"),
+  locale: z.enum(["en", "bn"]),
+});
+
+export async function updateProfile(input: unknown): Promise<ActionResult> {
+  const parsed = profileSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: "errors.generic", fieldErrors: fieldErrors(parsed.error) };
+  const { supabase, user } = await requireUser();
+  const { error } = await supabase.from("profiles").update({ full_name: parsed.data.fullName, locale: parsed.data.locale }).eq("id", user.id);
+  if (error) return { ok: false, error: "errors.generic" };
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+const passwordSchema = z.object({ password: z.string().min(8, "validation.passwordShort").max(72) });
+
+export async function changePassword(input: unknown): Promise<ActionResult> {
+  const parsed = passwordSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: "errors.generic", fieldErrors: fieldErrors(parsed.error) };
+  const { supabase } = await requireUser();
+  const { error } = await supabase.auth.updateUser({ password: parsed.data.password });
+  if (error) return { ok: false, error: "errors.generic" };
+  return { ok: true };
+}
+
+const categorySchema = z.object({
+  name: z.string().trim().min(1, "validation.nameRequired").max(60, "validation.tooLong"),
+  nameBn: z.string().trim().max(60, "validation.tooLong").optional().transform((v) => v || null),
+  kind: z.enum(["income", "expense"]),
+  color: z.string().regex(/^#[0-9a-fA-F]{6}$/, "validation.colorInvalid"),
+});
+
+export async function addCategory(input: unknown): Promise<ActionResult> {
+  const parsed = categorySchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: "errors.generic", fieldErrors: fieldErrors(parsed.error) };
+  const { supabase, user } = await requireUser();
+  const { error } = await supabase.from("categories").insert({
+    user_id: user.id,
+    name: parsed.data.name,
+    name_bn: parsed.data.nameBn,
+    kind: parsed.data.kind,
+    color: parsed.data.color,
+    icon: "tag",
+    is_default: false,
+  });
+  if (error) return { ok: false, error: "errors.generic" };
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+/** Only custom categories can be removed; transactions that used one just become uncategorized. */
+export async function deleteCategory(id: string): Promise<ActionResult> {
+  const { supabase } = await requireUser();
+  const { error } = await supabase.from("categories").delete().eq("id", id).eq("is_default", false);
+  if (error) return { ok: false, error: "errors.generic" };
+  revalidatePath("/", "layout");
+  return { ok: true };
+}

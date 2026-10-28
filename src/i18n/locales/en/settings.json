@@ -1,0 +1,40 @@
+{
+  "title": "Settings",
+  "subtitle": "Your profile, categories and data.",
+  "profile": {
+    "title": "Profile",
+    "name": "Full name",
+    "currencyNote": "Currency: Bangladeshi Taka (৳ BDT)."
+  },
+  "password": {
+    "title": "Password",
+    "new": "New password",
+    "hint": "At least 8 characters.",
+    "change": "Change password",
+    "changed": "Password updated"
+  },
+  "categories": {
+    "title": "Categories",
+    "name": "Name",
+    "nameBn": "Bangla name",
+    "kind": "Type",
+    "color": "Color",
+    "add": "Add category",
+    "builtin": "built-in",
+    "deleteBody": "Transactions using this category will become uncategorized."
+  },
+  "backup": {
+    "title": "Backup & restore",
+    "download": "Download backup",
+    "choose": "Restore from file…",
+    "note": "Backups are a JSON file of all your accounts, transactions, budgets, goals and debts. Receipt images aren’t included.",
+    "confirmTitle": "Replace all your data?",
+    "confirmBody": "Restoring “{{file}}” permanently replaces everything currently in your account. Download a backup first if you’re unsure.",
+    "restore": "Replace my data",
+    "restored_one": "Restored {{count}} transaction",
+    "restored_other": "Restored {{count}} transactions",
+    "invalid": "That doesn’t look like a Hisabai backup.",
+    "failed": "Restore failed. Your existing data is unchanged.",
+    "rateLimited": "Too many restores. Try again later."
+  }
+}

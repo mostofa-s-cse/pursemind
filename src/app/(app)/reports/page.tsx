@@ -1,0 +1,251 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { getT } from "@/i18n/server";
+import { Amount } from "@/components/shared/amount";
+import { EmptyState } from "@/components/shared/empty-state";
+import { PageHeader } from "@/components/shared/page-header";
+import { PeriodFilter } from "@/components/shared/period-filter";
+import { CashflowBars } from "@/components/charts/cashflow-bars";
+import { CategoryDonut } from "@/components/charts/category-donut";
+import { TrendArea } from "@/components/charts/trend-area";
+import { Panel, StatCard } from "@/features/dashboard/stat-card";
+import { ExportMenu } from "@/features/reports/export-menu";
+import { getAccountTotals, listAccounts } from "@/lib/data/accounts";
+import { categoryLabel, listCategories } from "@/lib/data/categories";
+import { getNetWorth, getSavingsReport } from "@/lib/data/report-data";
+import { getCashflow, getCategoryTotals, sumCashflow, type Bucket, type CashflowPoint } from "@/lib/data/reports";
+import { formatDate, formatMonthShort, monthEnd, monthStart, parsePeriod, resolveRange, shiftDay, shiftMonth, today } from "@/lib/dates";
+import { formatNumber, formatPercent, percentOf, subMoney, sumMoney } from "@/lib/money";
+import { cn } from "@/lib/utils";
+import { LandmarkIcon, PiggyBankIcon, ScaleIcon, WalletIcon } from "lucide-react";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getT("common");
+  return { title: t("nav.reports") };
+}
+
+const VIEWS = ["daily", "weekly", "monthly", "yearly", "categories", "accounts", "savings", "networth"] as const;
+type View = (typeof VIEWS)[number];
+type SP = { view?: string; period?: string; from?: string; to?: string };
+
+export default async function ReportsPage({ searchParams }: { searchParams: Promise<SP> }) {
+  const sp = await searchParams;
+  const view: View = (VIEWS as readonly string[]).includes(sp.view ?? "") ? (sp.view as View) : "monthly";
+  const { t, lng } = await getT("reports");
+  const { t: tf } = await getT("finance");
+  const { t: tc } = await getT("common");
+  const now = today();
+
+  const periodic = { daily: ["day", 30], weekly: ["week", 84], monthly: ["month", 365], yearly: ["month", 365 * 5] } as const;
+  const isPeriodic = view in periodic;
+  const customRange = resolveRange(parsePeriod(sp.period), { from: sp.from, to: sp.to });
+  const range = isPeriodic
+    ? { from: view === "yearly" ? `${Number(now.slice(0, 4)) - 4}-01-01` : view === "monthly" ? monthStart(shiftMonth(now, -11)) : shiftDay(now, -(periodic[view as keyof typeof periodic][1] - 1)), to: now }
+    : view === "networth" || view === "savings"
+      ? { from: monthStart(shiftMonth(now, -11)), to: monthEnd(now) }
+      : customRange;
+
+  const tabs = (
+    <nav aria-label={t("title")} className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1">
+      {VIEWS.map((v) => (
+        <Link
+          key={v}
+          href={`/reports?view=${v}`}
+          aria-current={v === view ? "page" : undefined}
+          className={cn("h-9 shrink-0 rounded-full border px-3.5 text-sm font-medium leading-9 transition-colors", v === view ? "border-primary bg-primary text-primary-foreground" : "bg-card text-muted-foreground hover:bg-muted hover:text-foreground")}
+        >
+          {t(`views.${v}`)}
+        </Link>
+      ))}
+    </nav>
+  );
+
+  let body: React.ReactNode = null;
+
+  if (isPeriodic) {
+    const [bucket] = periodic[view as keyof typeof periodic] as readonly [Bucket, number];
+    let points: CashflowPoint[] = await getCashflow(range, bucket);
+    if (view === "yearly") {
+      const byYear = new Map<string, CashflowPoint>();
+      for (const p of points) {
+        const y = p.bucket.slice(0, 4);
+        const cur = byYear.get(y) ?? { bucket: y, income: 0, expense: 0 };
+        byYear.set(y, { bucket: y, income: sumMoney([cur.income, p.income]), expense: sumMoney([cur.expense, p.expense]) });
+      }
+      points = [...byYear.values()];
+    }
+    const label = (b: string) => (view === "yearly" ? formatNumber(Number(b), lng, 0).replace(/,/g, "") : view === "monthly" ? formatMonthShort(b, lng) : formatDate(b, lng, "short"));
+    const totals = sumCashflow(points);
+    body = (
+      <>
+        <div className="grid grid-cols-3 gap-3 sm:gap-4">
+          <StatCard label={tc("kind.income")} tone="income" icon={<WalletIcon />}><Amount value={totals.income} locale={lng} tone="income" className="font-semibold" compact /></StatCard>
+          <StatCard label={tc("kind.expense")} tone="expense" icon={<LandmarkIcon />}><Amount value={totals.expense} locale={lng} tone="expense" className="font-semibold" compact /></StatCard>
+          <StatCard label={tf("dashboard.net")} icon={<ScaleIcon />}><Amount value={subMoney(totals.income, totals.expense)} locale={lng} tone="auto" className="font-semibold" compact /></StatCard>
+        </div>
+        <Panel title={t(`views.${view}`)}>
+          <CashflowBars data={points.map((p) => ({ label: label(p.bucket), income: p.income, expense: p.expense }))} locale={lng} labels={{ income: tc("kind.income"), expense: tc("kind.expense"), period: tf("dashboard.period") }} tableCaption={t(`views.${view}`)} />
+        </Panel>
+        <Panel title={t("breakdown")}>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b text-start text-xs text-muted-foreground">
+                  <th scope="col" className="py-2 pe-3 text-start font-medium">{tf("dashboard.period")}</th>
+                  <th scope="col" className="px-3 py-2 text-end font-medium">{tc("kind.income")}</th>
+                  <th scope="col" className="px-3 py-2 text-end font-medium">{tc("kind.expense")}</th>
+                  <th scope="col" className="ps-3 py-2 text-end font-medium">{tf("dashboard.net")}</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y">
+                {[...points].reverse().map((p) => (
+                  <tr key={p.bucket}>
+                    <th scope="row" className="py-2.5 pe-3 text-start font-normal">{label(p.bucket)}</th>
+                    <td className="px-3 py-2.5 text-end"><Amount value={p.income} locale={lng} tone="income" className="font-normal" /></td>
+                    <td className="px-3 py-2.5 text-end"><Amount value={p.expense} locale={lng} tone="expense" className="font-normal" /></td>
+                    <td className="ps-3 py-2.5 text-end"><Amount value={subMoney(p.income, p.expense)} locale={lng} tone="auto" /></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Panel>
+      </>
+    );
+  } else if (view === "categories") {
+    const [cats, expense, income] = await Promise.all([listCategories(), getCategoryTotals(range, "expense"), getCategoryTotals(range, "income")]);
+    const by = new Map(cats.map((c) => [c.id, c]));
+    const section = (rows: typeof expense, kind: "expense" | "income") => {
+      const total = sumMoney(rows.map((r) => r.total));
+      const data = rows.map((r) => {
+        const c = r.categoryId ? by.get(r.categoryId) : undefined;
+        return { name: c ? categoryLabel(c, lng) : tf("transactions.uncategorized"), value: r.total, color: c?.color ?? "#64748b", count: r.count };
+      });
+      return (
+        <Panel title={tc(`kind.${kind}`)} key={kind}>
+          {data.length === 0 ? (
+            <EmptyState className="border-0 py-8" title={t("noData")} />
+          ) : (
+            <div className="space-y-6">
+              <CategoryDonut data={data.slice(0, 8)} locale={lng} centerLabel={tc(`kind.${kind}`)} tableCaption={tc(`kind.${kind}`)} columns={[tf("transactions.category"), tf("transactions.amount")]} />
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b text-xs text-muted-foreground">
+                    <th scope="col" className="py-2 text-start font-medium">{tf("transactions.category")}</th>
+                    <th scope="col" className="px-3 py-2 text-end font-medium">{t("count")}</th>
+                    <th scope="col" className="px-3 py-2 text-end font-medium">%</th>
+                    <th scope="col" className="py-2 text-end font-medium">{tf("transactions.amount")}</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y">
+                  {data.map((d) => (
+                    <tr key={d.name}>
+                      <th scope="row" className="py-2.5 text-start font-normal">{d.name}</th>
+                      <td className="num px-3 py-2.5 text-end text-muted-foreground">{formatNumber(d.count, lng, 0)}</td>
+                      <td className="num px-3 py-2.5 text-end text-muted-foreground">{formatPercent(percentOf(d.value, total), lng)}</td>
+                      <td className="py-2.5 text-end"><Amount value={d.value} locale={lng} /></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </Panel>
+      );
+    };
+    body = (<><PeriodFilter current={parsePeriod(sp.period)} from={range.from} to={range.to} /><div className="grid gap-4 xl:grid-cols-2">{section(expense, "expense")}{section(income, "income")}</div></>);
+  } else if (view === "accounts") {
+    const [accounts, totals] = await Promise.all([listAccounts({ includeInactive: true }), getAccountTotals(range.from, range.to)]);
+    body = (
+      <>
+        <PeriodFilter current={parsePeriod(sp.period)} from={range.from} to={range.to} />
+        <Panel title={t("views.accounts")}>
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[34rem] text-sm">
+              <thead>
+                <tr className="border-b text-xs text-muted-foreground">
+                  <th scope="col" className="py-2 text-start font-medium">{tf("transactions.account")}</th>
+                  <th scope="col" className="px-3 py-2 text-end font-medium">{tf("accounts.currentBalance")}</th>
+                  <th scope="col" className="px-3 py-2 text-end font-medium">{tc("kind.income")}</th>
+                  <th scope="col" className="px-3 py-2 text-end font-medium">{tc("kind.expense")}</th>
+                  <th scope="col" className="py-2 text-end font-medium">{tf("dashboard.net")}</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y">
+                {accounts.map((a) => {
+                  const x = totals[a.id] ?? { income: 0, expense: 0 };
+                  return (
+                    <tr key={a.id}>
+                      <th scope="row" className="py-2.5 text-start font-normal">{a.name}{!a.is_active ? ` (${tf("accounts.archived")})` : ""}</th>
+                      <td className="px-3 py-2.5 text-end"><Amount value={a.current_balance} locale={lng} /></td>
+                      <td className="px-3 py-2.5 text-end"><Amount value={x.income} locale={lng} tone="income" className="font-normal" /></td>
+                      <td className="px-3 py-2.5 text-end"><Amount value={x.expense} locale={lng} tone="expense" className="font-normal" /></td>
+                      <td className="py-2.5 text-end"><Amount value={subMoney(x.income, x.expense)} locale={lng} tone="auto" /></td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </Panel>
+      </>
+    );
+  } else if (view === "savings") {
+    const [s, flow] = await Promise.all([getSavingsReport(), getCashflow({ from: monthStart(shiftMonth(now, -5)), to: monthEnd(now) }, "month")]);
+    body = (
+      <>
+        <div className="grid gap-3 sm:grid-cols-3 sm:gap-4">
+          <StatCard label={t("goalsSaved")} tone="gold" icon={<PiggyBankIcon />}><Amount value={s.goalsTotal} locale={lng} className="font-semibold" /></StatCard>
+          <StatCard label={t("savingsAccounts")} icon={<LandmarkIcon />}><Amount value={s.savingsAccountsTotal} locale={lng} className="font-semibold" /></StatCard>
+          <StatCard label={t("goalsTarget")} icon={<ScaleIcon />}><Amount value={s.targetTotal} locale={lng} className="font-semibold" /></StatCard>
+        </div>
+        <Panel title={t("savedPerMonth")}>
+          <TrendArea data={flow.map((p) => ({ label: formatMonthShort(p.bucket, lng), value: subMoney(p.income, p.expense) }))} locale={lng} name={t("savedPerMonth")} color="var(--chart-2)" tableCaption={t("savedPerMonth")} periodLabel={tf("dashboard.period")} />
+        </Panel>
+        <Panel title={tf("goals.title")}>
+          {s.goals.length === 0 ? (
+            <EmptyState className="border-0 py-6" title={tf("goals.empty")} />
+          ) : (
+            <ul className="space-y-4">
+              {s.goals.map((g) => (
+                <li key={g.id}>
+                  <div className="flex justify-between text-sm"><span>{g.name}</span><span className="num text-muted-foreground">{formatPercent(g.percent, lng)}</span></div>
+                  <div role="progressbar" aria-label={g.name} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(g.percent)} className="mt-1.5 h-2 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full" style={{ width: `${g.percent}%`, backgroundColor: g.color }} /></div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Panel>
+      </>
+    );
+  } else {
+    const nw = await getNetWorth();
+    body = (
+      <>
+        <div className="grid gap-3 sm:grid-cols-3 sm:gap-4">
+          <StatCard label={t("assets")} tone="income" icon={<WalletIcon />}><Amount value={nw.assets} locale={lng} tone="income" className="font-semibold" /></StatCard>
+          <StatCard label={t("liabilities")} tone="expense" icon={<LandmarkIcon />}><Amount value={nw.iOwe} locale={lng} tone="expense" className="font-semibold" /></StatCard>
+          <StatCard label={t("netWorth")} tone="gold" icon={<ScaleIcon />}><Amount value={nw.netWorth} locale={lng} tone="auto" className="font-semibold" /></StatCard>
+        </div>
+        <Panel title={t("netWorthTrend")}>
+          <TrendArea data={nw.trend.map((p) => ({ label: formatMonthShort(p.monthEnd, lng), value: p.balance }))} locale={lng} name={t("netWorth")} tableCaption={t("netWorthTrend")} periodLabel={tf("dashboard.period")} />
+          <p className="mt-2 text-xs text-muted-foreground">{t("trendNote")}</p>
+        </Panel>
+        <Panel title={t("assetBreakdown")}>
+          <ul className="divide-y text-sm">
+            {nw.byType.map((b) => (<li key={b.type} className="flex justify-between py-2.5"><span>{tf(`accounts.types.${b.type}`)}</span><Amount value={b.value} locale={lng} /></li>))}
+            <li className="flex justify-between py-2.5"><span>{t("owedToMe")}</span><Amount value={nw.owedToMe} locale={lng} tone="income" /></li>
+          </ul>
+        </Panel>
+      </>
+    );
+  }
+
+  return (
+    <div className="space-y-5">
+      <PageHeader title={t("title")} description={t("subtitle")} actions={<ExportMenu from={range.from} to={range.to} />} />
+      {tabs}
+      {body}
+    </div>
+  );
+}
