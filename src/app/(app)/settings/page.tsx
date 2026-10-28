@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getT } from "@/i18n/server";
 import { PageHeader } from "@/components/shared/page-header";
 import { Panel } from "@/features/dashboard/stat-card";
+import { DeleteAccount } from "@/features/settings/delete-account";
 import { CategoryManager, DataBackup, PasswordForm, ProfileForm, SignOutEverywhere } from "@/features/settings/settings-forms";
 import { listCategories } from "@/lib/data/categories";
 import { getProfile, requireUser } from "@/lib/data/session";
@@ -64,6 +65,9 @@ export default async function SettingsPage() {
       </Panel>
       <Panel title={t("backup.title")}>
         <DataBackup />
+      </Panel>
+      <Panel title={t("danger.title")} className="border-destructive/30">
+        <DeleteAccount />
       </Panel>
     </div>
   );

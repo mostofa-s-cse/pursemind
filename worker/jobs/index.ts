@@ -1,4 +1,5 @@
 import type { JobType } from "../queue";
+import { accountDelete } from "./account-delete";
 import { aiInsight } from "./ai-insight";
 import { exportReport } from "./export-report";
 import { notificationsSync } from "./notifications-sync";
@@ -11,4 +12,5 @@ export const handlers: Partial<Record<JobType, AnyHandler>> = {
   "ai.insight": aiInsight,
   "export.report": exportReport,
   "restore.backup": restoreBackup,
+  "account.delete": accountDelete,
 };

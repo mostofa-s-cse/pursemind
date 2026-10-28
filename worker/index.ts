@@ -54,7 +54,7 @@ async function execute(job: JobRow): Promise<void> {
     try {
       const result = await runAsUser({ supabase: session.client, user: session.user }, () =>
         Promise.race([
-          handler.run({ job, userId: job.user_id!, signal: abort.signal }, payload.data as never),
+          handler.run({ job, userId: job.user_id!, signal: abort.signal, admin }, payload.data as never),
           new Promise<never>((_, reject) => abort.signal.addEventListener("abort", () => reject(abort.signal.reason ?? new Error("aborted")), { once: true })),
         ]),
       );

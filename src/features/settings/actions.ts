@@ -3,7 +3,13 @@
 import { idSchema } from "@/lib/schemas/common";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { createHash } from "node:crypto";
+import { createClient as createAnonClient } from "@supabase/supabase-js";
 import { requireUser } from "@/lib/data/session";
+import { env } from "@/lib/env";
+import { enqueueJob } from "@/lib/jobs/enqueue";
+import { rateLimit } from "@/lib/security/rate-limit";
+import { deleteAccountSchema } from "./schemas";
 import { audit } from "@/lib/security/audit";
 import { fieldErrors } from "@/lib/validation";
 import type { ActionResult } from "@/types/domain";
@@ -78,4 +84,35 @@ export async function deleteCategory(rawId: unknown): Promise<ActionResult> {
   if (error) return { ok: false, error: "errors.generic" };
   revalidatePath("/", "layout");
   return { ok: true };
+}
+
+/**
+ * Starts permanent account deletion. Requires the current password (a stolen session alone can't wipe an account)
+ * and the typed word DELETE. The deletion itself is a worker job: only the worker holds the service role that can
+ * delete an auth user. The client then polls the job until the account is gone.
+ */
+export async function deleteAccount(input: unknown): Promise<ActionResult<{ jobId: string }>> {
+  const parsed = deleteAccountSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: "errors.generic", fieldErrors: fieldErrors(parsed.error) };
+
+  const { user } = await requireUser();
+  if (!user.email) return { ok: false, error: "errors.generic" };
+
+  // Same per-account throttle as sign-in: this is a password check too.
+  const limited = await rateLimit("authAccount", createHash("sha256").update(user.id).digest("hex"));
+  if (!limited.ok) return { ok: false, error: "errors.rateLimited" };
+
+  // Verify the password with a throwaway client so the user's real session is untouched.
+  const verifier = createAnonClient(env().NEXT_PUBLIC_SUPABASE_URL, env().NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+  });
+  const { error: authError } = await verifier.auth.signInWithPassword({ email: user.email, password: parsed.data.password });
+  if (authError) return { ok: false, error: "errors.generic", fieldErrors: { password: "settings:danger.errors.wrongPassword" } };
+  // scope "local": end only the session this check just created. The default is "global", which would revoke every
+  // session of the user, including the one making this request.
+  await verifier.auth.signOut({ scope: "local" });
+
+  const queued = await enqueueJob("account.delete", {}, { dedupeKey: `delete:${user.id}` });
+  if (!queued.ok) return { ok: false, error: queued.reason === "overloaded" ? "errors.rateLimited" : "errors.generic" };
+  return { ok: true, data: { jobId: queued.jobId } };
 }

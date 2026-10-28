@@ -57,5 +57,24 @@
       "backup_download": "Backup downloaded",
       "restore": "Backup restored"
     }
+  },
+  "danger": {
+    "title": "Delete account",
+    "body": "Permanently deletes your account and everything in it: accounts, transactions, budgets, goals, debts, files and activity history. This can’t be undone.",
+    "backupHint": "Download a backup first if you may want your data later.",
+    "open": "Delete my account",
+    "dialogTitle": "Delete your account?",
+    "dialogBody": "Everything will be erased for good. Enter your password and type DELETE to confirm.",
+    "passwordLabel": "Your password",
+    "confirmLabel": "Type DELETE to confirm",
+    "submit": "Delete everything",
+    "deleting": "Deleting your account…",
+    "queued": "Your deletion is queued and will finish shortly.",
+    "failed": "We couldn’t delete the account. Please try again.",
+    "errors": {
+      "passwordRequired": "Enter your password.",
+      "confirm": "Type DELETE exactly as shown.",
+      "wrongPassword": "That password is incorrect."
+    }
   }
 }

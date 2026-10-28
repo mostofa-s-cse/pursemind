@@ -1,3 +1,4 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
 import type { z } from "zod";
 import type { JobRow } from "../queue";
 
@@ -6,6 +7,12 @@ export type HandlerContext = {
   userId: string;
   /** Aborted on timeout, shutdown or a lost lease: long handlers should stop work when this fires. */
   signal: AbortSignal;
+  /**
+   * Service-role client. Almost no handler needs it (they act as the user through requireUser()); it exists for the
+   * few operations no user session can do, such as deleting an auth user. Never use it to read or write user data
+   * without filtering by ctx.userId.
+   */
+  admin: SupabaseClient;
 };
 
 /**
