@@ -1,6 +1,6 @@
 # Hisabai
 
-Start here: read `docs/PROJECT_STATUS.md`. It covers what is built, how it works, what was verified, what is missing, and the traps already hit. Keep it updated when you finish meaningful work.
+Start here: read `docs/SESSION_RESUME.md` (latest hand-off), then `docs/PROJECT_STATUS.md`. It covers what is built, how it works, what was verified, what is missing, and the traps already hit. Keep it updated when you finish meaningful work.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

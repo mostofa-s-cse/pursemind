@@ -1,5 +1,7 @@
 # Hisabai: project status and handover
 
+Last session's hand-off (preferences, history, exact next steps): `docs/SESSION_RESUME.md`.
+
 Read this first in a new session. It says what exists, how it works, what was verified, what is missing, and the traps already hit. Last updated: 2026-10-28. Phases 1 and 2 of `docs/SYSTEM_DESIGN.md` are complete on `main`; Phase 3 (queue + worker) is complete on branch `dev` and not yet merged to `main`: notifications, recurring (pg_cron), AI insights, export and restore all run as background jobs; the AI chat stays in-request by design. Open: alerting, and merging `dev`.
 
 ## What this is
