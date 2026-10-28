@@ -39,6 +39,9 @@
     "not_configured": "AI isn’t set up on this server yet.",
     "rate_limited": "You’ve used the hourly limit. Try again a little later.",
     "not_enough_data": "Add some accounts and transactions first, then try again.",
-    "refused": "The assistant couldn’t help with that request."
+    "refused": "The assistant couldn’t help with that request.",
+    "overloaded": "We’re busy right now. Please try again in a minute.",
+    "busy": "An analysis is already running. It will appear here when it’s done.",
+    "timeout": "This is taking longer than usual. Check back in a minute."
   }
 }

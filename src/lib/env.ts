@@ -16,6 +16,8 @@ const schema = z
 
     ANTHROPIC_API_KEY: optional(z.string().min(10)),
     ANTHROPIC_MODEL: z.preprocess(blankToUndefined, z.string().min(3).default("claude-opus-5-5")),
+    /** Replaces the model with canned text for local pipeline tests. Refused in production. */
+    AI_STUB: z.preprocess((v) => v === "1" || v === "true", z.boolean()),
 
     UPSTASH_REDIS_REST_URL: optional(z.url()),
     UPSTASH_REDIS_REST_TOKEN: optional(z.string().min(10)),
@@ -23,6 +25,7 @@ const schema = z
     NEXT_PUBLIC_TURNSTILE_SITE_KEY: optional(z.string().min(5)),
     TURNSTILE_SECRET_KEY: optional(z.string().min(5)),
   })
+  .refine((e) => !(e.AI_STUB && process.env.NODE_ENV === "production"), { message: "AI_STUB must not be enabled in production", path: ["AI_STUB"] })
   // Half-configured features are bugs, not "disabled": fail loudly.
   .refine((e) => !!e.UPSTASH_REDIS_REST_URL === !!e.UPSTASH_REDIS_REST_TOKEN, {
     message: "UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN must be set together",

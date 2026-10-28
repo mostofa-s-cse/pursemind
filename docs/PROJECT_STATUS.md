@@ -1,6 +1,6 @@
 # Hisabai: project status and handover
 
-Read this first in a new session. It says what exists, how it works, what was verified, what is missing, and the traps already hit. Last updated: 2026-10-28. Phases 1 and 2 of `docs/SYSTEM_DESIGN.md` are complete on `main`; Phase 3 (queue + worker) is in progress on branch `dev` (queue, worker, notifications and recurring done; AI, export and restore still run inside requests).
+Read this first in a new session. It says what exists, how it works, what was verified, what is missing, and the traps already hit. Last updated: 2026-10-28. Phases 1 and 2 of `docs/SYSTEM_DESIGN.md` are complete on `main`; Phase 3 (queue + worker) is in progress on branch `dev` (queue, worker, notifications, recurring and AI insights done; export and restore still run inside requests; the AI chat stays in-request by design).
 
 ## What this is
 
@@ -28,7 +28,7 @@ pnpm dev                        # http://localhost:3000
 
 Checks (also run in CI): `pnpm exec tsc --noEmit`, `pnpm lint`, `pnpm test` (node:test unit tests for validation, cursor, env, session pool), `pnpm build`, `node scripts/check-i18n.mjs`. SQL contract tests (not in CI yet): `docker exec -i supabase_db_hisabai psql -U postgres -v ON_ERROR_STOP=1 -q < supabase/tests/queue.test.sql`.
 
-Background worker (separate process, needs `SUPABASE_SERVICE_ROLE_KEY` from `supabase status -o env`, set in `.env.local`): `pnpm worker`. Without it, queued jobs wait (notifications go stale; nothing breaks). Env knobs: `WORKER_CONCURRENCY`, `WORKER_LEASE_SECONDS`, `AI_STUB`.
+Background worker (separate process, needs `SUPABASE_SERVICE_ROLE_KEY` from `supabase status -o env`, set in `.env.local`): `pnpm worker`. Without it, queued jobs wait (notifications go stale; nothing breaks). Env knobs: `WORKER_CONCURRENCY`, `WORKER_LEASE_SECONDS`. `AI_STUB=1` (web app and worker, dev only; the app refuses to build or start with it in production) returns canned text instead of calling Claude, to test the AI pipeline without an API key; test it against `next dev`, not `next start`.
 
 Scale and security work follows `docs/SYSTEM_DESIGN.md`. Read it before touching rate limiting, queues, caching or auth.
 Regenerate DB types after any migration:
@@ -60,7 +60,7 @@ Everything below was built and exercised in a browser unless marked otherwise.
 | Settings: profile, language, password, custom categories, security (sign out everywhere, recent activity) | `/settings` | Done |
 | Health check for uptime monitors | `/api/health` | Done |
 | Backup and restore (atomic, id remap) | `/api/backup` `/api/restore` | Done, round trip verified |
-| AI insights and chat | `/ai`, `/api/ai/insights`, `/api/ai/chat` | Code done, never run against the real API |
+| AI insights (background job) and chat | `/ai`, `/api/ai/insights`, `/api/jobs/[id]`, `/api/ai/chat` | Pipeline verified end to end with `AI_STUB`; never run against the real Claude API |
 | AI receipt scanner | `/api/ai/receipt`, button in transaction form | Code done, never run against the real API |
 
 ## Verified

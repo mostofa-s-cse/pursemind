@@ -10,7 +10,7 @@ import { localeSchema } from "@/lib/schemas/common";
 export async function guardAi(request: Request, tier: Extract<Tier, "ai" | "aiChat" | "aiReceipt"> = "ai") {
   const csrf = assertSameOrigin(request);
   if (csrf) return { error: csrf };
-  if (!env().ANTHROPIC_API_KEY) return { error: NextResponse.json({ error: "not_configured" }, { status: 503 }) };
+  if (!env().ANTHROPIC_API_KEY && !env().AI_STUB) return { error: NextResponse.json({ error: "not_configured" }, { status: 503 }) };
   const supabase = await createClient();
   const {
     data: { user },

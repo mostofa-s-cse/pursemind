@@ -6,7 +6,7 @@ export const MODEL = env().ANTHROPIC_MODEL;
 
 export class AiError extends Error {
   constructor(
-    public code: "not_configured" | "refused" | "rate_limited" | "upstream" | "empty",
+    public code: "not_configured" | "refused" | "rate_limited" | "upstream" | "empty" | "not_enough_data",
     message?: string,
   ) {
     super(message ?? code);
@@ -31,6 +31,13 @@ export type ClaudeInput = {
 
 /** Single non-streaming Claude call. Thinking is always on for this model, so we only tune effort. */
 export async function askClaude({ system, messages, maxTokens = 4000, effort = "medium", schema }: ClaudeInput): Promise<string> {
+  // Local pipeline testing without an API key. env() refuses AI_STUB in production.
+  if (env().AI_STUB) {
+    await new Promise((r) => setTimeout(r, 800));
+    return schema
+      ? JSON.stringify({ isReceipt: false, merchant: null, total: null, date: null, suggestedCategory: null })
+      : "## Stub analysis\n- This is canned text from AI_STUB mode.\n- No model was called.\n- Numbers are not real analysis.";
+  }
   const anthropic = getClient();
   try {
     const response = await anthropic.beta.messages.create({

@@ -25,7 +25,7 @@ export default async function AiPage() {
   return (
     <div className="space-y-6">
       <PageHeader title={t("title")} description={t("subtitle")} />
-      <AiPanel configured={!!env().ANTHROPIC_API_KEY} initial={initial} locale={lng} />
+      <AiPanel configured={!!env().ANTHROPIC_API_KEY || env().AI_STUB} initial={initial} locale={lng} />
     </div>
   );
 }

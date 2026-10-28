@@ -174,10 +174,11 @@ Known gaps carried forward: production needs real Upstash credentials (without t
 - [x] Load shedding (`overloaded` at 2000 queued) and per-user caps (2 per type, 6 total)
 - [x] Recurring transactions on `pg_cron` every 10 min (`process_recurring_all`); creating a rule still backfills immediately
 - [x] Notifications moved to the `notifications.sync` job; a page load asks for one at most every 15 min and does not wait
-- [ ] `ai.insight` as a job with polling UI
+- [x] `ai.insight` as a job: `POST /api/ai/insights` returns 202 and a job id, the worker calls Claude, the UI polls `GET /api/jobs/:id` (status, result, vetted error codes only; double clicks dedupe to one job). The interactive chat stays in-request on purpose (short, low effort, user is waiting on it).
+- [x] Queue depth in `/api/health`: `degraded` when the oldest runnable job has waited over 5 minutes (stalled worker), 503 only when the database is down
 - [ ] `export.report` as a job (file to Storage, signed URL)
 - [ ] `restore.backup` as a job
-- [ ] Surface queue depth in `/api/health` and alerts
+- [ ] Alerting on queue depth / failed jobs (needs a monitoring destination)
 
 Measured: 5,000 jobs raced by 30 clients were each delivered exactly once (0 redeliveries, about 6,400 claim+complete batches/s). A job whose worker died is reaped and finished by another worker (attempt 2). 100 jobs for two tenants at worker concurrency 4 finish in about 1 s (about 100 jobs/s, avg 24 ms) with 0 failures. Contract tests: `supabase/tests/queue.test.sql` (37 checks).
 
