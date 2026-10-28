@@ -4,11 +4,10 @@ import { idSchema } from "@/lib/schemas/common";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { createHash } from "node:crypto";
-import { createClient as createAnonClient } from "@supabase/supabase-js";
 import { requireUser } from "@/lib/data/session";
-import { env } from "@/lib/env";
 import { enqueueJob } from "@/lib/jobs/enqueue";
 import { rateLimit } from "@/lib/security/rate-limit";
+import { verifyPassword } from "@/lib/security/reauth";
 import { deleteAccountSchema } from "./schemas";
 import { audit } from "@/lib/security/audit";
 import { fieldErrors } from "@/lib/validation";
@@ -102,15 +101,9 @@ export async function deleteAccount(input: unknown): Promise<ActionResult<{ jobI
   const limited = await rateLimit("authAccount", createHash("sha256").update(user.id).digest("hex"));
   if (!limited.ok) return { ok: false, error: "errors.rateLimited" };
 
-  // Verify the password with a throwaway client so the user's real session is untouched.
-  const verifier = createAnonClient(env().NEXT_PUBLIC_SUPABASE_URL, env().NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, {
-    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
-  });
-  const { error: authError } = await verifier.auth.signInWithPassword({ email: user.email, password: parsed.data.password });
-  if (authError) return { ok: false, error: "errors.generic", fieldErrors: { password: "settings:danger.errors.wrongPassword" } };
-  // scope "local": end only the session this check just created. The default is "global", which would revoke every
-  // session of the user, including the one making this request.
-  await verifier.auth.signOut({ scope: "local" });
+  if (!(await verifyPassword(user.email, parsed.data.password))) {
+    return { ok: false, error: "errors.generic", fieldErrors: { password: "settings:danger.errors.wrongPassword" } };
+  }
 
   const queued = await enqueueJob("account.delete", {}, { dedupeKey: `delete:${user.id}` });
   if (!queued.ok) return { ok: false, error: queued.reason === "overloaded" ? "errors.rateLimited" : "errors.generic" };

@@ -24,7 +24,7 @@ export default async function AdminOverviewPage() {
   const { supabase } = await requireSupport();
   const [overview, activity] = await Promise.all([
     supabase.rpc("admin_overview"),
-    supabase.from("admin_audit_log").select("id, action, actor_id, target_user_id, created_at, meta").order("created_at", { ascending: false }).limit(10),
+    supabase.from("admin_audit_log").select("id, action, actor_id, target_user_id, created_at, meta").neq("action", "user_viewed").order("created_at", { ascending: false }).limit(10),
   ]);
   const o = (overview.data ?? null) as Overview | null;
 
@@ -70,7 +70,7 @@ export default async function AdminOverviewPage() {
       <Card>
         <CardHeader>
           <CardTitle>Recent admin activity</CardTitle>
-          <CardDescription>Every role change and admin action is recorded here and cannot be edited.</CardDescription>
+          <CardDescription>Changes are recorded here and cannot be edited. Opening a user is logged too, but not listed here.</CardDescription>
         </CardHeader>
         <CardContent>
           {activity.data?.length ? (

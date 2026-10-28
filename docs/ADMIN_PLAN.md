@@ -1,6 +1,6 @@
 # Admin role: plan and status
 
-Status: **Phase 1 done (2026-10-28)**; phases 2-3 next. Decisions below are the defaults being built. Update the checkboxes here whenever a piece ships, and mirror the summary in `docs/PROJECT_STATUS.md`.
+Status: **Phases 1 and 2 done (2026-10-28)**, phase 3 next (the two email actions in phase 2 are still open). Decisions below are the defaults being built. Update the checkboxes here whenever a piece ships, and mirror the summary in `docs/PROJECT_STATUS.md`.
 
 ## Goal
 
@@ -44,11 +44,12 @@ sign-up policy (open / invite-only / email-domain allowlist), maintenance mode (
    - [x] admin shell at `/admin` (sidebar grows with each phase; only Overview exists) with counts and recent admin activity; "Admin" entry in the user menu for support/admin
    - [x] SQL tests (`admin.test.sql`, 37 checks): self-promotion, delete/insert of profile, `admin_*` denied to users and anon, support read-only, audit rows, suspended or demoted admins lose powers, guard trigger, bootstrap function; RLS matrix extended to the new table
    - [x] unit tests for role helpers (`src/lib/admin/roles.test.ts`) and a new rate tier `admin`
-2. **Users**
-   - [ ] list/search/detail (metadata only)
-   - [ ] suspend/unsuspend, force sign-out
-   - [ ] reset/confirmation email via worker job
-   - [ ] role change, delete user with password re-check
+2. **Users** (done except emails)
+   - [x] migration 014: `admin_list_users` (keyset pagination, literal LIKE search, limit clamp), `admin_get_user` (counts, file size, last 15 security events, session count; logs `user_viewed`), `admin_suspend_user` (reason required; sets `banned_until`, ends sessions; refuses self and admins), `admin_unsuspend_user`, `admin_force_signout` (support or admin), `admin_delete_user` (queues the user's own `account.delete` job, deduplicated)
+   - [x] `/admin/users` (search, "older users" paging) and `/admin/users/[id]` (account, usage counts, actions, security events). Support sees only "Sign out everywhere"
+   - [x] role change and delete ask for the admin's password again (delete also needs the target's email typed); shared `verifyPassword` in `src/lib/security/reauth.ts`
+   - [x] `admin-users.test.sql` (29 checks) and `schemas.test.ts`; verified in a browser: suspend kicks the user out at once and blocks sign-in, lifting works, wrong password refused, role change, sign-out, support restrictions, delete via the worker
+   - [ ] send password-reset / resend-confirmation email for a user. Blocked on cross-device links: our reset link uses PKCE, so it only works in the browser that requested it. Fix first: switch the recovery and confirmation emails to the `token_hash` flow (custom templates in `supabase/config.toml` + an `/auth/confirm` route using `verifyOtp`), which also fixes "open the reset link on my phone" for everyone
 3. **Platform settings**
    - [ ] `app_settings` table, zod schema per key, cached reader
    - [ ] enforce: sign-up policy, maintenance mode, feature switches, AI model/caps, banner

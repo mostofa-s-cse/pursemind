@@ -71,7 +71,7 @@ select pg_temp.check('admin cannot change their own role', pg_temp.denied($$sele
 select pg_temp.check('an unknown role is rejected', pg_temp.denied($$select public.admin_set_role('22000000-0000-0000-0000-000000000002', 'root')$$));
 select pg_temp.check('an unknown user is rejected', pg_temp.denied($$select public.admin_set_role(gen_random_uuid(), 'user')$$));
 select pg_temp.check('setting the same role logs nothing new', not pg_temp.denied($$select public.admin_set_role('22000000-0000-0000-0000-000000000002', 'support')$$)
-  and (select count(*) = 1 from public.admin_audit_log where action = 'role_changed'));
+  and (select count(*) = 1 from public.admin_audit_log where action = 'role_changed' and target_user_id = '22000000-0000-0000-0000-000000000002'));
 select pg_temp.check('admin cannot edit or delete audit rows', pg_temp.denied($$update public.admin_audit_log set action = 'x'$$) and pg_temp.denied($$delete from public.admin_audit_log$$));
 select pg_temp.check('admin cannot read a user''s financial rows through RLS', (select count(*) = 0 from public.accounts where user_id <> 'a0000000-0000-0000-0000-00000000ad01'));
 select pg_temp.check('overview carries counts only', (select bool_and(jsonb_typeof(value) = 'number') from jsonb_each(public.admin_overview())));
@@ -101,7 +101,7 @@ select pg_temp.check('bootstrap rejects unknown emails and roles',
 reset role;
 select pg_temp.check('bootstrap changed the role and wrote a CLI audit row',
   (select role = 'support' from public.profiles where id = '11000000-0000-0000-0000-000000000001')
-  and (select count(*) = 1 from public.admin_audit_log where action = 'role_changed_cli' and actor_id is null and meta = '{"from": "user", "to": "support"}'));
+  and (select count(*) = 1 from public.admin_audit_log where action = 'role_changed_cli' and actor_id is null and target_user_id = '11000000-0000-0000-0000-000000000001' and meta = '{"from": "user", "to": "support"}'));
 
 -- anon ---------------------------------------------------------------------
 reset role;

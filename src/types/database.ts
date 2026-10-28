@@ -895,13 +895,51 @@ export type Database = {
         }
         Returns: undefined
       }
+      admin_delete_user: {
+        Args: { p_ip?: string; p_user: string }
+        Returns: string
+      }
+      admin_force_signout: {
+        Args: { p_ip?: string; p_user: string }
+        Returns: number
+      }
+      admin_get_user: { Args: { p_ip?: string; p_user: string }; Returns: Json }
       admin_grant_cli: {
         Args: { p_email: string; p_role: string }
         Returns: string
       }
+      admin_list_users: {
+        Args: {
+          p_before_created?: string
+          p_before_id?: string
+          p_limit?: number
+          p_search?: string
+        }
+        Returns: {
+          accounts_count: number
+          created_at: string
+          email: string
+          email_confirmed_at: string
+          full_name: string
+          last_sign_in_at: string
+          locale: string
+          role: string
+          suspended_at: string
+          transactions_count: number
+          user_id: string
+        }[]
+      }
       admin_overview: { Args: never; Returns: Json }
       admin_set_role: {
         Args: { p_ip?: string; p_role: string; p_user: string }
+        Returns: undefined
+      }
+      admin_suspend_user: {
+        Args: { p_ip?: string; p_reason: string; p_user: string }
+        Returns: undefined
+      }
+      admin_unsuspend_user: {
+        Args: { p_ip?: string; p_user: string }
         Returns: undefined
       }
       cashflow: {

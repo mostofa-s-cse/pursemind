@@ -47,7 +47,7 @@ Everything below was built and exercised in a browser unless marked otherwise.
 | Auth (email + password, email confirmation, sign out, protected routes) | `/login` `/signup` | Done; confirmation verified with local Mailpit |
 | Password reset (emailed single-use link, validated `next` redirect) | `/forgot-password` `/reset-password` `/auth/callback` | Done, verified end to end |
 | Landing page (hero with animated phone preview, wallets marquee, features, budgets/AI/reports spotlights, security, FAQ, CTA; en/bn; signed-in visitors go to `/dashboard`) | `/` | Done, checked in browser (desktop, 390px, light/dark, Bangla) |
-| Admin area (role-based; counts and admin activity only, no user financial data) | `/admin` | Phase 1 done (roles, guards, bootstrap, tests); users, settings, ops not built yet. See `docs/ADMIN_PLAN.md` |
+| Admin area (role-based; counts and admin activity only, no user financial data): overview, user list/search/detail, suspend/lift, force sign-out, role change, delete user | `/admin`, `/admin/users`, `/admin/users/[id]` | Phases 1-2 done and browser-verified; platform settings, ops dashboards, admin MFA not built. See `docs/ADMIN_PLAN.md` |
 | Terms of Service and Privacy Policy (en/bn, public, linked from signup) | `/terms` `/privacy` | Done; plain-language draft, **have a lawyer review before launch** |
 | Dashboard (balance, income, expense, savings, budget, charts, health score, period filters) | `/dashboard` | Done |
 | Accounts and wallets, archive, delete, balance history | `/accounts`, `/accounts/[id]` | Done |
@@ -85,7 +85,7 @@ Everything below was built and exercised in a browser unless marked otherwise.
 - Net-worth trend uses month-end balances of currently active accounts; debts count only in today's figure.
 - Receipt images are not in backups. Receipts are private storage objects under `<user_id>/...`.
 - No TOTP MFA, custom email templates, or social login. Local Supabase has email confirmation on (mail goes to Mailpit, API `http://127.0.0.1:54324/api/v1/messages`); production needs real SMTP and the redirect URL.
-- Admin area has only the foundation: no user management UI, platform settings, ops dashboards or admin MFA yet (phases 2-5 in `docs/ADMIN_PLAN.md`). No first admin exists in production; create one with `pnpm admin:grant <email>`.
+- Admin area: no platform settings, ops dashboards, audit viewer, admin MFA or "send reset email" yet (phases 3-5 and the PKCE note in `docs/ADMIN_PLAN.md`). No first admin exists in production; create one with `pnpm admin:grant <email>`.
 - Legal pages are a plain-language draft; set `CONTACT_EMAIL` and get them reviewed before launch.
 - Nothing deployed yet. Steps are in `README.md`.
 - Phases 4-5 of `docs/SYSTEM_DESIGN.md` are not started: HTTP-level load test, alerting and error tracking, production setup (Upstash, Turnstile, Supabase project, worker hosting).
@@ -168,10 +168,11 @@ Reads run in Server Components. Writes are server actions that re-validate with 
 31. Landing/auth visuals are pure CSS + inline SVG (no image files, no animation library). Shared utilities live at the end of `globals.css` (`.mesh`, `.glass`, `.icon-chip-solid`, `.reveal`, `.draw`, `.grow`, `.float`); `.draw`/`.grow` stay paused until the nearest `<Reveal>` sets `data-in`, so put animated SVG inside a `Reveal`. The premium layer (`.aurora`, `.grain`, `.gborder`, `.stage`, `.eyebrow`, `.btn-light`, `.pay-card`) is also in `globals.css`. `.aurora` sets white text, so light-themed cards placed inside it need `text-foreground`. Grid children that hold fixed-width visuals need `min-w-0` and `grid-cols-[minmax(0,1fr)]` or they blow past narrow screens. Numbers and quotes in the preview are sample data and labelled as such; do not add invented stats or testimonials.
 32. `profiles` is FOR ALL for its owner, so role/suspension are protected by column grants plus the `profiles_guard` trigger (migration 013). Never re-grant insert/delete/update on `profiles` to `authenticated`, and never read a role from `user_metadata`. New `SECURITY DEFINER` and trigger functions need `revoke execute ... from public, anon` too (`queue.test.sql` lists what anon may run).
 33. `service_role` has no table privileges on purpose; server-side privileged work goes through definer functions granted to it (`admin_grant_cli`, the queue functions).
+34. Password-reset and confirmation links use PKCE, so the link only works in the browser that asked for it (the code verifier is a cookie there). Anything that sends such an email on someone else's behalf (admin tools) needs the `token_hash` flow first. See `docs/ADMIN_PLAN.md`.
 
 ## Suggested next steps
 
-0a. **Admin role**: phase 1 done; build phase 2 (users) and phase 3 (platform settings) next, see `docs/ADMIN_PLAN.md` and tick its checkboxes as pieces ship. Need the first production admin's email.
+0a. **Admin role**: phases 1-2 done; build phase 3 (platform settings and their enforcement) next, then the token_hash email flow for admin-sent reset emails, see `docs/ADMIN_PLAN.md` and tick its checkboxes as pieces ship. Need the first production admin's email.
 0. Continue `docs/SYSTEM_DESIGN.md` with Phase 3 (pgmq queue + worker; move recurring and notifications to cron, AI/export/restore to jobs).
 1. Put a real `ANTHROPIC_API_KEY` in `.env.local` and exercise `/ai` (three insight types, chat) and the receipt scanner; fix prompt or schema problems.
 2. Add automated tests: SQL tests for the money rules (RLS matrix is done; the runner and CI job exist; add files under `supabase/tests/`), plus Playwright flows for sign up, add account, transaction, transfer, budget.
