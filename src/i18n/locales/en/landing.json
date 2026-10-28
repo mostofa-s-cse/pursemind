@@ -83,7 +83,8 @@
         "title": "Transfers with fees",
         "body": "Move money between wallets and record the cash-out fee in one atomic step."
       }
-    }
+    },
+    "kicker": "Features"
   },
   "budgets": {
     "kicker": "Budgets",
@@ -146,12 +147,14 @@
         "title": "Track and learn",
         "body": "Log spending, set budgets and read your insights."
       }
-    }
+    },
+    "kicker": "How it works"
   },
   "bn": {
     "title": "English and বাংলা",
     "body": "Switch language any time. Bangla digits, ৳ amounts and Bangla fonts throughout.",
-    "sample": "১২,৪৫,৮০০ ৳"
+    "sample": "১২,৪৫,৮০০ ৳",
+    "kicker": "Language"
   },
   "security": {
     "title": "Built to keep your money private",
@@ -181,7 +184,8 @@
         "title": "Delete everything",
         "body": "Remove your account and all data yourself from Settings."
       }
-    }
+    },
+    "kicker": "Security"
   },
   "faq": {
     "title": "Questions, answered",
@@ -206,7 +210,8 @@
         "q": "Can I delete my account?",
         "a": "Yes, from Settings. Your records and uploaded files are removed."
       }
-    }
+    },
+    "kicker": "FAQ"
   },
   "cta": {
     "title": "Take control of your taka today",
@@ -218,6 +223,22 @@
     "tagline": "Personal finance for Bangladesh.",
     "rights": "© {{year}} Hisabai",
     "terms": "Terms",
-    "privacy": "Privacy"
+    "privacy": "Privacy",
+    "product": "Product",
+    "account": "Account",
+    "legal": "Legal"
+  },
+  "stats": {
+    "tools": "Money tools in one app",
+    "languages": "Languages: English and বাংলা",
+    "exports": "Export formats: CSV, Excel, PDF",
+    "passwords": "Bank passwords stored"
+  },
+  "vis": {
+    "fee": "Fee",
+    "lent": "You lent",
+    "borrowed": "You borrowed",
+    "due": "Due",
+    "salary1": "Salary · every 1st"
   }
 }

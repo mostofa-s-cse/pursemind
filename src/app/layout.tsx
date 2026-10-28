@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
-import { Geist_Mono, Hind_Siliguri, IBM_Plex_Sans } from "next/font/google";
+import { Geist_Mono, Hind_Siliguri, IBM_Plex_Sans, Plus_Jakarta_Sans } from "next/font/google";
 import { I18nProvider } from "next-i18next/client";
 import { ThemeProvider } from "next-themes";
 import { Toaster } from "sonner";
@@ -20,6 +20,14 @@ const bengali = Hind_Siliguri({
   variable: "--font-bengali",
   subsets: ["bengali", "latin"],
   weight: ["400", "500", "600", "700"],
+  display: "swap",
+});
+
+// Display face for marketing headlines; Bangla text falls through to Hind Siliguri.
+const display = Plus_Jakarta_Sans({
+  variable: "--font-display",
+  subsets: ["latin"],
+  weight: ["500", "600", "700", "800"],
   display: "swap",
 });
 
@@ -46,7 +54,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
   return (
     <I18nProvider language={lng} resources={resources}>
-      <html lang={lng} data-scroll-behavior="smooth" suppressHydrationWarning className={`${plex.variable} ${bengali.variable} ${mono.variable}`}>
+      <html lang={lng} data-scroll-behavior="smooth" suppressHydrationWarning className={`${plex.variable} ${bengali.variable} ${display.variable} ${mono.variable}`}>
         <body>
           <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange nonce={nonce}>
             <TooltipProvider delay={150}>{children}</TooltipProvider>
