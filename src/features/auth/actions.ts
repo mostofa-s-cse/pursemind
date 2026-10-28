@@ -8,7 +8,7 @@ import { audit } from "@/lib/security/audit";
 import { verifyTurnstile } from "@/lib/security/turnstile";
 import { clientIp, rateLimit } from "@/lib/security/rate-limit";
 import { createClient } from "@/lib/supabase/server";
-import { signInSchema, signUpSchema, type AuthResult } from "./schemas";
+import { forgotPasswordSchema, resetPasswordSchema, signInSchema, signUpSchema, type AuthResult } from "./schemas";
 
 const safeNext = (next: string | undefined) =>
   next && next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard";
@@ -70,4 +70,45 @@ export async function signOutEverywhere() {
   await audit("logout_all");
   await supabase.auth.signOut({ scope: "global" });
   redirect("/login");
+}
+
+/**
+ * Always answers "sent" for any well-formed email, so the form can't be used to discover which addresses have accounts.
+ * Abuse is bounded per IP and per address; the email itself is sent (or not) by the auth server.
+ */
+export async function requestPasswordReset(input: unknown, turnstileToken?: string): Promise<AuthResult> {
+  const parsed = forgotPasswordSchema.safeParse(input);
+  if (!parsed.success) return { error: "errors.invalidEmail" };
+
+  const ip = clientIp(await headers());
+  if (!(await verifyTurnstile(turnstileToken, ip))) return { error: "errors.botCheck" };
+  const emailKey = createHash("sha256").update(parsed.data.email.toLowerCase()).digest("hex");
+  const [byIp, byEmail] = await Promise.all([rateLimit("auth", ip), rateLimit("passwordReset", emailKey)]);
+  if (!byIp.ok || !byEmail.ok) return { error: "errors.rateLimited" };
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.resetPasswordForEmail(parsed.data.email, {
+    redirectTo: `${env().NEXT_PUBLIC_SITE_URL}/auth/callback?next=/reset-password`,
+  });
+  if (error) console.error("[auth] reset email not sent:", error.code ?? error.status); // never shown to the user
+  return { sent: true };
+}
+
+/** Runs with the short-lived session created by the emailed recovery link. */
+export async function updatePassword(input: unknown): Promise<AuthResult> {
+  const parsed = resetPasswordSchema.safeParse(input);
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "errors.weakPassword" };
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { error: "errors.linkExpired" };
+
+  const { error } = await supabase.auth.updateUser({ password: parsed.data.password });
+  if (error) return { error: /same|different|reuse/i.test(error.message) ? "errors.samePassword" : "errors.generic" };
+
+  await supabase.auth.signOut({ scope: "others" }); // anyone holding an old session is logged out
+  await audit("password_changed");
+  redirect("/dashboard");
 }

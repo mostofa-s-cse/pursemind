@@ -1,8 +1,10 @@
 import { z } from "zod";
 
 // Messages are i18n keys (auth namespace); the form translates them.
+export const emailSchema = z.string().trim().pipe(z.email("errors.invalidEmail"));
+
 export const signInSchema = z.object({
-  email: z.string().trim().pipe(z.email("errors.invalidEmail")),
+  email: emailSchema,
   password: z.string().min(8, "errors.weakPassword"),
 });
 
@@ -20,9 +22,15 @@ export const signUpSchema = signInSchema.extend({
   fullName: z.string().trim().min(1, "errors.nameRequired").max(80),
 });
 
+export const forgotPasswordSchema = z.object({ email: emailSchema });
+
+export const resetPasswordSchema = z
+  .object({ password: strongPassword, confirm: z.string() })
+  .refine((v) => v.password === v.confirm, { path: ["confirm"], message: "errors.passwordMismatch" });
+
 export type SignInInput = z.infer<typeof signInSchema>;
 export type SignUpInput = z.infer<typeof signUpSchema>;
 
-export type AuthResult = { error?: string; confirmEmail?: boolean };
+export type AuthResult = { error?: string; confirmEmail?: boolean; sent?: boolean };
 
 export const turnstileField = z.string().max(2048).optional();

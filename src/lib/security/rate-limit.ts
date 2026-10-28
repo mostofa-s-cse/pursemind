@@ -11,6 +11,7 @@ export const TIERS = {
   global: { limit: 300, windowSec: 60, failOpen: true },
   auth: { limit: 20, windowSec: 600, failOpen: false },
   authAccount: { limit: 8, windowSec: 900, failOpen: false },
+  passwordReset: { limit: 3, windowSec: 3600, failOpen: false },
   write: { limit: 120, windowSec: 60, failOpen: true },
   ai: { limit: 15, windowSec: 3600, failOpen: false },
   aiChat: { limit: 40, windowSec: 3600, failOpen: false },

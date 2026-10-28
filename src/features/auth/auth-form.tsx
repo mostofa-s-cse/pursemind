@@ -117,6 +117,13 @@ export function AuthForm({ mode, next }: { mode: "login" | "signup"; next?: stri
             {showPassword ? <EyeOffIcon className="size-4" /> : <EyeIcon className="size-4" />}
           </button>
         </div>
+        {!isSignup && (
+          <div className="text-end">
+            <Link href="/forgot-password" className="text-xs font-medium text-primary hover:underline">
+              {t("forgot.link")}
+            </Link>
+          </div>
+        )}
         <p id="password-help" className={errors.password ? "text-xs text-destructive" : "text-xs text-muted-foreground"} role={errors.password ? "alert" : undefined}>
           {errors.password ? fieldError(errors.password.message) : isSignup ? t("fields.passwordHint") : null}
         </p>
