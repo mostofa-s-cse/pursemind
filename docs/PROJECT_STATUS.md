@@ -1,6 +1,6 @@
 # Hisabai: project status and handover
 
-Read this first in a new session. It says what exists, how it works, what was verified, what is missing, and the traps already hit. Last updated: 2026-10-28 (Phases 1 and 2 of `docs/SYSTEM_DESIGN.md` complete).
+Read this first in a new session. It says what exists, how it works, what was verified, what is missing, and the traps already hit. Last updated: 2026-10-28. Phases 1 and 2 of `docs/SYSTEM_DESIGN.md` are complete on `main`; Phase 3 (queue + worker) is in progress on branch `dev` (queue, worker, notifications and recurring done; AI, export and restore still run inside requests).
 
 ## What this is
 
@@ -26,7 +26,9 @@ supabase status -o env          # API_URL + PUBLISHABLE_KEY go in .env.local (se
 pnpm dev                        # http://localhost:3000
 ```
 
-Checks (also run in CI): `pnpm exec tsc --noEmit`, `pnpm lint`, `pnpm build`, `node scripts/check-i18n.mjs`.
+Checks (also run in CI): `pnpm exec tsc --noEmit`, `pnpm lint`, `pnpm test` (node:test unit tests for validation, cursor, env, session pool), `pnpm build`, `node scripts/check-i18n.mjs`. SQL contract tests (not in CI yet): `docker exec -i supabase_db_hisabai psql -U postgres -v ON_ERROR_STOP=1 -q < supabase/tests/queue.test.sql`.
+
+Background worker (separate process, needs `SUPABASE_SERVICE_ROLE_KEY` from `supabase status -o env`, set in `.env.local`): `pnpm worker`. Without it, queued jobs wait (notifications go stale; nothing breaks). Env knobs: `WORKER_CONCURRENCY`, `WORKER_LEASE_SECONDS`, `AI_STUB`.
 
 Scale and security work follows `docs/SYSTEM_DESIGN.md`. Read it before touching rate limiting, queues, caching or auth.
 Regenerate DB types after any migration:
@@ -140,7 +142,12 @@ Reads run in Server Components. Writes are server actions that re-validate with 
 12. Net worth and balance history assume `accounts.current_balance == opening_balance + sum(signed_amount)`. Bulk loads that disable the balance trigger must recompute balances afterwards; check with `supabase/bench/drift.sql`.
 13. Under RLS the planner will not use indexes for non-leakproof operators like `ILIKE`; do not add trigram indexes expecting them to help the app (details in the design doc).
 14. Kill servers by PID from `ss -ltnp | grep :3000`; `pkill -f` or `pgrep -f` patterns match the calling shell and kill it.
-15. `gh` has two accounts logged in (`mostofa-s-cse`, `mostofa-shomvob`). Use SSH host alias `github-cse` for this repo; repo-local git identity is `mostofa-s-cse <98970470+mostofa-s-cse@users.noreply.github.com>`.
+15. Validation: every external input goes through zod (`src/lib/schemas/*`, feature `schemas.ts`, `src/lib/env.ts`). Pages parse search params with `parseSearch(...)`; actions take `unknown` and parse; routes use `safeParse` and return 400. Form date fields must use `isoDate` (real calendar dates).
+16. `"use server"` / `"use client"` must be the first statement of a file: `tsc` accepts a misplaced one but `next build` fails (a test guards this).
+17. The worker runs under `--conditions=react-server` and cannot import `next/navigation` (needs the client React build); `requireUser` loads it lazily. Worker code reuses app data functions through `runAsUser(...)` with a user-scoped client, never a service-role client (data functions rely on RLS).
+18. Browser-tool logs written inside the project (`.playwright-mcp/`) make `next dev` recompile and reload in a loop; it is git-ignored, and testing against `next start` avoids it.
+19. In Supabase, new functions are executable by anon/authenticated by default; every migration must `revoke execute ... from public, anon` and grant explicitly (`queue.test.sql` asserts anon can run only `health` and `queue_depth`).
+20. `gh` has two accounts logged in (`mostofa-s-cse`, `mostofa-shomvob`). Use SSH host alias `github-cse` for this repo; repo-local git identity is `mostofa-s-cse <98970470+mostofa-s-cse@users.noreply.github.com>`.
 
 ## Suggested next steps
 
