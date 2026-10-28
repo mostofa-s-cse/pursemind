@@ -203,7 +203,8 @@ Password reset (single-use emailed link, rate tier `passwordReset` 3/hour, `next
 ### Phase 4: observability, tests, load
 - [ ] Logging, error tracking, health check, alerts
 - [x] SQL contract tests (queue, storage, account deletion) run in CI (`database` job, 2026-10-28)
-- [ ] More SQL tests (money rules, RLS matrix) and Playwright flows in CI
+- [x] RLS matrix test (`rls.test.sql`): every owned table, user B vs user A, anon, plus privilege guards (2026-10-28)
+- [ ] SQL tests for the money rules and Playwright flows in CI
 - [ ] k6 load test against the targets, tune, record results here
 
 ### Phase 5: production
