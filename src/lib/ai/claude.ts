@@ -1,7 +1,8 @@
 import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
+import { env } from "@/lib/env";
 
-export const MODEL = process.env.ANTHROPIC_MODEL || "claude-opus-5-5";
+export const MODEL = env().ANTHROPIC_MODEL;
 
 export class AiError extends Error {
   constructor(
@@ -14,9 +15,9 @@ export class AiError extends Error {
 
 let client: Anthropic | null = null;
 const getClient = () => {
-  if (!process.env.ANTHROPIC_API_KEY) throw new AiError("not_configured");
+  if (!env().ANTHROPIC_API_KEY) throw new AiError("not_configured");
   // The key only ever lives on the server; this module is `server-only`.
-  return (client ??= new Anthropic());
+  return (client ??= new Anthropic({ apiKey: env().ANTHROPIC_API_KEY }));
 };
 
 export type ClaudeInput = {

@@ -1,0 +1,66 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+import { authCallbackSchema, backupSchema, exportQuerySchema, receiptUploadSchema } from "./api";
+
+const U = (n: number) => `123e4567-e89b-42d3-a456-4266141740${String(n).padStart(2, "0")}`;
+
+describe("export query", () => {
+  it("accepts valid formats and optional range", () => {
+    assert.equal(exportQuerySchema.safeParse({ format: "csv" }).success, true);
+    assert.equal(exportQuerySchema.safeParse({ format: "pdf", from: "2026-01-01", to: "2026-12-31" }).success, true);
+  });
+  it("rejects unknown formats, reversed or huge ranges", () => {
+    assert.equal(exportQuerySchema.safeParse({ format: "exe" }).success, false);
+    assert.equal(exportQuerySchema.safeParse({ format: "csv", from: "2026-12-31", to: "2026-01-01" }).success, false);
+    assert.equal(exportQuerySchema.safeParse({ format: "csv", from: "2000-01-01", to: "2026-01-01" }).success, false);
+    assert.equal(exportQuerySchema.safeParse({}).success, false);
+  });
+});
+
+describe("auth callback and upload", () => {
+  it("callback code", () => {
+    assert.equal(authCallbackSchema.safeParse({ code: "abcdef123456" }).success, true);
+    assert.equal(authCallbackSchema.safeParse({ code: null }).success, false);
+    assert.equal(authCallbackSchema.safeParse({ code: "x".repeat(600) }).success, false);
+  });
+  it("receipt upload checks type and size", () => {
+    const ok = new File([new Uint8Array(10)], "r.png", { type: "image/png" });
+    assert.equal(receiptUploadSchema.safeParse({ file: ok }).success, true);
+    assert.equal(receiptUploadSchema.safeParse({ file: new File([new Uint8Array(10)], "r.svg", { type: "image/svg+xml" }) }).success, false);
+    assert.equal(receiptUploadSchema.safeParse({ file: new File([], "empty.png", { type: "image/png" }) }).success, false);
+    assert.equal(receiptUploadSchema.safeParse({ file: "not a file" }).success, false);
+  });
+});
+
+describe("backup file", () => {
+  const minimal = { app: "hisabai", version: 1 };
+  it("accepts an empty backup and fills defaults", () => {
+    const r = backupSchema.parse(minimal);
+    assert.deepEqual(r.accounts, []);
+    assert.deepEqual(r.transactions, []);
+  });
+  it("accepts numbers and numeric strings for money and strips unknown keys", () => {
+    const r = backupSchema.parse({
+      ...minimal,
+      accounts: [{ id: U(1), name: "DBBL", type: "bank", opening_balance: "1500.50", user_id: "attacker", evil: true }],
+      transactions: [{ account_id: U(1), type: "expense", amount: 12.5, transaction_date: "2026-10-28", receipt_url: null }],
+    });
+    assert.equal(r.accounts[0].opening_balance, 1500.5);
+    assert.equal("user_id" in r.accounts[0], false);
+    assert.equal("evil" in r.accounts[0], false);
+  });
+  it("rejects wrong app/version, bad ids, bad dates, bad enums, wrong money type", () => {
+    assert.equal(backupSchema.safeParse({ app: "other", version: 1 }).success, false);
+    assert.equal(backupSchema.safeParse({ app: "hisabai", version: 2 }).success, false);
+    assert.equal(backupSchema.safeParse({ ...minimal, accounts: [{ id: "x", name: "a", type: "bank", opening_balance: 1 }] }).success, false);
+    assert.equal(backupSchema.safeParse({ ...minimal, accounts: [{ id: U(1), name: "a", type: "crypto", opening_balance: 1 }] }).success, false);
+    assert.equal(backupSchema.safeParse({ ...minimal, transactions: [{ account_id: U(1), type: "expense", amount: 1, transaction_date: "2026-02-30" }] }).success, false);
+    assert.equal(backupSchema.safeParse({ ...minimal, transactions: [{ account_id: U(1), type: "expense", amount: "abc", transaction_date: "2026-02-01" }] }).success, false);
+    assert.equal(backupSchema.safeParse({ ...minimal, accounts: "nope" }).success, false);
+  });
+  it("bounds row counts and field lengths", () => {
+    const tx = { account_id: U(1), type: "expense", amount: 1, transaction_date: "2026-10-28" };
+    assert.equal(backupSchema.safeParse({ ...minimal, transactions: Array.from({ length: 100_001 }, () => tx) }).success, false);
+    assert.equal(backupSchema.safeParse({ ...minimal, transactions: [{ ...tx, notes: "x".repeat(2001) }] }).success, false);
+  });
+});

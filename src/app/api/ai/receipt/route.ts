@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { askClaude } from "@/lib/ai/claude";
 import { aiErrorResponse, guardAi } from "@/lib/ai/guard";
+import { receiptUploadSchema } from "@/lib/schemas/api";
 
 export const runtime = "nodejs";
 export const maxDuration = 120;
@@ -37,10 +38,9 @@ export async function POST(request: NextRequest) {
   if (guard.error) return guard.error;
 
   const form = await request.formData().catch(() => null);
-  const file = form?.get("file");
-  if (!(file instanceof File) || !(IMAGE_TYPES as readonly string[]).includes(file.type) || file.size > 5 * 1024 * 1024) {
-    return NextResponse.json({ error: "bad_file" }, { status: 400 });
-  }
+  const upload = receiptUploadSchema.safeParse({ file: form?.get("file") });
+  if (!upload.success) return NextResponse.json({ error: "bad_file" }, { status: 400 });
+  const { file } = upload.data;
 
   try {
     const data = Buffer.from(await file.arrayBuffer()).toString("base64");

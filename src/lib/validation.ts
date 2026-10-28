@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { normalizeNumberInput } from "@/lib/money";
+import { isRealDate } from "@/lib/schemas/common";
 
 // Error messages are i18n keys in the `finance` namespace (validation.*).
 
@@ -23,7 +24,7 @@ export const moneyInputOrZero = z
 
 export const nonNegativeMoney = moneyInputOrZero.refine((n) => n >= 0, "validation.amountInvalid");
 
-export const isoDate = z.string("validation.dateRequired").regex(/^\d{4}-\d{2}-\d{2}$/, "validation.dateRequired");
+export const isoDate = z.string("validation.dateRequired").refine(isRealDate, "validation.dateRequired");
 
 export const optionalUuid = z
   .union([z.uuid(), z.literal(""), z.null()])

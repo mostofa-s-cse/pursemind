@@ -1,5 +1,6 @@
 "use server";
 
+import { idSchema } from "@/lib/schemas/common";
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/data/session";
 import { fieldErrors } from "@/lib/validation";
@@ -29,7 +30,10 @@ export async function createTransfer(input: unknown): Promise<ActionResult> {
   return { ok: true };
 }
 
-export async function deleteTransfer(id: string): Promise<ActionResult> {
+export async function deleteTransfer(rawId: unknown): Promise<ActionResult> {
+  const parsedId = idSchema.safeParse(rawId);
+  if (!parsedId.success) return { ok: false, error: "errors.notFound" };
+  const id = parsedId.data;
   const { supabase } = await requireUser();
   const { error } = await supabase.from("transfers").delete().eq("id", id);
   if (error) return { ok: false, error: "errors.generic" };

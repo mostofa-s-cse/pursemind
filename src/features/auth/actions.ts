@@ -3,6 +3,7 @@
 import { createHash } from "node:crypto";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { env } from "@/lib/env";
 import { audit } from "@/lib/security/audit";
 import { verifyTurnstile } from "@/lib/security/turnstile";
 import { clientIp, rateLimit } from "@/lib/security/rate-limit";
@@ -44,7 +45,7 @@ export async function signUp(input: unknown, turnstileToken?: string): Promise<A
     password: parsed.data.password,
     options: {
       data: { full_name: parsed.data.fullName },
-      emailRedirectTo: `${process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"}/auth/callback`,
+      emailRedirectTo: `${env().NEXT_PUBLIC_SITE_URL}/auth/callback`,
     },
   });
 

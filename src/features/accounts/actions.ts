@@ -1,5 +1,8 @@
 "use server";
 
+import { z } from "zod";
+
+import { booleanSchema, idSchema, nullableIdSchema } from "@/lib/schemas/common";
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/data/session";
 import { fieldErrors } from "@/lib/validation";
@@ -8,7 +11,10 @@ import { accountSchema } from "./schemas";
 
 const refresh = () => revalidatePath("/", "layout");
 
-export async function saveAccount(id: string | null, input: unknown): Promise<ActionResult<{ id: string }>> {
+export async function saveAccount(rawId: unknown, input: unknown): Promise<ActionResult<{ id: string }>> {
+  const idResult = nullableIdSchema.safeParse(rawId);
+  if (!idResult.success) return { ok: false, error: "errors.notFound" };
+  const id = idResult.data;
   const parsed = accountSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: "errors.generic", fieldErrors: fieldErrors(parsed.error) };
   const v = parsed.data;
@@ -33,7 +39,10 @@ export async function saveAccount(id: string | null, input: unknown): Promise<Ac
   return { ok: true, data: { id: res.data.id } };
 }
 
-export async function setAccountActive(id: string, active: boolean): Promise<ActionResult> {
+export async function setAccountActive(rawId: unknown, rawActive: unknown): Promise<ActionResult> {
+  const parsed = z.object({ id: idSchema, active: booleanSchema }).safeParse({ id: rawId, active: rawActive });
+  if (!parsed.success) return { ok: false, error: "errors.notFound" };
+  const { id, active } = parsed.data;
   const { supabase } = await requireUser();
   const { error } = await supabase.from("accounts").update({ is_active: active }).eq("id", id);
   if (error) return { ok: false, error: "errors.generic" };
@@ -42,7 +51,10 @@ export async function setAccountActive(id: string, active: boolean): Promise<Act
 }
 
 /** Deleting removes the account's transactions and transfers too (FK cascade). The UI warns first. */
-export async function deleteAccount(id: string): Promise<ActionResult> {
+export async function deleteAccount(rawId: unknown): Promise<ActionResult> {
+  const parsedId = idSchema.safeParse(rawId);
+  if (!parsedId.success) return { ok: false, error: "errors.notFound" };
+  const id = parsedId.data;
   const { supabase } = await requireUser();
   const { error } = await supabase.from("accounts").delete().eq("id", id);
   if (error) return { ok: false, error: "errors.generic" };

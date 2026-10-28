@@ -1,14 +1,16 @@
 import "server-only";
 import { NextResponse } from "next/server";
+import { env } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
 import { rateLimit, tooManyRequests, type Tier } from "@/lib/security/rate-limit";
 import { assertSameOrigin } from "@/lib/security/origin";
+import { localeSchema } from "@/lib/schemas/common";
 
 /** Auth + per-user rate limit shared by every AI endpoint. Returns the client or an error response. */
 export async function guardAi(request: Request, tier: Extract<Tier, "ai" | "aiChat" | "aiReceipt"> = "ai") {
   const csrf = assertSameOrigin(request);
   if (csrf) return { error: csrf };
-  if (!process.env.ANTHROPIC_API_KEY) return { error: NextResponse.json({ error: "not_configured" }, { status: 503 }) };
+  if (!env().ANTHROPIC_API_KEY) return { error: NextResponse.json({ error: "not_configured" }, { status: 503 }) };
   const supabase = await createClient();
   const {
     data: { user },
@@ -19,7 +21,7 @@ export async function guardAi(request: Request, tier: Extract<Tier, "ai" | "aiCh
   return { supabase, user };
 }
 
-export const localeFrom = (cookie: string | undefined) => (cookie === "bn" ? "bn" : "en");
+export const localeFrom = (cookie: string | undefined) => localeSchema.catch("en").parse(cookie);
 
 export const aiErrorResponse = (e: unknown) => {
   const code = (e as { code?: string })?.code;

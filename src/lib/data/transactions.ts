@@ -1,4 +1,5 @@
 import "server-only";
+import { decodeCursor, encodeCursor, type CursorRow } from "@/lib/pagination/cursor";
 import { requireUser } from "./session";
 import type { TransactionWithRefs } from "@/types/domain";
 
@@ -21,35 +22,6 @@ export const TX_SELECT =
 
 /** Strip characters that carry meaning inside a PostgREST `or()` filter. */
 const safeSearch = (s: string) => s.replace(/[%*,()\\]/g, " ").trim();
-
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const DATE = /^\d{4}-\d{2}-\d{2}$/;
-const TIMESTAMP = /^\d{4}-\d{2}-\d{2}T[\d:.]+(?:Z|[+-]\d{2}:?\d{2})$/;
-const AMOUNT = /^\d{1,16}(?:\.\d{1,2})?$/;
-
-type Row = { id: string; created_at: string; transaction_date: string; amount: number | string };
-
-/**
- * Keyset pagination: cost depends on the page size, not on how deep you page, and no exact count is
- * taken (counting every row a user owns is what made offset pagination slow for large histories).
- * The cursor is the last row's sort key; values are validated before they reach the filter string.
- */
-const encodeCursor = (sort: "date" | "amount", r: Row) =>
-  Buffer.from(JSON.stringify(sort === "amount" ? [String(r.amount), r.id] : [r.transaction_date, r.created_at, r.id])).toString("base64url");
-
-function decodeCursor(sort: "date" | "amount", raw: string): string[] | null {
-  try {
-    const parts = JSON.parse(Buffer.from(raw, "base64url").toString("utf8")) as unknown;
-    if (!Array.isArray(parts) || !parts.every((p) => typeof p === "string")) return null;
-    const ok =
-      sort === "amount"
-        ? parts.length === 2 && AMOUNT.test(parts[0]) && UUID.test(parts[1])
-        : parts.length === 3 && DATE.test(parts[0]) && TIMESTAMP.test(parts[1]) && UUID.test(parts[2]);
-    return ok ? parts : null;
-  } catch {
-    return null;
-  }
-}
 
 export async function listTransactions(f: TxFilters = {}) {
   const { supabase } = await requireUser();
@@ -90,7 +62,7 @@ export async function listTransactions(f: TxFilters = {}) {
   return {
     rows,
     hasMore,
-    nextCursor: hasMore ? encodeCursor(sort, rows[rows.length - 1] as unknown as Row) : null,
+    nextCursor: hasMore ? encodeCursor(sort, rows[rows.length - 1] as unknown as CursorRow) : null,
     pageSize,
   };
 }

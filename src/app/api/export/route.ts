@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getExportRows, type ExportRow } from "@/lib/data/report-data";
 import { today } from "@/lib/dates";
 import { audit } from "@/lib/security/audit";
+import { exportQuerySchema } from "@/lib/schemas/api";
 import { rateLimit, tooManyRequests } from "@/lib/security/rate-limit";
 
 export const runtime = "nodejs";
@@ -25,8 +26,6 @@ const COLUMNS: { key: keyof ExportRow; label: string }[] = [
   { key: "notes", label: "Notes" },
 ];
 
-const isDate = (s: string | null): s is string => !!s && /^\d{4}-\d{2}-\d{2}$/.test(s);
-
 export async function GET(request: NextRequest) {
   const supabase = await createClient();
   const {
@@ -38,10 +37,11 @@ export async function GET(request: NextRequest) {
   const limited = await rateLimit("export", user.id);
   if (!limited.ok) return tooManyRequests(limited.retryAfter);
 
-  const sp = request.nextUrl.searchParams;
-  const format = sp.get("format") ?? "csv";
-  const from = isDate(sp.get("from")) ? sp.get("from")! : `${today().slice(0, 4)}-01-01`;
-  const to = isDate(sp.get("to")) ? sp.get("to")! : today();
+  const query = exportQuerySchema.safeParse(Object.fromEntries(request.nextUrl.searchParams));
+  if (!query.success) return NextResponse.json({ error: "bad_request", issues: query.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`) }, { status: 400 });
+  const { format } = query.data;
+  const from = query.data.from ?? `${today().slice(0, 4)}-01-01`;
+  const to = query.data.to ?? today();
   const rows = await getExportRows({ from, to });
   await audit("export", { format, rows: rows.length });
   const name = `hisabai-${from}_to_${to}`;

@@ -13,17 +13,18 @@ import { requireUser } from "@/lib/data/session";
 import { formatDate, formatMonth, monthEnd, monthStart, shiftMonth, today } from "@/lib/dates";
 import { formatNumber, intlLocale } from "@/lib/money";
 import { cn } from "@/lib/utils";
+import { calendarSearchSchema, parseSearch } from "@/lib/schemas/search";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getT("common");
   return { title: t("nav.calendar") };
 }
 
-export default async function CalendarPage({ searchParams }: { searchParams: Promise<{ month?: string; day?: string }> }) {
-  const sp = await searchParams;
+export default async function CalendarPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const sp = parseSearch(calendarSearchSchema, await searchParams);
   const now = today();
-  const month = monthStart(/^\d{4}-\d{2}$/.test(sp.month ?? "") ? `${sp.month}-01` : now);
-  const selected = /^\d{4}-\d{2}-\d{2}$/.test(sp.day ?? "") ? sp.day! : null;
+  const month = monthStart(sp.month ? `${sp.month}-01` : now);
+  const selected = sp.day ?? null;
   const { t, lng } = await getT("finance");
   const { t: tc } = await getT("common");
   const { supabase } = await requireUser();

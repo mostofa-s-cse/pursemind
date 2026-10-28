@@ -11,16 +11,15 @@ import { listAccounts } from "@/lib/data/accounts";
 import { listCategories } from "@/lib/data/categories";
 import { listTransactions } from "@/lib/data/transactions";
 import { formatNumber } from "@/lib/money";
+import { parseSearch, transactionsSearchSchema } from "@/lib/schemas/search";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getT("common");
   return { title: t("nav.transactions") };
 }
 
-type SP = Record<string, string | undefined>;
-
-export default async function TransactionsPage({ searchParams }: { searchParams: Promise<SP> }) {
-  const sp = await searchParams;
+export default async function TransactionsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const sp = parseSearch(transactionsSearchSchema, await searchParams);
   const { t, lng } = await getT("finance");
   const [accounts, categories, result] = await Promise.all([
     listAccounts({ includeInactive: true }),
@@ -32,13 +31,13 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
       type: sp.type,
       from: sp.from,
       to: sp.to,
-      sort: sp.sort === "amount" ? "amount" : "date",
-      dir: sp.dir === "asc" ? "asc" : "desc",
+      sort: sp.sort,
+      dir: sp.dir,
       after: sp.after,
     }),
   ]);
 
-  const filtered = ["q", "account", "category", "type", "from", "to"].some((k) => sp[k]);
+  const filtered = (["q", "account", "category", "type", "from", "to"] as const).some((k) => sp[k]);
 
   return (
     <div className="space-y-5">
@@ -59,7 +58,7 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
       ) : (
         <>
           <TransactionList rows={result.rows} locale={lng} />
-          <CursorPager nextCursor={result.nextCursor} isFirstPage={!sp.after} searchParams={sp} basePath="/transactions" />
+          <CursorPager nextCursor={result.nextCursor} isFirstPage={!sp.after} searchParams={Object.fromEntries(Object.entries(sp).filter(([, v]) => typeof v === "string")) as Record<string, string>} basePath="/transactions" />
         </>
       )}
     </div>

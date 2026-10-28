@@ -1,0 +1,41 @@
+import { z } from "zod";
+import { PERIODS } from "@/lib/dates";
+import { idSchema, isoDateSchema, monthSchema, safePathSchema } from "./common";
+
+/**
+ * Page search params. Each field falls back independently (`.catch`), so one malformed value is ignored
+ * instead of discarding the whole query string, and nothing unvalidated reaches a query.
+ */
+const opt = <T extends z.ZodType>(schema: T) => schema.optional().catch(undefined);
+
+export const periodSearchSchema = z.object({
+  period: z.enum(PERIODS).catch("month"),
+  from: opt(isoDateSchema),
+  to: opt(isoDateSchema),
+});
+
+export const transactionsSearchSchema = z.object({
+  q: opt(z.string().trim().min(1).max(100)),
+  account: opt(idSchema),
+  category: opt(idSchema),
+  type: opt(z.enum(["income", "expense", "transfer", "adjustment"])),
+  from: opt(isoDateSchema),
+  to: opt(isoDateSchema),
+  sort: z.enum(["date", "amount"]).catch("date"),
+  dir: z.enum(["asc", "desc"]).catch("desc"),
+  after: opt(z.string().max(600)),
+});
+
+export const budgetsSearchSchema = z.object({ month: opt(monthSchema) });
+export const calendarSearchSchema = z.object({ month: opt(monthSchema), day: opt(isoDateSchema) });
+
+export const REPORT_VIEWS = ["daily", "weekly", "monthly", "yearly", "categories", "accounts", "savings", "networth"] as const;
+export const reportsSearchSchema = periodSearchSchema.extend({ view: z.enum(REPORT_VIEWS).catch("monthly") });
+
+export const loginSearchSchema = z.object({ next: opt(safePathSchema) });
+
+/** Next gives string | string[] per key; take the first value and validate. */
+export function parseSearch<S extends z.ZodType>(schema: S, raw: Record<string, string | string[] | undefined>): z.output<S> {
+  const flat = Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, Array.isArray(v) ? v[0] : v]));
+  return schema.parse(flat);
+}

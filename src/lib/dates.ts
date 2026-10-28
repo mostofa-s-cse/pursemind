@@ -58,9 +58,6 @@ export function resolveRange(period: Period, custom?: Partial<DateRange>): DateR
   }
 }
 
-export const parsePeriod = (value: string | undefined): Period =>
-  (PERIODS as readonly string[]).includes(value ?? "") ? (value as Period) : "month";
-
 export const monthStart = (d: string = today()): string => iso(startOfMonth(at(d)));
 export const monthEnd = (d: string = today()): string => iso(endOfMonth(at(d)));
 export const shiftMonth = (d: string, delta: number): string => iso(addMonths(at(d), delta));
