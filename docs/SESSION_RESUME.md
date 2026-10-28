@@ -1,6 +1,9 @@
 # Session resume (2026-10-28)
 
-A hand-off of the working session so a new one can continue without the chat. Read this, then `docs/PROJECT_STATUS.md` (state of the app) and `docs/ADMIN_PLAN.md` (the work in progress). Everything below is in git; the last commit on `main` and `dev` was `c9cd318`.
+A hand-off of the working session so a new one can continue without the chat.
+
+**Claude Code session name:** `hisabai-admin-phase3` (set with `/rename hisabai-admin-phase3` inside the session). Resume with `claude --resume hisabai-admin-phase3`, or by id: `claude --resume 7d7d46b0-ef0a-4a11-b8cb-aace1d3a803e`. If the name is not in the `claude --resume` list, the rename was not run; use the id.
+ Read this, then `docs/PROJECT_STATUS.md` (state of the app) and `docs/ADMIN_PLAN.md` (the work in progress). Everything below is in git; the last commit on `main` and `dev` was `c9cd318`.
 
 ## How to work with the owner
 
