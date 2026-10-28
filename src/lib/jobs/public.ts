@@ -2,7 +2,7 @@ import { z } from "zod";
 import { jobStatusSchema } from "./schemas";
 
 /** Failure reasons that are safe and useful to show to the user. Anything else is reported as a generic failure. */
-export const PUBLIC_ERROR_CODES = ["not_enough_data", "refused", "not_configured", "rate_limited"] as const;
+export const PUBLIC_ERROR_CODES = ["not_enough_data", "refused", "not_configured", "rate_limited", "invalid_file", "restore_failed"] as const;
 
 const rowSchema = z.object({
   id: z.uuid(),

@@ -1,5 +1,6 @@
 import "server-only";
 import { requireUser } from "@/lib/data/session";
+import { samePayload } from "./payload";
 import { jobPayloadSchemas, type JobPayload, type JobType } from "./schemas";
 
 export type EnqueueResult =
@@ -34,5 +35,14 @@ export async function enqueueJob<T extends JobType>(type: T, payload: JobPayload
     if (error.code === "P0002") return { ok: false, reason: "busy" };
     return { ok: false, reason: "error" };
   }
-  return { ok: true, jobId: data as string };
+  const jobId = data as string;
+
+  // Dedupe hands back the job that is already running for this key. That is right for an identical request (a double
+  // click), but wrong when the new request differs (another date range or backup file): refuse instead of silently
+  // returning someone else's result.
+  if (options.dedupeKey) {
+    const { data: existing } = await supabase.from("jobs").select("payload").eq("id", jobId).maybeSingle();
+    if (existing && !samePayload(existing.payload, parsed.data)) return { ok: false, reason: "busy" };
+  }
+  return { ok: true, jobId };
 }

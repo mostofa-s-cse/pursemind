@@ -5,6 +5,7 @@ import { isPermanent, PermanentError } from "./errors";
 import { handlers } from "./jobs";
 import { actAsUser, type UserSession } from "./impersonate";
 import { SessionPool } from "./session-pool";
+import { cleanupTransientFiles } from "./housekeeping";
 import { log } from "./log";
 import { Queue, type JobRow } from "./queue";
 import { runAsUser } from "../src/lib/data/session";
@@ -88,12 +89,19 @@ async function main() {
 
   let backoff = 1000;
   let lastReap = 0;
+  let lastCleanup = Date.now() - 55 * 60_000; // first pass about 5 minutes after start, then hourly
   while (!stopping) {
     try {
       if (Date.now() - lastReap > 30_000) {
         lastReap = Date.now();
         const reaped = await queue.reap();
         if (reaped) log("warn", "reaped expired leases", { reaped });
+      }
+
+      if (Date.now() - lastCleanup > 60 * 60_000) {
+        lastCleanup = Date.now();
+        const removed = await cleanupTransientFiles(admin).catch((e) => (log("warn", "cleanup failed", { error: String(e) }), 0));
+        if (removed) log("info", "removed expired transient files", { removed });
       }
 
       const free = env.WORKER_CONCURRENCY - inflight.size;

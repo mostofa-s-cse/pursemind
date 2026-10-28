@@ -18,7 +18,14 @@
     "label": "Export",
     "csv": "CSV (.csv)",
     "xlsx": "Excel (.xlsx)",
-    "pdf": "PDF (.pdf)"
+    "pdf": "PDF (.pdf)",
+    "preparing": "Preparing your file…",
+    "ready": "Your file is ready",
+    "failed": "Couldn’t prepare the file. Please try again.",
+    "busy": "An export is already being prepared.",
+    "overloaded": "We’re busy right now. Try again in a minute.",
+    "rate_limited": "Too many exports. Try again later.",
+    "timeout": "This is taking longer than usual. Try again in a moment."
   },
   "goalsSaved": "Saved in goals",
   "savingsAccounts": "Savings accounts",

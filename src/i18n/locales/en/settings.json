@@ -35,7 +35,11 @@
     "restored_other": "Restored {{count}} transactions",
     "invalid": "That doesn’t look like a Hisabai backup.",
     "failed": "Restore failed. Your existing data is unchanged.",
-    "rateLimited": "Too many restores. Try again later."
+    "rateLimited": "Too many restores. Try again later.",
+    "restoring": "Restoring your data…",
+    "busy": "A restore is already in progress.",
+    "overloaded": "We’re busy right now. Try again in a minute.",
+    "timeout": "This is taking longer than usual. Check back in a few minutes."
   },
   "security": {
     "title": "Security",

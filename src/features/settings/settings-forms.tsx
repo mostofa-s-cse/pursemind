@@ -12,6 +12,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Field } from "@/components/shared/form";
 import { ConfirmButton } from "@/components/shared/confirm-button";
 import { cn } from "@/lib/utils";
+import { enqueueFailureCode, pollJob } from "@/lib/jobs/client";
 import type { Category } from "@/types/domain";
 import { signOutEverywhere } from "@/features/auth/actions";
 import { addCategory, changePassword, deleteCategory, updateProfile } from "./actions";
@@ -199,13 +200,28 @@ export function DataBackup() {
 
   const restore = () =>
     startTransition(async () => {
-      const res = await fetch("/api/restore", { method: "POST", body: fileText });
-      const data = await res.json().catch(() => ({}));
-      if (res.ok) {
-        toast.success(t("backup.restored", { count: data.counts?.transactions ?? 0 }));
+      const toastId = toast.loading(t("backup.restoring"));
+      const fail = (code: string) =>
+        toast.error(t(code === "invalid_file" ? "backup.invalid" : ["rate_limited", "busy", "overloaded", "timeout"].includes(code) ? `backup.${code}` : "backup.failed"), { id: toastId });
+      try {
+        const res = await fetch("/api/restore", { method: "POST", body: fileText });
+        const started = await res.json().catch(() => ({}));
+        if (res.status !== 202) {
+          fail(res.status === 429 && started.error === "rate_limited" ? "rate_limited" : enqueueFailureCode(res.status, started.error));
+          return;
+        }
         setFileText(null);
+        const outcome = await pollJob(started.jobId, 600_000);
+        if (!outcome.ok) {
+          fail(outcome.code);
+          return;
+        }
+        const counts = outcome.result as { transactions?: number };
+        toast.success(t("backup.restored", { count: counts.transactions ?? 0 }), { id: toastId });
         router.refresh();
-      } else toast.error(t(data.error === "invalid_file" ? "backup.invalid" : data.error === "rate_limited" ? "backup.rateLimited" : "backup.failed"));
+      } catch {
+        fail("generic");
+      }
     });
 
   return (

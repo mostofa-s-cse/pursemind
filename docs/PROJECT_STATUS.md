@@ -1,6 +1,6 @@
 # Hisabai: project status and handover
 
-Read this first in a new session. It says what exists, how it works, what was verified, what is missing, and the traps already hit. Last updated: 2026-10-28. Phases 1 and 2 of `docs/SYSTEM_DESIGN.md` are complete on `main`; Phase 3 (queue + worker) is in progress on branch `dev` (queue, worker, notifications, recurring and AI insights done; export and restore still run inside requests; the AI chat stays in-request by design).
+Read this first in a new session. It says what exists, how it works, what was verified, what is missing, and the traps already hit. Last updated: 2026-10-28. Phases 1 and 2 of `docs/SYSTEM_DESIGN.md` are complete on `main`; Phase 3 (queue + worker) is complete on branch `dev` and not yet merged to `main`: notifications, recurring (pg_cron), AI insights, export and restore all run as background jobs; the AI chat stays in-request by design. Open: alerting, and merging `dev`.
 
 ## What this is
 
@@ -26,9 +26,9 @@ supabase status -o env          # API_URL + PUBLISHABLE_KEY go in .env.local (se
 pnpm dev                        # http://localhost:3000
 ```
 
-Checks (also run in CI): `pnpm exec tsc --noEmit`, `pnpm lint`, `pnpm test` (node:test unit tests for validation, cursor, env, session pool), `pnpm build`, `node scripts/check-i18n.mjs`. SQL contract tests (not in CI yet): `docker exec -i supabase_db_hisabai psql -U postgres -v ON_ERROR_STOP=1 -q < supabase/tests/queue.test.sql`.
+Checks (also run in CI): `pnpm exec tsc --noEmit`, `pnpm lint`, `pnpm test` (node:test unit tests for validation, cursor, env, session pool), `pnpm build`, `node scripts/check-i18n.mjs`. SQL contract tests (not in CI yet): `docker exec -i supabase_db_hisabai psql -U postgres -v ON_ERROR_STOP=1 -q < supabase/tests/queue.test.sql` and the same with `supabase/tests/storage.test.sql`.
 
-Background worker (separate process, needs `SUPABASE_SERVICE_ROLE_KEY` from `supabase status -o env`, set in `.env.local`): `pnpm worker`. Without it, queued jobs wait (notifications go stale; nothing breaks). Env knobs: `WORKER_CONCURRENCY`, `WORKER_LEASE_SECONDS`. `AI_STUB=1` (web app and worker, dev only; the app refuses to build or start with it in production) returns canned text instead of calling Claude, to test the AI pipeline without an API key; test it against `next dev`, not `next start`.
+Background worker (separate process; `pnpm worker:cleanup` runs the hourly file cleanup once; needs `SUPABASE_SERVICE_ROLE_KEY` from `supabase status -o env`, set in `.env.local`): `pnpm worker`. Without it, queued jobs wait (notifications go stale; nothing breaks). Env knobs: `WORKER_CONCURRENCY`, `WORKER_LEASE_SECONDS`. `AI_STUB=1` (web app and worker, dev only; the app refuses to build or start with it in production) returns canned text instead of calling Claude, to test the AI pipeline without an API key; test it against `next dev`, not `next start`.
 
 Scale and security work follows `docs/SYSTEM_DESIGN.md`. Read it before touching rate limiting, queues, caching or auth.
 Regenerate DB types after any migration:
@@ -56,10 +56,10 @@ Everything below was built and exercised in a browser unless marked otherwise.
 | Financial calendar | `/calendar` | Done |
 | Notifications (budget, bill, debt, goal) | `/notifications` | Done |
 | Reports: daily, weekly, monthly, yearly, category, account, savings, net worth | `/reports` | Done |
-| Export CSV, Excel, PDF | `/api/export` | Done, formats verified |
+| Export CSV, Excel, PDF (background job, signed download) | `POST /api/export`, `/api/jobs/[id]/download` | Done, all formats verified incl. a browser click |
 | Settings: profile, language, password, custom categories, security (sign out everywhere, recent activity) | `/settings` | Done |
 | Health check for uptime monitors | `/api/health` | Done |
-| Backup and restore (atomic, id remap) | `/api/backup` `/api/restore` | Done, round trip verified |
+| Backup (sync download) and restore (background job, atomic, id remap) | `/api/backup` `/api/restore` | Done, queued round trip verified (UI restore button not click-tested) |
 | AI insights (background job) and chat | `/ai`, `/api/ai/insights`, `/api/jobs/[id]`, `/api/ai/chat` | Pipeline verified end to end with `AI_STUB`; never run against the real Claude API |
 | AI receipt scanner | `/api/ai/receipt`, button in transaction form | Code done, never run against the real API |
 
@@ -82,7 +82,8 @@ Everything below was built and exercised in a browser unless marked otherwise.
 - Receipt images are not in backups. Receipts are private storage objects under `<user_id>/...`.
 - No TOTP MFA, email templates, password reset flow, or social login. Local Supabase has email confirmation off; turn it on and add the redirect URL for production.
 - Nothing deployed yet. Steps are in `README.md`.
-- Phases 3-5 of `docs/SYSTEM_DESIGN.md` are not started: queue + worker (recurring, notifications, AI, export, restore still run inside requests), HTTP-level load test, observability, production setup.
+- Phases 4-5 of `docs/SYSTEM_DESIGN.md` are not started: HTTP-level load test, alerting and error tracking, production setup (Upstash, Turnstile, Supabase project, worker hosting).
+- The worker needs hosting in production (any container host); without it jobs queue up and `/api/health` reports `degraded`.
 - Database-level scale is measured (see "Measured results" in the design doc), but there has been no HTTP-level load test of the Next.js tier yet.
 - The dashboard layout still runs `process_recurring` and `syncNotifications` on every hard load; that is the ~120 ms floor on every page and moves to scheduled jobs in Phase 3.
 - The transactions list shows "Showing N" with Older/Newest buttons; there is no total count by design (keyset pagination).
@@ -147,7 +148,11 @@ Reads run in Server Components. Writes are server actions that re-validate with 
 17. The worker runs under `--conditions=react-server` and cannot import `next/navigation` (needs the client React build); `requireUser` loads it lazily. Worker code reuses app data functions through `runAsUser(...)` with a user-scoped client, never a service-role client (data functions rely on RLS).
 18. Browser-tool logs written inside the project (`.playwright-mcp/`) make `next dev` recompile and reload in a loop; it is git-ignored, and testing against `next start` avoids it.
 19. In Supabase, new functions are executable by anon/authenticated by default; every migration must `revoke execute ... from public, anon` and grant explicitly (`queue.test.sql` asserts anon can run only `health` and `queue_depth`).
-20. `gh` has two accounts logged in (`mostofa-s-cse`, `mostofa-shomvob`). Use SSH host alias `github-cse` for this repo; repo-local git identity is `mostofa-s-cse <98970470+mostofa-s-cse@users.noreply.github.com>`.
+20. Job dedupe keys collapse identical requests only; a different payload while one is active returns `busy` (see `enqueueJob`). Routes that upload a file before enqueueing must remove it when the enqueue is refused.
+21. Storage objects cannot be deleted with SQL (`storage.protect_delete`); use the Storage API. Restore/export files are removed by the worker, and stale ones by the hourly cleanup.
+22. A test that is skipped is not a pass: keep pure logic out of modules that import `server-only` so it can be unit-tested.
+23. The project compiles as CommonJS, so scripts under `worker/` cannot use top-level `await`; wrap in an async `main()`.
+24. `gh` has two accounts logged in (`mostofa-s-cse`, `mostofa-shomvob`). Use SSH host alias `github-cse` for this repo; repo-local git identity is `mostofa-s-cse <98970470+mostofa-s-cse@users.noreply.github.com>`.
 
 ## Suggested next steps
 

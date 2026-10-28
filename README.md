@@ -14,7 +14,7 @@ cp .env.example .env.local          # fill NEXT_PUBLIC_SUPABASE_URL / _PUBLISHAB
 pnpm dev                            # http://localhost:3000
 ```
 
-Background work (notification sync today; AI, export and restore next) runs in a separate worker: `pnpm worker` (needs `SUPABASE_SERVICE_ROLE_KEY`, kept out of the web app's environment). Recurring transactions are created by a `pg_cron` schedule inside Postgres.
+Background work (notification sync, AI insights, exports, restores, file cleanup) runs in a separate worker: `pnpm worker` (needs `SUPABASE_SERVICE_ROLE_KEY`, kept out of the web app's environment). Recurring transactions are created by a `pg_cron` schedule inside Postgres.
 
 Rate limiting uses Upstash Redis when `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` are set (required in production); locally it falls back to in-process memory. Set `NEXT_PUBLIC_TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` to turn on the bot check (Cloudflare's always-pass test keys are in `.env.example`).
 
