@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useT } from "next-i18next/client";
-import { LogOutIcon, SettingsIcon } from "lucide-react";
+import { LogOutIcon, SettingsIcon, ShieldCheckIcon } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel,
@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { signOut } from "@/features/auth/actions";
 
-export function UserMenu({ name, email }: { name: string; email: string }) {
+export function UserMenu({ name, email, showAdmin = false }: { name: string; email: string; showAdmin?: boolean }) {
   const { t } = useT("common");
   const initials = name.split(" ").map((p) => p[0]).slice(0, 2).join("").toUpperCase() || "H";
 
@@ -36,6 +36,12 @@ export function UserMenu({ name, email }: { name: string; email: string }) {
           <SettingsIcon aria-hidden="true" />
           {t("nav.settings")}
         </DropdownMenuItem>
+        {showAdmin && (
+          <DropdownMenuItem render={<Link href="/admin" />}>
+            <ShieldCheckIcon aria-hidden="true" />
+            Admin
+          </DropdownMenuItem>
+        )}
         <DropdownMenuItem variant="destructive" onClick={() => signOut()}>
           <LogOutIcon aria-hidden="true" />
           {t("actions.signOut")}

@@ -211,5 +211,5 @@ Password reset (single-use emailed link, rate tier `passwordReset` 3/hour, `next
 - [ ] Supabase project, migrations, auth settings, email provider
 - [ ] Vercel deploy, worker deploy, secrets, runbook
 
-### Phase 6: admin role (planned)
+### Phase 6: admin role (phase 1 of 5 done)
 Role-based admin surface for users, platform settings and operations, with admins kept away from users' financial data. Plan, rules and checklist: `docs/ADMIN_PLAN.md`.

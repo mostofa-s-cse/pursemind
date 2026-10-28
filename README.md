@@ -54,7 +54,7 @@ Reads happen in Server Components via `lib/data`. Writes are server actions that
 
 ## Security
 
-Supabase Auth (cookie sessions via `@supabase/ssr`); `proxy.ts` gates every route and `getUser()` revalidates the token. Layered controls: tiered rate limits (global, login per IP and per account, writes, AI, export, restore), Cloudflare Turnstile on login and signup, strict CSP with per-request nonce plus HSTS and other security headers, same-origin checks on state-changing API routes, zod validation on every action, idempotency keys on money writes, an append-only audit log, "sign out of all devices", password reset, and self-service account deletion. Only `authenticated` has table privileges (never `anon`) and every table has RLS. Only the last 4 digits of an account number are stored. The AI key never reaches the browser.
+Supabase Auth (cookie sessions via `@supabase/ssr`); `proxy.ts` gates every route and `getUser()` revalidates the token. Layered controls: tiered rate limits (global, login per IP and per account, writes, AI, export, restore), Cloudflare Turnstile on login and signup, strict CSP with per-request nonce plus HSTS and other security headers, same-origin checks on state-changing API routes, zod validation on every action, idempotency keys on money writes, an append-only audit log, "sign out of all devices", password reset, and self-service account deletion, and a role-based admin area (admins see counts and activity, never users' financial data). Only `authenticated` has table privileges (never `anon`) and every table has RLS. Only the last 4 digits of an account number are stored. The AI key never reaches the browser.
 
 ## Deploy
 
@@ -62,7 +62,8 @@ Supabase Auth (cookie sessions via `@supabase/ssr`); `proxy.ts` gates every rout
 2. In Supabase Auth settings set the site URL and add `<your-domain>/auth/callback` as a redirect. Email confirmation is on locally (mail goes to Mailpit); in production configure SMTP.
 3. Create an Upstash Redis database and a Cloudflare Turnstile widget.
 4. Deploy to Vercel (or any Node host) with `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_SITE_URL`, `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`, `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL`, `CONTACT_EMAIL` (shown on the Terms and Privacy pages; have them reviewed by a lawyer before launch).
-5. Check `GET /api/health` returns `{"status":"ok"}` and point an uptime monitor at it.
+5. Create the first admin with the service key on your own machine: `pnpm admin:grant you@example.com`. There is no sign-up path to admin.
+6. Check `GET /api/health` returns `{"status":"ok"}` and point an uptime monitor at it.
 
 ## Known limitations
 

@@ -12,15 +12,15 @@ select pg_temp.check('every public table has RLS enabled and at least one policy
     where n.nspname = 'public' and c.relkind = 'r'
       and (not c.relrowsecurity or not exists (select 1 from pg_policy p where p.polrelid = c.oid))));
 select pg_temp.check('no policy is open to everyone (using true / no auth.uid check)',
-  (select count(*) = 0 from pg_policies where schemaname = 'public' and (qual is null or qual !~ 'auth\.uid\(\)')));
+  (select count(*) = 0 from pg_policies where schemaname = 'public' and (qual is null or qual !~ 'auth\.uid\(\)|is_support\(\)|is_admin\(\)')));
 select pg_temp.check('anon has no privilege on any public table',
   (select count(*) = 0 from information_schema.role_table_grants where table_schema = 'public' and grantee = 'anon'));
 select pg_temp.check('authenticated cannot TRUNCATE (it ignores RLS), REFERENCES or TRIGGER',
   (select count(*) = 0 from information_schema.role_table_grants
     where table_schema = 'public' and grantee = 'authenticated' and privilege_type in ('TRUNCATE', 'REFERENCES', 'TRIGGER')));
-select pg_temp.check('audit_log and jobs are read-only for authenticated',
+select pg_temp.check('audit_log, admin_audit_log and jobs are read-only for authenticated',
   (select count(*) = 0 from information_schema.role_table_grants
-    where table_schema = 'public' and grantee = 'authenticated' and table_name in ('audit_log', 'jobs')
+    where table_schema = 'public' and grantee = 'authenticated' and table_name in ('audit_log', 'admin_audit_log', 'jobs')
       and privilege_type in ('INSERT', 'UPDATE', 'DELETE')));
 
 -- data ----------------------------------------------------------------------

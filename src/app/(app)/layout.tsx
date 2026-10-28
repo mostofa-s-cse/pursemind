@@ -5,6 +5,7 @@ import { listAccounts } from "@/lib/data/accounts";
 import { listCategories } from "@/lib/data/categories";
 import { getProfile, requireUser } from "@/lib/data/session";
 import { enqueueJob } from "@/lib/jobs/enqueue";
+import { isSupport } from "@/lib/admin/roles";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const { supabase, user } = await requireUser();
@@ -23,7 +24,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   return (
     <TransactionFormProvider accounts={accounts} categories={categories} locale={lng} userId={user.id}>
-      <AppShell name={profile?.full_name ?? user.email ?? ""} email={user.email ?? ""} unread={unread.count ?? 0}>
+      <AppShell name={profile?.full_name ?? user.email ?? ""} email={user.email ?? ""} unread={unread.count ?? 0} showAdmin={isSupport(profile)}>
         {children}
       </AppShell>
     </TransactionFormProvider>

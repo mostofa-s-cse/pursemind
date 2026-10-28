@@ -18,6 +18,7 @@ export const TIERS = {
   aiReceipt: { limit: 20, windowSec: 3600, failOpen: false },
   export: { limit: 20, windowSec: 3600, failOpen: false },
   restore: { limit: 5, windowSec: 3600, failOpen: false },
+  admin: { limit: 120, windowSec: 60, failOpen: false },
 } as const;
 
 export type Tier = keyof typeof TIERS;

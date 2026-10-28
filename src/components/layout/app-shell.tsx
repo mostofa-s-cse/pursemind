@@ -14,11 +14,13 @@ export async function AppShell({
   name,
   email,
   unread,
+  showAdmin = false,
   children,
 }: {
   name: string;
   email: string;
   unread: number;
+  showAdmin?: boolean;
   children: React.ReactNode;
 }) {
   const { t } = await getT("common");
@@ -70,7 +72,7 @@ export async function AppShell({
                 <span className="absolute end-1.5 top-1.5 size-2 rounded-full bg-destructive ring-2 ring-background" />
               )}
             </Button>
-            <UserMenu name={name} email={email} />
+            <UserMenu name={name} email={email} showAdmin={showAdmin} />
           </div>
         </header>
 

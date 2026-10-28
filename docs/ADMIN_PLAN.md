@@ -1,6 +1,6 @@
 # Admin role: plan and status
 
-Status: **planned, not started** (decisions below still open). Update the checkboxes here whenever a piece ships, and mirror the summary in `docs/PROJECT_STATUS.md`.
+Status: **Phase 1 done (2026-10-28)**; phases 2-3 next. Decisions below are the defaults being built. Update the checkboxes here whenever a piece ships, and mirror the summary in `docs/PROJECT_STATUS.md`.
 
 ## Goal
 
@@ -37,12 +37,13 @@ sign-up policy (open / invite-only / email-domain allowlist), maintenance mode (
 
 ## Phases
 
-1. **Foundation**
-   - [ ] migration: `profiles.role`, `suspended_at/reason`, `admin_audit_log`, `is_admin()`/`is_support()`, `admin_set_role()`
-   - [ ] `requireAdmin()` guard, proxy gate, 404 for others
-   - [ ] `pnpm admin:grant` script
-   - [ ] admin shell (sidebar: Overview, Users, Settings, Jobs, AI usage, Audit, Announcements)
-   - [ ] SQL tests: role escalation, `admin_*` denied to users, last-admin guard, RLS matrix covers new tables
+1. **Foundation** (done)
+   - [x] migration 013: `profiles.role`, `suspended_at/reason`, `admin_audit_log`, `is_admin()`/`is_support()`, `admin_set_role()`, `admin_overview()`, `admin_grant_cli()`. API roles lose insert/delete on `profiles` and may update only ordinary columns; a guard trigger is the second wall
+   - [x] `requireSupport()` / `requireAdmin()` guards (404 for others, role read from the DB on every request). No role check in the proxy: it has no DB access, so pages and actions guard themselves
+   - [x] `pnpm admin:grant <email> [--support|--revoke]` (service role, calls `admin_grant_cli`; the service role has no direct table access)
+   - [x] admin shell at `/admin` (sidebar grows with each phase; only Overview exists) with counts and recent admin activity; "Admin" entry in the user menu for support/admin
+   - [x] SQL tests (`admin.test.sql`, 37 checks): self-promotion, delete/insert of profile, `admin_*` denied to users and anon, support read-only, audit rows, suspended or demoted admins lose powers, guard trigger, bootstrap function; RLS matrix extended to the new table
+   - [x] unit tests for role helpers (`src/lib/admin/roles.test.ts`) and a new rate tier `admin`
 2. **Users**
    - [ ] list/search/detail (metadata only)
    - [ ] suspend/unsuspend, force sign-out

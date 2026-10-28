@@ -68,6 +68,36 @@ export type Database = {
           },
         ]
       }
+      admin_audit_log: {
+        Row: {
+          action: string
+          actor_id: string | null
+          created_at: string
+          id: number
+          ip: string | null
+          meta: Json
+          target_user_id: string | null
+        }
+        Insert: {
+          action: string
+          actor_id?: string | null
+          created_at?: string
+          id?: never
+          ip?: string | null
+          meta?: Json
+          target_user_id?: string | null
+        }
+        Update: {
+          action?: string
+          actor_id?: string | null
+          created_at?: string
+          id?: never
+          ip?: string | null
+          meta?: Json
+          target_user_id?: string | null
+        }
+        Relationships: []
+      }
       audit_log: {
         Row: {
           created_at: string
@@ -519,6 +549,9 @@ export type Database = {
           id: string
           locale: string
           month_start_day: number
+          role: string
+          suspended_at: string | null
+          suspended_reason: string | null
           updated_at: string
         }
         Insert: {
@@ -528,6 +561,9 @@ export type Database = {
           id: string
           locale?: string
           month_start_day?: number
+          role?: string
+          suspended_at?: string | null
+          suspended_reason?: string | null
           updated_at?: string
         }
         Update: {
@@ -537,6 +573,9 @@ export type Database = {
           id?: string
           locale?: string
           month_start_day?: number
+          role?: string
+          suspended_at?: string | null
+          suspended_reason?: string | null
           updated_at?: string
         }
         Relationships: []
@@ -847,6 +886,24 @@ export type Database = {
           income: number
         }[]
       }
+      admin_audit: {
+        Args: {
+          p_action: string
+          p_ip?: string
+          p_meta?: Json
+          p_target?: string
+        }
+        Returns: undefined
+      }
+      admin_grant_cli: {
+        Args: { p_email: string; p_role: string }
+        Returns: string
+      }
+      admin_overview: { Args: never; Returns: Json }
+      admin_set_role: {
+        Args: { p_ip?: string; p_role: string; p_user: string }
+        Returns: undefined
+      }
       cashflow: {
         Args: {
           p_account?: string
@@ -941,6 +998,8 @@ export type Database = {
         Args: { p_id: string; p_lease_seconds?: number; p_worker: string }
         Returns: boolean
       }
+      is_admin: { Args: never; Returns: boolean }
+      is_support: { Args: never; Returns: boolean }
       net_worth_by_month: {
         Args: { p_months?: number }
         Returns: {
