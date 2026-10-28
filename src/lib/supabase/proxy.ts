@@ -1,8 +1,25 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { env } from "@/lib/env";
 import type { Database } from "@/types/database";
 
 const PUBLIC_PATHS = ["/login", "/signup", "/auth", "/api/health"];
+
+/** True when the token claims to be issued more than `toleranceSec` in the future relative to `nowSec`. */
+export function isFutureToken(token: string | undefined, nowSec = Math.floor(Date.now() / 1000), toleranceSec = 30): boolean {
+  const iat = jwtIssuedAt(token);
+  return iat !== null && iat > nowSec + toleranceSec;
+}
+
+/** `iat` (seconds) from a JWT payload, or null when it can't be read. No signature check: caller already verified the user. */
+export function jwtIssuedAt(token: string | undefined): number | null {
+  try {
+    const payload = JSON.parse(Buffer.from(token?.split(".")[1] ?? "", "base64url").toString("utf8")) as { iat?: unknown };
+    return typeof payload.iat === "number" ? payload.iat : null;
+  } catch {
+    return null;
+  }
+}
 
 /**
  * Refreshes the auth session, gates every non-public route, and forwards `requestHeaders`
@@ -14,8 +31,8 @@ export async function updateSession(request: NextRequest, requestHeaders: Header
   let response = forward();
 
   const supabase = createServerClient<Database>(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
+    env().NEXT_PUBLIC_SUPABASE_URL,
+    env().NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
     {
       cookies: {
         getAll: () => request.cookies.getAll(),
@@ -35,10 +52,21 @@ export async function updateSession(request: NextRequest, requestHeaders: Header
     data: { user },
   } = await supabase.auth.getUser();
 
+  // A token minted "in the future" (clock stepped back, skewed host) is rejected by PostgREST on every query.
+  // Treat it as no session so the user lands on /login instead of an error loop. Sanity check only: the user
+  // was already verified with the auth server above.
+  let skewed = false;
+  if (user) {
+    const { data } = await supabase.auth.getSession();
+    skewed = isFutureToken(data.session?.access_token);
+    if (skewed) await supabase.auth.signOut();
+  }
+  const activeUser = skewed ? null : user;
+
   const { pathname } = request.nextUrl;
   const isPublic = PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 
-  if (!user && !isPublic) {
+  if (!activeUser && !isPublic) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
     url.search = "";
@@ -46,13 +74,13 @@ export async function updateSession(request: NextRequest, requestHeaders: Header
     return { response: NextResponse.redirect(url), user: null };
   }
 
-  if (user && (pathname === "/login" || pathname === "/signup" || pathname === "/")) {
+  if (activeUser && (pathname === "/login" || pathname === "/signup" || pathname === "/")) {
     const url = request.nextUrl.clone();
     url.pathname = "/dashboard";
     url.search = "";
-    return { response: NextResponse.redirect(url), user };
+    return { response: NextResponse.redirect(url), user: activeUser };
   }
 
   response.headers.set("Cache-Control", "private, no-store");
-  return { response, user };
+  return { response, user: activeUser };
 }

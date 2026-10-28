@@ -18,6 +18,24 @@ const KINDS: { kind: Kind; icon: typeof BrainCircuitIcon }[] = [
   { kind: "forecast", icon: TrendingUpIcon },
 ];
 
+type PollOutcome = { ok: true; result: unknown } | { ok: false; code: string };
+
+/** Polls a background job: 1 s first, easing to 3 s, giving up after 3 minutes. */
+async function pollJob(jobId: string): Promise<PollOutcome> {
+  const deadline = Date.now() + 180_000;
+  let delay = 1000;
+  while (Date.now() < deadline) {
+    await new Promise((r) => setTimeout(r, delay));
+    delay = Math.min(delay * 1.3, 3000);
+    const res = await fetch(`/api/jobs/${jobId}`, { cache: "no-store" });
+    if (!res.ok) return { ok: false, code: "generic" };
+    const job = (await res.json()) as { status: string; result?: unknown; errorCode?: string };
+    if (job.status === "succeeded") return { ok: true, result: job.result };
+    if (job.status === "failed") return { ok: false, code: job.errorCode ?? "generic" };
+  }
+  return { ok: false, code: "timeout" };
+}
+
 export function AiPanel({ configured, initial, locale }: { configured: boolean; initial: SavedInsight[]; locale: string }) {
   const { t } = useT("ai");
   const [insights, setInsights] = useState(initial);
@@ -30,17 +48,23 @@ export function AiPanel({ configured, initial, locale }: { configured: boolean; 
   const [sending, startSend] = useTransition();
   const endRef = useRef<HTMLDivElement>(null);
 
-  const fail = (code: string) => setError(t(`errors.${["not_configured", "rate_limited", "not_enough_data", "refused"].includes(code) ? code : "generic"}`));
+  const fail = (code: string) =>
+    setError(t(`errors.${["not_configured", "rate_limited", "not_enough_data", "refused", "overloaded", "busy", "timeout"].includes(code) ? code : "generic"}`));
 
   const generate = async (kind: Kind) => {
     setError(null);
     setLoading(kind);
     setActive(kind);
     try {
+      // The model call runs in the background worker: start the job, then poll until it finishes.
       const res = await fetch("/api/ai/insights", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind }) });
-      const data = await res.json();
-      if (!res.ok) return fail(data.error);
-      setInsights((prev) => [{ id: data.id, kind, content: data.content, createdAt: data.createdAt }, ...prev]);
+      const started = await res.json();
+      if (res.status !== 202) return fail(res.status === 429 && !started.error ? "rate_limited" : started.error);
+
+      const outcome = await pollJob(started.jobId);
+      if (!outcome.ok) return fail(outcome.code);
+      const r = outcome.result as { id: string; content: string; createdAt: string };
+      setInsights((prev) => [{ id: r.id, kind, content: r.content, createdAt: r.createdAt }, ...prev]);
     } catch {
       fail("generic");
     } finally {

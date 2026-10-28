@@ -1,5 +1,6 @@
 "use server";
 
+import { idSchema, nullableIdSchema, receiptPathSchema } from "@/lib/schemas/common";
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/data/session";
 import { fieldErrors } from "@/lib/validation";
@@ -8,7 +9,10 @@ import { transactionSchema } from "./schemas";
 
 const refresh = () => revalidatePath("/", "layout");
 
-export async function saveTransaction(id: string | null, input: unknown): Promise<ActionResult<{ id: string }>> {
+export async function saveTransaction(rawId: unknown, input: unknown): Promise<ActionResult<{ id: string }>> {
+  const idResult = nullableIdSchema.safeParse(rawId);
+  if (!idResult.success) return { ok: false, error: "errors.notFound" };
+  const id = idResult.data;
   const parsed = transactionSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: "errors.generic", fieldErrors: fieldErrors(parsed.error) };
   const v = parsed.data;
@@ -48,7 +52,10 @@ export async function saveTransaction(id: string | null, input: unknown): Promis
   return { ok: true, data: { id: res.data.id } };
 }
 
-export async function deleteTransaction(id: string): Promise<ActionResult> {
+export async function deleteTransaction(rawId: unknown): Promise<ActionResult> {
+  const parsedId = idSchema.safeParse(rawId);
+  if (!parsedId.success) return { ok: false, error: "errors.notFound" };
+  const id = parsedId.data;
   const { supabase } = await requireUser();
   const { data: tx } = await supabase.from("transactions").select("transfer_id, receipt_url").eq("id", id).maybeSingle();
   if (!tx) return { ok: false, error: "errors.notFound" };
@@ -65,8 +72,12 @@ export async function deleteTransaction(id: string): Promise<ActionResult> {
   return { ok: true };
 }
 
-export async function getReceiptUrl(path: string): Promise<string | null> {
-  const { supabase } = await requireUser();
+export async function getReceiptUrl(rawPath: unknown): Promise<string | null> {
+  const parsed = receiptPathSchema.safeParse(rawPath);
+  if (!parsed.success) return null;
+  const path = parsed.data;
+  const { supabase, user } = await requireUser();
+  if (!path.startsWith(`${user.id}/`)) return null; // storage RLS enforces this too; fail early
   const { data } = await supabase.storage.from("receipts").createSignedUrl(path, 60 * 10);
   return data?.signedUrl ?? null;
 }

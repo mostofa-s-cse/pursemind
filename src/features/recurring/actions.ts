@@ -1,14 +1,21 @@
 "use server";
 
+import { z } from "zod";
+
+import { booleanSchema, idSchema, nullableIdSchema } from "@/lib/schemas/common";
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/data/session";
+import { today } from "@/lib/dates";
 import { fieldErrors } from "@/lib/validation";
 import type { ActionResult } from "@/types/domain";
 import { recurringSchema } from "./schemas";
 
 const refresh = () => revalidatePath("/", "layout");
 
-export async function saveRecurring(id: string | null, input: unknown): Promise<ActionResult> {
+export async function saveRecurring(rawId: unknown, input: unknown): Promise<ActionResult> {
+  const idResult = nullableIdSchema.safeParse(rawId);
+  if (!idResult.success) return { ok: false, error: "errors.notFound" };
+  const id = idResult.data;
   const parsed = recurringSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: "errors.generic", fieldErrors: fieldErrors(parsed.error) };
   const v = parsed.data;
@@ -33,11 +40,16 @@ export async function saveRecurring(id: string | null, input: unknown): Promise<
     ? await supabase.from("recurring_transactions").update(row).eq("id", id)
     : await supabase.from("recurring_transactions").insert({ ...row, user_id: user.id, next_run_date: v.startDate });
   if (res.error) return { ok: false, error: "errors.generic" };
+  // The scheduler runs every 10 minutes; materialise anything already due right away for this user.
+  await supabase.rpc("process_recurring", { p_today: today() });
   refresh();
   return { ok: true };
 }
 
-export async function setRecurringActive(id: string, active: boolean): Promise<ActionResult> {
+export async function setRecurringActive(rawId: unknown, rawActive: unknown): Promise<ActionResult> {
+  const parsed = z.object({ id: idSchema, active: booleanSchema }).safeParse({ id: rawId, active: rawActive });
+  if (!parsed.success) return { ok: false, error: "errors.notFound" };
+  const { id, active } = parsed.data;
   const { supabase } = await requireUser();
   const { error } = await supabase.from("recurring_transactions").update({ is_active: active }).eq("id", id);
   if (error) return { ok: false, error: "errors.generic" };
@@ -45,7 +57,10 @@ export async function setRecurringActive(id: string, active: boolean): Promise<A
   return { ok: true };
 }
 
-export async function deleteRecurring(id: string): Promise<ActionResult> {
+export async function deleteRecurring(rawId: unknown): Promise<ActionResult> {
+  const parsedId = idSchema.safeParse(rawId);
+  if (!parsedId.success) return { ok: false, error: "errors.notFound" };
+  const id = parsedId.data;
   const { supabase } = await requireUser();
   const { error } = await supabase.from("recurring_transactions").delete().eq("id", id);
   if (error) return { ok: false, error: "errors.generic" };

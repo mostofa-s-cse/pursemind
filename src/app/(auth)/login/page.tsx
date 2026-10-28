@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
 import { getT } from "@/i18n/server";
 import { AuthForm } from "@/features/auth/auth-form";
+import { loginSearchSchema, parseSearch } from "@/lib/schemas/search";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getT("auth");
   return { title: t("login.title") };
 }
 
-export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
+export default async function LoginPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const { t } = await getT("auth");
-  const { next } = await searchParams;
+  const { next } = parseSearch(loginSearchSchema, await searchParams);
   return (
     <div className="space-y-6">
       <header className="space-y-1.5">

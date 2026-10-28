@@ -19,19 +19,17 @@ import { Panel, StatCard } from "@/features/dashboard/stat-card";
 import { listCategories, categoryLabel } from "@/lib/data/categories";
 import { getDashboard } from "@/lib/data/dashboard";
 import { getProfile } from "@/lib/data/session";
-import { formatDate, formatMonthShort, parsePeriod, resolveRange } from "@/lib/dates";
+import { formatDate, formatMonthShort, resolveRange } from "@/lib/dates";
+import { parseSearch, periodSearchSchema } from "@/lib/schemas/search";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getT("common");
   return { title: t("nav.dashboard") };
 }
 
-type SP = { period?: string; from?: string; to?: string };
-
-export default async function DashboardPage({ searchParams }: { searchParams: Promise<SP> }) {
-  const sp = await searchParams;
-  const period = parsePeriod(sp.period);
-  const range = resolveRange(period, { from: sp.from, to: sp.to });
+export default async function DashboardPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const { period, from, to } = parseSearch(periodSearchSchema, await searchParams);
+  const range = resolveRange(period, { from, to });
 
   const { t, lng } = await getT("finance");
   const { t: tc } = await getT("common");

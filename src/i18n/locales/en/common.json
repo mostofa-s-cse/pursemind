@@ -91,6 +91,9 @@
     "generic": "Something went wrong. Please try again.",
     "unauthorized": "Please sign in again.",
     "rateLimited": "Too many requests. Please wait a moment.",
-    "notFound": "We couldn’t find that."
+    "notFound": "We couldn’t find that.",
+    "pageTitle": "We couldn’t load this page",
+    "pageBody": "This is on our side. Try again, or sign in again if it keeps happening. Your data is safe.",
+    "signInAgain": "Sign in again"
   }
 }

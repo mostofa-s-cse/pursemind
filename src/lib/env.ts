@@ -1,0 +1,54 @@
+import { z } from "zod";
+
+/**
+ * Validated server environment. Parsed once, lazily, so `next build` doesn't need runtime secrets.
+ * Empty strings count as unset (an empty `FOO=` line in .env must not look like a value).
+ * Error messages name variables, never values.
+ */
+const blankToUndefined = (v: unknown) => (typeof v === "string" && v.trim() === "" ? undefined : v);
+const optional = <T extends z.ZodType>(schema: T) => z.preprocess(blankToUndefined, schema.optional());
+
+const schema = z
+  .object({
+    NEXT_PUBLIC_SUPABASE_URL: z.url(),
+    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: z.string().min(10),
+    NEXT_PUBLIC_SITE_URL: z.preprocess(blankToUndefined, z.url().default("http://localhost:3000")),
+
+    ANTHROPIC_API_KEY: optional(z.string().min(10)),
+    ANTHROPIC_MODEL: z.preprocess(blankToUndefined, z.string().min(3).default("claude-opus-5-5")),
+    /** Replaces the model with canned text for local pipeline tests. Refused in production. */
+    AI_STUB: z.preprocess((v) => v === "1" || v === "true", z.boolean()),
+
+    UPSTASH_REDIS_REST_URL: optional(z.url()),
+    UPSTASH_REDIS_REST_TOKEN: optional(z.string().min(10)),
+
+    NEXT_PUBLIC_TURNSTILE_SITE_KEY: optional(z.string().min(5)),
+    TURNSTILE_SECRET_KEY: optional(z.string().min(5)),
+  })
+  .refine((e) => !(e.AI_STUB && process.env.NODE_ENV === "production"), { message: "AI_STUB must not be enabled in production", path: ["AI_STUB"] })
+  // Half-configured features are bugs, not "disabled": fail loudly.
+  .refine((e) => !!e.UPSTASH_REDIS_REST_URL === !!e.UPSTASH_REDIS_REST_TOKEN, {
+    message: "UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN must be set together",
+    path: ["UPSTASH_REDIS_REST_URL"],
+  })
+  .refine((e) => !!e.NEXT_PUBLIC_TURNSTILE_SITE_KEY === !!e.TURNSTILE_SECRET_KEY, {
+    message: "NEXT_PUBLIC_TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY must be set together",
+    path: ["TURNSTILE_SECRET_KEY"],
+  });
+
+export type Env = z.output<typeof schema>;
+
+/** Pure parser (exported for tests). */
+export function parseEnv(source: Record<string, string | undefined>): Env {
+  const result = schema.safeParse(source);
+  if (!result.success) {
+    const problems = result.error.issues.map((i) => `${i.path.join(".") || "(env)"}: ${i.message}`).join("; ");
+    throw new Error(`Invalid environment configuration: ${problems}`);
+  }
+  return result.data;
+}
+
+let cached: Env | undefined;
+export function env(): Env {
+  return (cached ??= parseEnv(process.env));
+}

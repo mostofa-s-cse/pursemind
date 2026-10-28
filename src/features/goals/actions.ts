@@ -1,5 +1,6 @@
 "use server";
 
+import { idSchema, nullableIdSchema } from "@/lib/schemas/common";
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/data/session";
 import { fieldErrors } from "@/lib/validation";
@@ -9,7 +10,10 @@ import { contributionSchema, goalSchema } from "./schemas";
 
 const refresh = () => revalidatePath("/", "layout");
 
-export async function saveGoal(id: string | null, input: unknown): Promise<ActionResult> {
+export async function saveGoal(rawId: unknown, input: unknown): Promise<ActionResult> {
+  const idResult = nullableIdSchema.safeParse(rawId);
+  if (!idResult.success) return { ok: false, error: "errors.notFound" };
+  const id = idResult.data;
   const parsed = goalSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: "errors.generic", fieldErrors: fieldErrors(parsed.error) };
   const v = parsed.data;
@@ -24,7 +28,10 @@ export async function saveGoal(id: string | null, input: unknown): Promise<Actio
   return { ok: true };
 }
 
-export async function deleteGoal(id: string): Promise<ActionResult> {
+export async function deleteGoal(rawId: unknown): Promise<ActionResult> {
+  const parsedId = idSchema.safeParse(rawId);
+  if (!parsedId.success) return { ok: false, error: "errors.notFound" };
+  const id = parsedId.data;
   const { supabase } = await requireUser();
   const { error } = await supabase.from("savings_goals").delete().eq("id", id);
   if (error) return { ok: false, error: "errors.generic" };

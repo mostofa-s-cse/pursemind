@@ -14,7 +14,8 @@ import { getAccountTotals, listAccounts } from "@/lib/data/accounts";
 import { categoryLabel, listCategories } from "@/lib/data/categories";
 import { getNetWorth, getSavingsReport } from "@/lib/data/report-data";
 import { getCashflow, getCategoryTotals, sumCashflow, type Bucket, type CashflowPoint } from "@/lib/data/reports";
-import { formatDate, formatMonthShort, monthEnd, monthStart, parsePeriod, resolveRange, shiftDay, shiftMonth, today } from "@/lib/dates";
+import { formatDate, formatMonthShort, monthEnd, monthStart, resolveRange, shiftDay, shiftMonth, today } from "@/lib/dates";
+import { parseSearch, REPORT_VIEWS, reportsSearchSchema } from "@/lib/schemas/search";
 import { formatNumber, formatPercent, percentOf, subMoney, sumMoney } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { LandmarkIcon, PiggyBankIcon, ScaleIcon, WalletIcon } from "lucide-react";
@@ -24,13 +25,12 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("nav.reports") };
 }
 
-const VIEWS = ["daily", "weekly", "monthly", "yearly", "categories", "accounts", "savings", "networth"] as const;
+const VIEWS = REPORT_VIEWS;
 type View = (typeof VIEWS)[number];
-type SP = { view?: string; period?: string; from?: string; to?: string };
 
-export default async function ReportsPage({ searchParams }: { searchParams: Promise<SP> }) {
-  const sp = await searchParams;
-  const view: View = (VIEWS as readonly string[]).includes(sp.view ?? "") ? (sp.view as View) : "monthly";
+export default async function ReportsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const sp = parseSearch(reportsSearchSchema, await searchParams);
+  const view: View = sp.view;
   const { t, lng } = await getT("reports");
   const { t: tf } = await getT("finance");
   const { t: tc } = await getT("common");
@@ -38,7 +38,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
 
   const periodic = { daily: ["day", 30], weekly: ["week", 84], monthly: ["month", 365], yearly: ["month", 365 * 5] } as const;
   const isPeriodic = view in periodic;
-  const customRange = resolveRange(parsePeriod(sp.period), { from: sp.from, to: sp.to });
+  const customRange = resolveRange(sp.period, { from: sp.from, to: sp.to });
   const range = isPeriodic
     ? { from: view === "yearly" ? `${Number(now.slice(0, 4)) - 4}-01-01` : view === "monthly" ? monthStart(shiftMonth(now, -11)) : shiftDay(now, -(periodic[view as keyof typeof periodic][1] - 1)), to: now }
     : view === "networth" || view === "savings"
@@ -153,12 +153,12 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
         </Panel>
       );
     };
-    body = (<><PeriodFilter current={parsePeriod(sp.period)} from={range.from} to={range.to} /><div className="grid gap-4 xl:grid-cols-2">{section(expense, "expense")}{section(income, "income")}</div></>);
+    body = (<><PeriodFilter current={sp.period} from={range.from} to={range.to} /><div className="grid gap-4 xl:grid-cols-2">{section(expense, "expense")}{section(income, "income")}</div></>);
   } else if (view === "accounts") {
     const [accounts, totals] = await Promise.all([listAccounts({ includeInactive: true }), getAccountTotals(range.from, range.to)]);
     body = (
       <>
-        <PeriodFilter current={parsePeriod(sp.period)} from={range.from} to={range.to} />
+        <PeriodFilter current={sp.period} from={range.from} to={range.to} />
         <Panel title={t("views.accounts")}>
           <div className="overflow-x-auto">
             <table className="w-full min-w-[34rem] text-sm">

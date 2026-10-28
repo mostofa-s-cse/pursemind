@@ -1,5 +1,6 @@
 import { Ratelimit } from "@upstash/ratelimit";
 import { Redis } from "@upstash/redis";
+import { env } from "@/lib/env";
 
 /**
  * Rate limiting tiers. Redis (Upstash) is the real limiter: a sliding window shared by every
@@ -22,10 +23,9 @@ export type Tier = keyof typeof TIERS;
 
 export type LimitResult = { ok: boolean; remaining: number; retryAfter: number };
 
-const redis =
-  process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN
-    ? new Redis({ url: process.env.UPSTASH_REDIS_REST_URL, token: process.env.UPSTASH_REDIS_REST_TOKEN })
-    : null;
+const redis = env().UPSTASH_REDIS_REST_URL
+  ? new Redis({ url: env().UPSTASH_REDIS_REST_URL!, token: env().UPSTASH_REDIS_REST_TOKEN! })
+  : null;
 
 const limiters = new Map<Tier, Ratelimit>();
 const limiterFor = (tier: Tier) => {

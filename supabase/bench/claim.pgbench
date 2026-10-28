@@ -1,0 +1,7 @@
+-- 30 competing workers each claim up to 5 jobs and complete them. Verify afterwards that every job ran exactly once.
+-- docker cp supabase/bench/claim.pgbench supabase_db_hisabai:/tmp/ && docker exec supabase_db_hisabai pgbench -U postgres -n -f /tmp/claim.pgbench -c 30 -j 4 -t 80 postgres
+begin;
+set local role service_role;
+with c as (select id from public.claim_jobs('bench-' || :client_id, 5, 60))
+select public.complete_job(c.id, 'bench-' || :client_id, '{}') from c;
+commit;

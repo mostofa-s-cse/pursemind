@@ -1,7 +1,9 @@
+import { env } from "@/lib/env";
+
 /** Content-Security-Policy with a per-request nonce for scripts. */
 export function buildCsp(nonce: string): string {
   const isDev = process.env.NODE_ENV === "development";
-  const supabase = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
+  const supabase = env().NEXT_PUBLIC_SUPABASE_URL;
   const supabaseWs = supabase.replace(/^http/, "ws");
   const turnstile = "https://challenges.cloudflare.com";
 

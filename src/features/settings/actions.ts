@@ -1,5 +1,6 @@
 "use server";
 
+import { idSchema } from "@/lib/schemas/common";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireUser } from "@/lib/data/session";
@@ -68,7 +69,10 @@ export async function addCategory(input: unknown): Promise<ActionResult> {
 }
 
 /** Only custom categories can be removed; transactions that used one just become uncategorized. */
-export async function deleteCategory(id: string): Promise<ActionResult> {
+export async function deleteCategory(rawId: unknown): Promise<ActionResult> {
+  const parsedId = idSchema.safeParse(rawId);
+  if (!parsedId.success) return { ok: false, error: "errors.notFound" };
+  const id = parsedId.data;
   const { supabase } = await requireUser();
   const { error } = await supabase.from("categories").delete().eq("id", id).eq("is_default", false);
   if (error) return { ok: false, error: "errors.generic" };

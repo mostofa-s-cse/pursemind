@@ -14,15 +14,16 @@ import { getBudgetUsage } from "@/lib/data/budgets";
 import { categoryLabel, listCategories } from "@/lib/data/categories";
 import { formatMonth, monthStart, shiftMonth } from "@/lib/dates";
 import { formatPercent, sumMoney } from "@/lib/money";
+import { budgetsSearchSchema, parseSearch } from "@/lib/schemas/search";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getT("common");
   return { title: t("nav.budgets") };
 }
 
-export default async function BudgetsPage({ searchParams }: { searchParams: Promise<{ month?: string }> }) {
-  const { month: raw } = await searchParams;
-  const month = monthStart(/^\d{4}-\d{2}/.test(raw ?? "") ? `${raw!.slice(0, 7)}-01` : undefined);
+export default async function BudgetsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const { month: raw } = parseSearch(budgetsSearchSchema, await searchParams);
+  const month = monthStart(raw ? `${raw}-01` : undefined);
   const { t, lng } = await getT("finance");
   const [usage, categories] = await Promise.all([getBudgetUsage(month), listCategories()]);
 
