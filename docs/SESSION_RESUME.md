@@ -39,7 +39,7 @@ A hand-off of the working session so a new one can continue without the chat.
 1. **Finish admin phase 3** (steps under "Resume here (phase 3)" in `docs/ADMIN_PLAN.md`): `settings-schemas.ts` + tests, `saveSetting` action, `/admin/settings` screen, browser verification of every enforcement path, confirm how GoTrue reports the sign-up trigger's error.
 2. **Phase 2 leftover:** admin-sent password-reset / confirmation emails. Needs the `token_hash` email flow first (PKCE links only work in the requesting browser).
 3. **Phases 4-5:** ops dashboards (jobs, AI usage, audit viewer), admin MFA, broadcast notifications, analytics, `support` polish, Privacy Policy wording about what admins can see.
-4. **Other open items:** money-rules SQL tests, Playwright e2e in CI, k6 load test, alerting/error tracking, a real `ANTHROPIC_API_KEY` run of the AI features, production setup (Supabase cloud, SMTP, Upstash, Turnstile keys, Vercel, worker hosting), account-level language preference, a small tidy-up (the "sign out of all devices" confirm still uses `window.confirm`).
+4. **Other open items:** money-rules SQL tests, Playwright e2e in CI, k6 load test, alerting/error tracking, a real `ANTHROPIC_API_KEY` run of the AI features, production setup (Supabase cloud, SMTP, Upstash, Turnstile keys, Vercel, worker hosting), account-level language preference.
 
 ## Needed from the owner
 

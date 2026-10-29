@@ -274,17 +274,32 @@ export function DataBackup() {
 
 export function SignOutEverywhere() {
   const { t } = useT("settings");
+  const { t: tc } = useT("common");
+  const [open, setOpen] = useState(false);
+  const [pending, startTransition] = useTransition();
   return (
-    <form
-      action={signOutEverywhere}
-      onSubmit={(e) => {
-        if (!window.confirm(t("security.confirm"))) e.preventDefault();
-      }}
-    >
-      <Button type="submit" variant="outline" size="lg">
+    <>
+      <Button type="button" variant="outline" size="lg" onClick={() => setOpen(true)}>
         <LogOutIcon aria-hidden="true" />
         {t("security.signOutAll")}
       </Button>
-    </form>
+      <Dialog open={open} onOpenChange={(o) => !pending && setOpen(o)}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>{t("security.confirm")}</DialogTitle>
+            <DialogDescription>{t("security.signOutAllHint")}</DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button type="button" variant="outline" size="lg" disabled={pending} onClick={() => setOpen(false)}>
+              {tc("actions.cancel")}
+            </Button>
+            <Button type="button" size="lg" disabled={pending} onClick={() => startTransition(() => signOutEverywhere())}>
+              {pending && <Loader2Icon className="animate-spin" aria-hidden="true" />}
+              {t("security.signOutAll")}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }
