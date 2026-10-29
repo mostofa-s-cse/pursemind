@@ -54,12 +54,12 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: P
             <TableHeader>
               <TableRow>
                 <TableHead>User</TableHead>
-                <TableHead>Role</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Joined</TableHead>
-                <TableHead>Last sign-in</TableHead>
+                <TableHead className="hidden sm:table-cell">Role</TableHead>
+                <TableHead className="hidden sm:table-cell">Status</TableHead>
+                <TableHead className="hidden md:table-cell">Joined</TableHead>
+                <TableHead className="hidden lg:table-cell">Last sign-in</TableHead>
                 <TableHead className="text-end">Accounts</TableHead>
-                <TableHead className="text-end">Transactions</TableHead>
+                <TableHead className="hidden text-end md:table-cell">Transactions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -77,17 +77,22 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: P
                       {u.email}
                     </Link>
                     {u.full_name && <span className="text-xs text-muted-foreground">{u.full_name}</span>}
+                    {/* On phones the role and status columns are hidden; show them under the name instead. */}
+                    <span className="mt-1.5 flex flex-wrap gap-1.5 sm:hidden">
+                      <RoleBadge role={u.role} />
+                      <StatusBadge user={u} />
+                    </span>
                   </TableCell>
-                  <TableCell>
+                  <TableCell className="hidden sm:table-cell">
                     <RoleBadge role={u.role} />
                   </TableCell>
-                  <TableCell>
+                  <TableCell className="hidden sm:table-cell">
                     <StatusBadge user={u} />
                   </TableCell>
-                  <TableCell className="whitespace-nowrap text-muted-foreground">{formatDate(u.created_at)}</TableCell>
-                  <TableCell className="whitespace-nowrap text-muted-foreground">{formatDateTime(u.last_sign_in_at)}</TableCell>
+                  <TableCell className="hidden whitespace-nowrap text-muted-foreground md:table-cell">{formatDate(u.created_at)}</TableCell>
+                  <TableCell className="hidden whitespace-nowrap text-muted-foreground lg:table-cell">{formatDateTime(u.last_sign_in_at)}</TableCell>
                   <TableCell className="num text-end">{u.accounts_count}</TableCell>
-                  <TableCell className="num text-end">{u.transactions_count}</TableCell>
+                  <TableCell className="num hidden text-end md:table-cell">{u.transactions_count}</TableCell>
                 </TableRow>
               ))}
             </TableBody>

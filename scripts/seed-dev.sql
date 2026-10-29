@@ -21,11 +21,11 @@ begin
   if exists (select 1 from public.accounts where user_id = u) then raise notice 'skip %: already has data', p_email; return; end if;
 
   insert into public.accounts (user_id, name, type, provider, opening_balance, color, icon) values
-    (u, 'Cash wallet', 'cash', null, 3500 * p_scale, '#f59e0b', 'wallet') returning id into a_cash;
+    (u, 'Cash wallet', 'cash', null, 110000 * p_scale, '#f59e0b', 'wallet') returning id into a_cash;
   insert into public.accounts (user_id, name, type, provider, opening_balance, account_last4, color, icon) values
     (u, 'BRAC Bank', 'bank', null, 85000 * p_scale, '4821', '#0ea5e9', 'landmark') returning id into a_bank;
   insert into public.accounts (user_id, name, type, provider, opening_balance, color, icon) values
-    (u, 'bKash', 'mobile_wallet', 'bkash', 6200 * p_scale, '#ec4899', 'smartphone') returning id into a_bkash;
+    (u, 'bKash', 'mobile_wallet', 'bkash', 110000 * p_scale, '#ec4899', 'smartphone') returning id into a_bkash;
   insert into public.accounts (user_id, name, type, provider, opening_balance, color, icon) values
     (u, 'DPS savings', 'savings', null, 120000 * p_scale, '#10b981', 'piggy-bank') returning id into a_save;
 

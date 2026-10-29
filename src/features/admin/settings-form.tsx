@@ -109,7 +109,7 @@ function SettingCard<K extends SettingKey>({
             </p>
           )}
         </CardHeader>
-        <CardContent className="space-y-4">
+        <CardContent className="flex-1 space-y-4">
           {children}
           {warning && <p className="rounded-lg bg-muted px-3 py-2 text-xs text-muted-foreground">{warning}</p>}
         </CardContent>

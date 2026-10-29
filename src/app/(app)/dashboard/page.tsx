@@ -75,7 +75,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         />
       ) : (
         <>
-          <div className="grid gap-4 lg:grid-cols-[1.6fr_1fr]">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
             <HeroCard
               total={data.totalBalance}
               bank={data.bankBalance}
@@ -101,7 +101,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             </StatCard>
           </div>
 
-          <div className="grid gap-4 lg:grid-cols-[1.6fr_1fr]">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
             <Panel title={t("dashboard.cashflow")}>
               <CashflowBars
                 data={flow}
@@ -113,7 +113,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             <BudgetCard usage={data.budgets} total={data.budgetTotal} spent={data.budgetSpent} remaining={data.budgetRemaining} />
           </div>
 
-          <div className="grid gap-4 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             <Panel title={t("dashboard.expenseCategories")}>
               {slices.length ? (
                 <CategoryDonut
@@ -139,7 +139,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             </Panel>
           </div>
 
-          <div className="grid gap-4 lg:grid-cols-[1.6fr_1fr]">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
             <Panel
               title={t("dashboard.recent")}
               action={

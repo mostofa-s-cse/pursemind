@@ -18,7 +18,7 @@ import { formatDate, formatMonthShort, monthEnd, monthStart, resolveRange, shift
 import { parseSearch, REPORT_VIEWS, reportsSearchSchema } from "@/lib/schemas/search";
 import { formatNumber, formatPercent, percentOf, subMoney, sumMoney } from "@/lib/money";
 import { cn } from "@/lib/utils";
-import { LandmarkIcon, PiggyBankIcon, ScaleIcon, WalletIcon } from "lucide-react";
+import { ArrowDownLeftIcon, ArrowUpRightIcon, LandmarkIcon, PiggyBankIcon, ScaleIcon, WalletIcon } from "lucide-react";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getT("common");
@@ -79,8 +79,8 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
     body = (
       <>
         <div className="grid grid-cols-3 gap-3 sm:gap-4">
-          <StatCard label={tc("kind.income")} tone="income" icon={<WalletIcon />}><Amount value={totals.income} locale={lng} tone="income" className="font-semibold" compact /></StatCard>
-          <StatCard label={tc("kind.expense")} tone="expense" icon={<LandmarkIcon />}><Amount value={totals.expense} locale={lng} tone="expense" className="font-semibold" compact /></StatCard>
+          <StatCard label={tc("kind.income")} tone="income" icon={<ArrowDownLeftIcon />}><Amount value={totals.income} locale={lng} tone="income" className="font-semibold" compact /></StatCard>
+          <StatCard label={tc("kind.expense")} tone="expense" icon={<ArrowUpRightIcon />}><Amount value={totals.expense} locale={lng} tone="expense" className="font-semibold" compact /></StatCard>
           <StatCard label={tf("dashboard.net")} icon={<ScaleIcon />}><Amount value={subMoney(totals.income, totals.expense)} locale={lng} tone="auto" className="font-semibold" compact /></StatCard>
         </div>
         <Panel title={t(`views.${view}`)}>

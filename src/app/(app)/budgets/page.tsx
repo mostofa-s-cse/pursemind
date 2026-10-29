@@ -59,13 +59,13 @@ export default async function BudgetsPage({ searchParams }: { searchParams: Prom
       </nav>
 
       {alerts.length > 0 && (
-        <ul className="space-y-2" aria-label={t("budgets.alerts")}>
+        // One grouped box instead of a stack of banners: several over-budget categories stay readable on a phone.
+        <ul
+          className={`divide-y rounded-2xl border ${alerts.some((u) => u.status === "exceeded") ? "divide-expense/15 border-expense/30 bg-expense/5" : "divide-warning/20 border-warning/40 bg-warning/5"}`}
+          aria-label={t("budgets.alerts")}
+        >
           {alerts.map((u) => (
-            <li
-              key={u.budget.id}
-              role="status"
-              className={`flex items-start gap-3 rounded-xl border px-4 py-3 text-sm ${u.status === "exceeded" ? "border-expense/40 bg-expense/10" : "border-warning/50 bg-warning/10"}`}
-            >
+            <li key={u.budget.id} role="status" className="flex items-start gap-3 px-4 py-2.5 text-sm">
               <AlertTriangleIcon className={`mt-0.5 size-4 shrink-0 ${u.status === "exceeded" ? "text-expense" : "text-warning"}`} aria-hidden="true" />
               <span>
                 <strong>{categoryLabel(u.category, lng)}</strong>:{" "}

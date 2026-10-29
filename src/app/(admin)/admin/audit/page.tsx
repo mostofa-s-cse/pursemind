@@ -81,8 +81,8 @@ export default async function AdminAuditPage({ searchParams }: { searchParams: P
                 <TableHead>Action</TableHead>
                 <TableHead>By</TableHead>
                 <TableHead>On</TableHead>
-                <TableHead>IP</TableHead>
-                <TableHead>Details</TableHead>
+                <TableHead className="hidden md:table-cell">IP</TableHead>
+                <TableHead className="hidden lg:table-cell">Details</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -117,8 +117,8 @@ export default async function AdminAuditPage({ searchParams }: { searchParams: P
                       <span className="text-xs text-muted-foreground">-</span>
                     )}
                   </TableCell>
-                  <TableCell className="font-mono text-xs text-muted-foreground">{r.ip ?? "-"}</TableCell>
-                  <TableCell className="max-w-72 break-all font-mono text-xs text-muted-foreground">{detail(r.meta)}</TableCell>
+                  <TableCell className="hidden font-mono text-xs text-muted-foreground md:table-cell">{r.ip ?? "-"}</TableCell>
+                  <TableCell className="hidden max-w-72 break-all font-mono text-xs text-muted-foreground lg:table-cell">{detail(r.meta)}</TableCell>
                 </TableRow>
               ))}
             </TableBody>
