@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { changeRoleSchema, decodeCursor, deleteUserSchema, encodeCursor, suspendUserSchema, userListSearchSchema } from "./schemas";
+import { auditSearchSchema, changeRoleSchema, decodeCursor, deleteUserSchema, encodeCursor, suspendUserSchema, userListSearchSchema } from "./schemas";
 
 const id = "11111111-1111-4111-8111-111111111111";
 
@@ -32,5 +32,11 @@ describe("admin schemas", () => {
     assert.deepEqual(userListSearchSchema.parse({ q: "  bob ", after: "abc" }), { q: "bob", after: "abc" });
     assert.equal(userListSearchSchema.parse({ q: "x".repeat(200) }).q, undefined);
     assert.equal(userListSearchSchema.parse({}).q, undefined);
+  });
+  it("audit filters fall back instead of throwing and never pass junk on", () => {
+    assert.deepEqual(auditSearchSchema.parse({ action: "user_suspended", user: id, after: "42" }), { action: "user_suspended", user: id, after: 42 });
+    assert.deepEqual(auditSearchSchema.parse({ action: "drop table", user: "x,or.1", after: "-5" }), { action: undefined, user: undefined, after: undefined });
+    assert.equal(auditSearchSchema.parse({ after: "abc" }).after, undefined);
+    assert.equal(auditSearchSchema.parse({ after: "1.5" }).after, undefined);
   });
 });

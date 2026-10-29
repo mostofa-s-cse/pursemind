@@ -37,6 +37,15 @@ export function decodeCursor(raw: string | undefined): { createdAt: string; id: 
   }
 }
 
+export const AUDIT_ACTIONS = ["role_changed", "role_changed_cli", "setting_changed", "user_delete_requested", "user_signed_out", "user_suspended", "user_unsuspended", "user_viewed"] as const;
+
+/** Audit viewer filters. Anything malformed falls back to "no filter" instead of erroring. */
+export const auditSearchSchema = z.object({
+  action: z.enum(AUDIT_ACTIONS).optional().catch(undefined),
+  user: z.uuid().optional().catch(undefined),
+  after: z.coerce.number().int().positive().max(Number.MAX_SAFE_INTEGER).optional().catch(undefined),
+});
+
 export const userListSearchSchema = z.object({
   q: z.string().trim().min(1).max(100).optional().catch(undefined),
   after: z.string().max(200).optional().catch(undefined),

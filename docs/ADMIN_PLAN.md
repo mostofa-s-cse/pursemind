@@ -70,7 +70,7 @@ Known limits to mention in the UI/docs: sign-ups set to `closed` also block user
 4. **Operations**
    - [ ] jobs dashboard, health/cron view
    - [ ] `ai_usage` table and view, monthly cap alert
-   - [ ] audit log viewer
+   - [x] audit log viewer at `/admin/audit` (support and admin; filter by action or by user as actor or target, keyset paging; `user_viewed` rows hidden unless chosen). Reads the table directly under its RLS policy, no migration. Typechecked and unit-tested for its filters only, not yet opened in a browser
 5. **Hardening**
    - [ ] TOTP MFA required for admins, shorter admin session
    - [ ] broadcast notifications, aggregate analytics
