@@ -543,4 +543,64 @@
   }
   .glow-pulse { animation: glow-pulse 4s ease-in-out infinite; }
   .aurora-drift { animation: aurora-drift 16s ease-in-out infinite; }
+
+  /* ---- pointer effects (driven by LandingEffects; inert without it) ---- */
+  .cursor-ring {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 60;
+    width: 2.25rem;
+    height: 2.25rem;
+    margin: -1.125rem 0 0 -1.125rem;
+    border-radius: 9999px;
+    border: 1.5px solid oklch(0.76 0.15 163 / 0.75);
+    background: oklch(0.76 0.15 163 / 0.06);
+    pointer-events: none;
+    opacity: 0;
+    transform: translate3d(-100px, -100px, 0);
+    transition: opacity 200ms ease, width 220ms ease, height 220ms ease, margin 220ms ease, background-color 220ms ease, border-color 220ms ease;
+    will-change: transform;
+  }
+  .cursor-ring[data-on] { opacity: 1; }
+  .cursor-ring[data-hover] {
+    width: 3.5rem;
+    height: 3.5rem;
+    margin: -1.75rem 0 0 -1.75rem;
+    background: oklch(0.76 0.15 163 / 0.14);
+    border-color: oklch(0.82 0.13 85 / 0.8);
+  }
+  .cursor-ring[data-down] { width: 1.75rem; height: 1.75rem; margin: -0.875rem 0 0 -0.875rem; }
+
+  .bento::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 300ms ease;
+    background: radial-gradient(22rem circle at var(--mx, 50%) var(--my, 50%), color-mix(in oklch, var(--c, var(--hue-emerald)) 18%, transparent), transparent 62%);
+  }
+  .bento:hover::after { opacity: 1; }
+
+  [data-glow] > .cursor-glow {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(38rem circle at var(--gx, 70%) var(--gy, 20%), oklch(0.76 0.15 163 / 0.16), transparent 60%);
+    transition: background-position 200ms ease;
+  }
+
+  [data-tilt] {
+    transform: perspective(1400px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transform-style: preserve-3d;
+    transition: transform 400ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cursor-ring, .bento::after, [data-glow] > .cursor-glow { display: none; }
+    [data-tilt] { transform: none; }
+  }
 }

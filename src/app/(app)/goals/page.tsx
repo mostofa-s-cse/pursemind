@@ -28,7 +28,7 @@ export default async function GoalsPage() {
       {goals.length === 0 ? (
         <EmptyState icon={<TargetIcon />} title={t("goals.empty")} description={t("goals.emptyHint")} action={<GoalFormButton />} />
       ) : (
-        <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <ul className="grid gap-4 @2xl/main:grid-cols-2 @4xl/main:grid-cols-3">
           {goals.map((g) => (
             <li key={g.id} className="flex flex-col gap-4 rounded-2xl border bg-card p-4 sm:p-5">
               <div className="flex items-start justify-between gap-3">

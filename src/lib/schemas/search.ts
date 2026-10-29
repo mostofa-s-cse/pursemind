@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { PERIODS } from "@/lib/dates";
 import { idSchema, isoDateSchema, monthSchema, safePathSchema } from "./common";
+import { pageParams } from "./pagination";
 
 /**
  * Page search params. Each field falls back independently (`.catch`), so one malformed value is ignored
@@ -24,6 +25,7 @@ export const transactionsSearchSchema = z.object({
   sort: z.enum(["date", "amount"]).catch("date"),
   dir: z.enum(["asc", "desc"]).catch("desc"),
   after: opt(z.string().max(600)),
+  ...pageParams,
 });
 
 export const budgetsSearchSchema = z.object({ month: opt(monthSchema) });

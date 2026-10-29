@@ -15,6 +15,7 @@ import { today } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 import type { SavingsGoal } from "@/types/domain";
 import { addContribution, saveGoal } from "./actions";
+import { FormDate } from "@/components/shared/form-controls";
 import {
   contributionSchema, goalSchema, GOAL_COLORS, GOAL_ICONS,
   type ContributionFormInput, type ContributionValues, type GoalFormInput, type GoalValues,
@@ -56,7 +57,7 @@ function GoalForm({ goal, onDone }: { goal?: SavingsGoal; onDone: () => void }) 
       icon: goal?.icon ?? "target",
     },
   });
-  const { register, watch, setValue, setError, getValues, handleSubmit, formState: { errors } } = form;
+  const { register, control, watch, setValue, setError, getValues, handleSubmit, formState: { errors } } = form;
   const color = watch("color");
   const icon = watch("icon");
 
@@ -85,7 +86,7 @@ function GoalForm({ goal, onDone }: { goal?: SavingsGoal; onDone: () => void }) 
           <MoneyInput id="goal-target" aria-invalid={!!errors.targetAmount} {...register("targetAmount")} />
         </Field>
         <Field id="goal-date" label={t("goals.targetDate")} error={errors.targetDate?.message} optional>
-          <Input id="goal-date" type="date" min={today()} className="h-10" {...register("targetDate")} />
+          <FormDate control={control} name="targetDate" id="goal-date" min={today()} clearable />
         </Field>
       </div>
       <fieldset className="space-y-2">
@@ -158,7 +159,7 @@ function ContributionForm({ goalId, goalName, kind, onDone }: { goalId: string; 
     resolver: zodResolver(contributionSchema),
     defaultValues: { goalId, kind, amount: "", date: today(), note: "" },
   });
-  const { register, setError, getValues, handleSubmit, formState: { errors } } = form;
+  const { register, control, setError, getValues, handleSubmit, formState: { errors } } = form;
 
   const submit = () =>
     startTransition(async () => {
@@ -182,7 +183,7 @@ function ContributionForm({ goalId, goalName, kind, onDone }: { goalId: string; 
       </Field>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field id="gc-date" label={t("transactions.date")} error={errors.date?.message}>
-          <Input id="gc-date" type="date" className="h-10" {...register("date")} />
+          <FormDate control={control} name="date" id="gc-date" />
         </Field>
         <Field id="gc-note" label={t("goals.note")} optional>
           <Input id="gc-note" className="h-10" maxLength={200} {...register("note")} />

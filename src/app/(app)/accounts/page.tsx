@@ -42,7 +42,7 @@ export default async function AccountsPage() {
         <EmptyState icon={<WalletIcon />} title={t("accounts.empty")} description={t("accounts.emptyHint")} action={<AccountFormButton />} />
       ) : (
         <>
-          <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <ul className="grid gap-4 @xl/main:grid-cols-2 @4xl/main:grid-cols-3">
             {active.map((a) => (
               <li key={a.id}>
                 <AccountCard account={a} income={totals[a.id]?.income ?? 0} expense={totals[a.id]?.expense ?? 0} />
@@ -53,7 +53,7 @@ export default async function AccountsPage() {
           {archived.length > 0 && (
             <section className="space-y-3">
               <h2 className="text-sm font-medium text-muted-foreground">{t("accounts.archivedSection")}</h2>
-              <ul className="grid gap-4 opacity-80 sm:grid-cols-2 xl:grid-cols-3">
+              <ul className="grid gap-4 opacity-80 @xl/main:grid-cols-2 @4xl/main:grid-cols-3">
                 {archived.map((a) => (
                   <li key={a.id}>
                     <AccountCard account={a} income={totals[a.id]?.income ?? 0} expense={totals[a.id]?.expense ?? 0} />

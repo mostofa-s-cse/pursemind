@@ -142,7 +142,7 @@ export function AuthForm({ mode, next }: { mode: "login" | "signup"; next?: stri
         </p>
       )}
 
-      <Button type="submit" variant="gradient" size="lg" className="h-11 w-full rounded-xl text-sm" disabled={pending || (!!process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY && !token)}>
+      <Button type="submit" size="lg" className="h-11 w-full rounded-xl text-sm font-semibold shadow-[0_1px_0_0_oklch(1_0_0/0.25)_inset,0_8px_20px_-10px_var(--primary)]" disabled={pending || (!!process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY && !token)}>
         {pending && <Loader2Icon className="size-4 animate-spin" aria-hidden="true" />}
         {isSignup ? t("signup.submit") : t("login.submit")}
       </Button>

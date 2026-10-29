@@ -4,10 +4,10 @@ import { useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useT } from "next-i18next/client";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { PERIODS, type Period } from "@/lib/dates";
+import { DatePicker } from "@/components/shared/date-picker";
 
 /** URL-driven period filter (shareable, back-button friendly). Shared by dashboard and reports. */
 export function PeriodFilter({ current, from, to }: { current: Period; from: string; to: string }) {
@@ -59,11 +59,11 @@ export function PeriodFilter({ current, from, to }: { current: Period; from: str
         >
           <div className="space-y-1">
             <Label htmlFor="range-from" className="text-xs">{t("period.from")}</Label>
-            <Input id="range-from" type="date" value={customFrom} max={customTo} onChange={(e) => setCustomFrom(e.target.value)} className="h-9 w-40" />
+            <DatePicker id="range-from" value={customFrom} max={customTo} onChange={setCustomFrom} className="w-44" />
           </div>
           <div className="space-y-1">
             <Label htmlFor="range-to" className="text-xs">{t("period.to")}</Label>
-            <Input id="range-to" type="date" value={customTo} min={customFrom} onChange={(e) => setCustomTo(e.target.value)} className="h-9 w-40" />
+            <DatePicker id="range-to" value={customTo} min={customFrom} onChange={setCustomTo} className="w-44" />
           </div>
           <Button type="submit" size="lg">{t("actions.apply")}</Button>
         </form>

@@ -9,13 +9,13 @@ import { useT } from "next-i18next/client";
 import { Loader2Icon, PauseIcon, PencilIcon, PlayIcon, PlusIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { NativeSelect } from "@/components/ui/native-select";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Field, MoneyInput, Segmented } from "@/components/shared/form";
 import { today } from "@/lib/dates";
 import type { Account, Category, RecurringTransaction } from "@/types/domain";
 import { saveRecurring, setRecurringActive } from "./actions";
 import { recurringSchema, type RecurringFormInput, type RecurringValues } from "./schemas";
+import { FormSelect, FormDate } from "@/components/shared/form-controls";
 
 export function RecurringFormButton({ accounts, categories, locale, rule }: { accounts: Account[]; categories: Category[]; locale: string; rule?: RecurringTransaction }) {
   const { t } = useT("finance");
@@ -93,30 +93,30 @@ function RecurringForm({ accounts, categories, locale, rule, onDone }: { account
           <MoneyInput id="rc-amount" aria-invalid={!!errors.amount} {...register("amount")} />
         </Field>
         <Field id="rc-freq" label={t("recurring.frequency")}>
-          <NativeSelect id="rc-freq" {...register("frequency")}>
-            {(["daily", "weekly", "monthly", "yearly"] as const).map((f) => (<option key={f} value={f}>{t(`recurring.freq.${f}`)}</option>))}
-          </NativeSelect>
+          <FormSelect control={control} name="frequency" id="rc-freq">
+              {(["daily", "weekly", "monthly", "yearly"] as const).map((f) => (<option key={f} value={f}>{t(`recurring.freq.${f}`)}</option>))}
+          </FormSelect>
         </Field>
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field id="rc-account" label={t("transactions.account")} error={errors.accountId?.message}>
-          <NativeSelect id="rc-account" {...register("accountId")}>
-            {accounts.map((a) => (<option key={a.id} value={a.id}>{a.name}</option>))}
-          </NativeSelect>
+          <FormSelect control={control} name="accountId" id="rc-account">
+              {accounts.map((a) => (<option key={a.id} value={a.id}>{a.name}</option>))}
+          </FormSelect>
         </Field>
         <Field id="rc-cat" label={t("transactions.category")} optional>
-          <NativeSelect id="rc-cat" {...register("categoryId")}>
-            <option value="">{t("transactions.noCategory")}</option>
-            {cats.map((c) => (<option key={c.id} value={c.id}>{locale === "bn" && c.name_bn ? c.name_bn : c.name}</option>))}
-          </NativeSelect>
+          <FormSelect control={control} name="categoryId" id="rc-cat">
+              <option value="">{t("transactions.noCategory")}</option>
+              {cats.map((c) => (<option key={c.id} value={c.id}>{locale === "bn" && c.name_bn ? c.name_bn : c.name}</option>))}
+          </FormSelect>
         </Field>
       </div>
       <div className="grid gap-4 sm:grid-cols-3">
         <Field id="rc-start" label={t("recurring.startDate")} error={errors.startDate?.message}>
-          <Input id="rc-start" type="date" className="h-10" disabled={!!rule} {...register("startDate")} />
+          <FormDate control={control} name="startDate" id="rc-start" disabled={!!rule} />
         </Field>
         <Field id="rc-end" label={t("recurring.endDate")} error={errors.endDate?.message} optional>
-          <Input id="rc-end" type="date" className="h-10" {...register("endDate")} />
+          <FormDate control={control} name="endDate" id="rc-end" clearable />
         </Field>
         <Field id="rc-remind" label={t("recurring.remind")} hint={t("recurring.remindHint")}>
           <Input id="rc-remind" type="number" min={0} max={30} className="num h-10" {...register("remindDaysBefore")} />

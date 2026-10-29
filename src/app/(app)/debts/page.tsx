@@ -35,7 +35,7 @@ export default async function DebtsPage() {
     <div className="space-y-6">
       <PageHeader title={t("debts.title")} description={t("debts.subtitle")} actions={<DebtFormButton />} />
 
-      <div className="grid gap-3 sm:grid-cols-2 sm:gap-4">
+      <div className="grid gap-3 @xl/main:grid-cols-2 sm:gap-4">
         <div className="rounded-2xl border bg-card p-4 sm:p-5">
           <p className="text-sm text-muted-foreground">{t("debts.owedToMe")}</p>
           <p className="mt-1.5 text-2xl font-semibold"><Amount value={owedToMe} locale={lng} tone="income" className="font-semibold" /></p>
@@ -49,7 +49,7 @@ export default async function DebtsPage() {
       {list.length === 0 ? (
         <EmptyState icon={<HandCoinsIcon />} title={t("debts.empty")} description={t("debts.emptyHint")} action={<DebtFormButton />} />
       ) : (
-        <ul className="grid gap-4 md:grid-cols-2">
+        <ul className="grid gap-4 @2xl/main:grid-cols-2">
           {list.map((d) => {
             const overdue = !d.is_settled && d.due_date && d.due_date < today();
             const pct = percentOf(d.paid_amount, d.principal);

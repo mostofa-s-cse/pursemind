@@ -28,7 +28,10 @@ import { cn } from "@/lib/utils";
 import { formatMoney } from "@/lib/money";
 import { AiMock, BudgetsMock, FeatureVisual, FloatingCards, PhoneMockup, ReportsMock, WALLET_COLORS, WalletChip } from "./mockups";
 import { CountUp } from "./count-up";
+import { LandingEffects } from "./landing-effects";
 import { Reveal } from "./reveal";
+import { ScrollHeader } from "./scroll-header";
+import { BrandLogo, type BrandKey } from "@/components/brand-logo";
 
 const HUES = ["var(--hue-emerald)", "var(--hue-gold)", "var(--hue-sky)", "var(--hue-rose)", "var(--hue-violet)", "var(--hue-orange)"] as const;
 const c = (v: string) => ({ "--c": v }) as React.CSSProperties;
@@ -69,8 +72,9 @@ export async function LandingPage() {
 
   return (
     <div className="relative overflow-x-clip">
+      <LandingEffects />
       {/* ------------------------------------------------------------ header */}
-      <header className="sticky top-0 z-40 border-b border-white/10 bg-[oklch(0.14_0.03_262/0.86)] text-white backdrop-blur-xl">
+      <ScrollHeader className="sticky top-0 z-40 border-b border-transparent bg-transparent text-white transition-[background-color,border-color,backdrop-filter] duration-300 data-[scrolled]:border-white/10 data-[scrolled]:bg-[oklch(0.14_0.03_262/0.92)] data-[scrolled]:shadow-[0_8px_30px_-12px_oklch(0.1_0.03_262/0.5)] data-[scrolled]:backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
           <Link href="/" aria-label="Hisabai">
             <LogoMark className="text-white" />
@@ -93,11 +97,12 @@ export async function LandingPage() {
             </Link>
           </div>
         </div>
-      </header>
+      </ScrollHeader>
 
       <main>
         {/* ------------------------------------------------------------ hero */}
-        <section className="aurora grain overflow-hidden pb-28 lg:pb-36">
+        <section data-glow className="aurora grain -mt-16 overflow-hidden pt-16 pb-28 lg:pb-36">
+          <div className="cursor-glow" aria-hidden="true" />
           <div className="blob aurora-drift start-[-6rem] top-24 size-72 bg-[var(--hue-emerald)] opacity-30" aria-hidden="true" />
           <div className="blob end-[-4rem] top-64 size-80 bg-[var(--hue-violet)] opacity-30" style={{ animationDelay: "-6s" }} aria-hidden="true" />
 
@@ -132,8 +137,10 @@ export async function LandingPage() {
             </div>
 
             <Reveal className="relative mx-auto h-[33rem] w-full max-w-[34rem] sm:h-[36rem]" delay={150}>
-              <PhoneMockup t={t} lng={lng} />
-              <FloatingCards t={t} lng={lng} />
+              <div data-tilt className="relative size-full">
+                <PhoneMockup t={t} lng={lng} />
+                <FloatingCards t={t} lng={lng} />
+              </div>
             </Reveal>
           </div>
         </section>
@@ -161,10 +168,10 @@ export async function LandingPage() {
             <div className="marquee-track gap-4">
               {[0, 1].map((copy) => (
                 <div key={copy} className="flex gap-4 pe-4" aria-hidden={copy === 1}>
-                  <WalletChip name={t("mock.wallets.bkash")} color={WALLET_COLORS.bkash} />
-                  <WalletChip name={t("mock.wallets.nagad")} color={WALLET_COLORS.nagad} />
-                  <WalletChip name={t("mock.wallets.rocket")} color={WALLET_COLORS.rocket} />
-                  <WalletChip name="Upay" color={WALLET_COLORS.upay} />
+                  <WalletChip name={t("mock.wallets.bkash")} color={WALLET_COLORS.bkash} brand="bkash" />
+                  <WalletChip name={t("mock.wallets.nagad")} color={WALLET_COLORS.nagad} brand="nagad" />
+                  <WalletChip name={t("mock.wallets.rocket")} color={WALLET_COLORS.rocket} brand="rocket" />
+                  <WalletChip name="Upay" color={WALLET_COLORS.upay} brand="upay" />
                   <WalletChip name={t("strip.bank")} color="#0e7490" />
                   <WalletChip name={t("mock.wallets.cash")} color="#059669" />
                   <WalletChip name={t("strip.savings")} color="#b45309" />
@@ -270,7 +277,8 @@ export async function LandingPage() {
         </section>
 
         {/* ------------------------------------------------------------ security */}
-        <section id="security" className="aurora grain scroll-mt-16 overflow-hidden py-20 lg:py-28">
+        <section id="security" data-glow className="aurora grain scroll-mt-16 overflow-hidden py-20 lg:py-28">
+          <div className="cursor-glow" aria-hidden="true" />
           <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-[0.8fr_1.2fr]">
             <Reveal className="space-y-5 text-center lg:text-start">
               <div className="relative mx-auto grid size-28 place-items-center lg:mx-0">
@@ -329,15 +337,20 @@ export async function LandingPage() {
           <Reveal className="aurora grain relative overflow-hidden rounded-[2rem] px-6 py-16 text-center sm:px-12 sm:py-20">
             <div className="blob aurora-drift -end-10 -top-16 size-64 bg-[var(--hue-gold)] opacity-40" aria-hidden="true" />
             <div className="blob -bottom-20 -start-10 size-64 bg-[var(--hue-rose)] opacity-35" style={{ animationDelay: "-8s" }} aria-hidden="true" />
-            <div className="float absolute start-[6%] top-[18%] hidden -rotate-12 lg:block" style={{ "--r": "-12deg", "--t": "8s" } as React.CSSProperties} aria-hidden="true">
-              <WalletChip name={t("mock.wallets.bkash")} color={WALLET_COLORS.bkash} />
-            </div>
-            <div className="float absolute end-[7%] top-[24%] hidden rotate-6 lg:block" style={{ "--r": "6deg", "--t": "9s", "--d": "-3s" } as React.CSSProperties} aria-hidden="true">
-              <WalletChip name={t("mock.wallets.nagad")} color={WALLET_COLORS.nagad} />
-            </div>
-            <div className="float absolute bottom-[16%] start-[12%] hidden rotate-3 lg:block" style={{ "--r": "3deg", "--t": "7s", "--d": "-5s" } as React.CSSProperties} aria-hidden="true">
-              <WalletChip name={t("mock.wallets.rocket")} color={WALLET_COLORS.rocket} />
-            </div>
+            {(
+              [
+                ["bkash", "start-[7%] top-[16%]", "-10deg", "8s", "0s"],
+                ["nagad", "end-[8%] top-[20%]", "8deg", "9s", "-3s"],
+                ["rocket", "bottom-[14%] start-[13%]", "6deg", "7s", "-5s"],
+                ["upay", "bottom-[18%] end-[14%]", "-6deg", "8.5s", "-2s"],
+              ] as [BrandKey, string, string, string, string][]
+            ).map(([b, pos, r, dur, d]) => (
+              <div key={b} className={`float absolute hidden ${pos} lg:block`} style={{ "--r": r, "--t": dur, "--d": d, transform: `rotate(${r})` } as React.CSSProperties} aria-hidden="true">
+                <span className="block rounded-[1.35rem] bg-white/10 p-1.5 shadow-[0_20px_40px_-18px_rgb(0_0_0/0.6)] ring-1 ring-white/20 backdrop-blur-md">
+                  <BrandLogo brand={b} alt="" className="size-14 !rounded-2xl" />
+                </span>
+              </div>
+            ))}
             <div className="relative space-y-6">
               <h2 className="font-display mx-auto max-w-2xl text-balance text-3xl font-extrabold sm:text-5xl">{t("cta.title")}</h2>
               <p className="mx-auto max-w-lg text-white/70 sm:text-lg">{t("cta.body")}</p>

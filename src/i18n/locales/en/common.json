@@ -64,7 +64,8 @@
     "year": "This year",
     "custom": "Custom range",
     "from": "From",
-    "to": "To"
+    "to": "To",
+    "pickDate": "Pick a date"
   },
   "theme": {
     "light": "Light",
@@ -95,5 +96,20 @@
     "pageTitle": "We couldn’t load this page",
     "pageBody": "This is on our side. Try again, or sign in again if it keeps happening. Your data is safe.",
     "signInAgain": "Sign in again"
+  },
+  "appFooter": {
+    "version": "Version {{version}}",
+    "built": "Built {{date}}",
+    "contact": "Contact"
+  },
+  "table": {
+    "pagination": "Pagination",
+    "showing": "Showing {{from}}–{{to}} of {{total}}",
+    "rowsPerPage": "Rows per page",
+    "pageOf": "Page {{page}} of {{pages}}",
+    "first": "First page",
+    "previous": "Previous page",
+    "next": "Next page",
+    "last": "Last page"
   }
 }

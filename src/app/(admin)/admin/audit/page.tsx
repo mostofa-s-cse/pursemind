@@ -2,13 +2,16 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { NativeSelect } from "@/components/ui/native-select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { listAudit } from "@/features/admin/data";
+import { DataTablePagination } from "@/components/shared/data-table-pagination";
+import { pageAudit } from "@/features/admin/data";
 import { formatDateTime } from "@/features/admin/format";
 import { AUDIT_ACTIONS, auditSearchSchema } from "@/features/admin/schemas";
 import { requireSupport } from "@/lib/admin/guard";
+import { clampPage } from "@/lib/schemas/pagination";
+import { redirect } from "next/navigation";
 import { parseSearch } from "@/lib/schemas/search";
+import { AppSelect } from "@/components/shared/app-select";
 
 export const metadata: Metadata = { title: "Audit log" };
 
@@ -24,16 +27,13 @@ function detail(meta: Record<string, unknown>): string {
 
 export default async function AdminAuditPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const { supabase } = await requireSupport();
-  const { action, user, after } = parseSearch(auditSearchSchema, await searchParams);
-  const { rows, next } = await listAudit(supabase, { action, user, after });
-  const href = (cursor?: number | null) => {
-    const p = new URLSearchParams();
-    if (action) p.set("action", action);
-    if (user) p.set("user", user);
-    if (cursor) p.set("after", String(cursor));
-    const s = p.toString();
-    return s ? `/admin/audit?${s}` : "/admin/audit";
-  };
+  const { action, user, page, size } = parseSearch(auditSearchSchema, await searchParams);
+  const { rows, total } = await pageAudit(supabase, { action, user, page, size });
+  const last = clampPage(page, size, total);
+  if (total > 0 && page !== last) {
+    const qs = new URLSearchParams({ ...(action ? { action } : {}), ...(user ? { user } : {}), ...(size !== 25 ? { size: String(size) } : {}), page: String(last) });
+    redirect(`/admin/audit?${qs}`);
+  }
 
   return (
     <div className="space-y-5">
@@ -47,14 +47,14 @@ export default async function AdminAuditPage({ searchParams }: { searchParams: P
           <label htmlFor="audit-action" className="text-sm font-medium">
             Action
           </label>
-          <NativeSelect id="audit-action" name="action" defaultValue={action ?? ""} className="min-w-52">
+          <AppSelect id="audit-action" name="action" defaultValue={action ?? ""} className="min-w-52">
             <option value="">All except user views</option>
             {AUDIT_ACTIONS.map((a) => (
               <option key={a} value={a}>
                 {label(a)}
               </option>
             ))}
-          </NativeSelect>
+          </AppSelect>
         </div>
         {user && <input type="hidden" name="user" value={user} />}
         <Button type="submit" size="lg" className="h-10">
@@ -126,11 +126,7 @@ export default async function AdminAuditPage({ searchParams }: { searchParams: P
         </div>
       </Card>
 
-      {next && (
-        <Button variant="outline" size="lg" nativeButton={false} render={<Link href={href(next)} />}>
-          Older entries
-        </Button>
-      )}
+      {total > 0 && <DataTablePagination page={page} size={size} total={total} />}
     </div>
   );
 }

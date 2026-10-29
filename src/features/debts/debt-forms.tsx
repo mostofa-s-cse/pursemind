@@ -9,13 +9,13 @@ import { HandCoinsIcon, Loader2Icon, PencilIcon, PlusIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { NativeSelect } from "@/components/ui/native-select";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Field, MoneyInput } from "@/components/shared/form";
 import { today } from "@/lib/dates";
 import type { Account, Debt } from "@/types/domain";
 import { recordPayment, saveDebt } from "./actions";
 import { debtSchema, paymentSchema, type DebtFormInput, type DebtValues, type PaymentFormInput, type PaymentValues } from "./schemas";
+import { FormSelect, FormDate } from "@/components/shared/form-controls";
 
 export function DebtFormButton({ debt, edit }: { debt?: Debt; edit?: boolean }) {
   const { t } = useT("finance");
@@ -48,7 +48,7 @@ function DebtForm({ debt, onDone }: { debt?: Debt; onDone: () => void }) {
       notes: debt?.notes ?? "",
     },
   });
-  const { register, setError, getValues, handleSubmit, formState: { errors } } = form;
+  const { register, control, setError, getValues, handleSubmit, formState: { errors } } = form;
 
   const submit = () =>
     startTransition(async () => {
@@ -68,10 +68,10 @@ function DebtForm({ debt, onDone }: { debt?: Debt; onDone: () => void }) {
         <DialogDescription>{t("debts.formHint")}</DialogDescription>
       </DialogHeader>
       <Field id="debt-dir" label={t("debts.direction")}>
-        <NativeSelect id="debt-dir" {...register("direction")}>
-          <option value="lent">{t("debts.lent")}</option>
-          <option value="borrowed">{t("debts.borrowed")}</option>
-        </NativeSelect>
+        <FormSelect control={control} name="direction" id="debt-dir">
+            <option value="lent">{t("debts.lent")}</option>
+            <option value="borrowed">{t("debts.borrowed")}</option>
+        </FormSelect>
       </Field>
       <Field id="debt-person" label={t("debts.person")} error={errors.personName?.message}>
         <Input id="debt-person" className="h-10" autoFocus maxLength={80} {...register("personName")} />
@@ -81,7 +81,7 @@ function DebtForm({ debt, onDone }: { debt?: Debt; onDone: () => void }) {
           <MoneyInput id="debt-amount" aria-invalid={!!errors.principal} {...register("principal")} />
         </Field>
         <Field id="debt-due" label={t("debts.dueDate")} optional>
-          <Input id="debt-due" type="date" className="h-10" {...register("dueDate")} />
+          <FormDate control={control} name="dueDate" id="debt-due" clearable />
         </Field>
       </div>
       <Field id="debt-notes" label={t("transactions.notes")} optional>
@@ -124,7 +124,7 @@ function PaymentForm({ debt, accounts, onDone }: { debt: Debt; accounts: Account
     resolver: zodResolver(paymentSchema),
     defaultValues: { debtId: debt.id, amount: "", accountId: "", date: today() },
   });
-  const { register, setError, getValues, handleSubmit, formState: { errors } } = form;
+  const { register, control, setError, getValues, handleSubmit, formState: { errors } } = form;
 
   const submit = () =>
     startTransition(async () => {
@@ -147,13 +147,13 @@ function PaymentForm({ debt, accounts, onDone }: { debt: Debt; accounts: Account
         <MoneyInput id="pay-amount" autoFocus aria-invalid={!!errors.amount} {...register("amount")} />
       </Field>
       <Field id="pay-account" label={t("debts.account")} hint={t("debts.accountHint")} optional>
-        <NativeSelect id="pay-account" {...register("accountId")}>
-          <option value="">{t("debts.noAccount")}</option>
-          {accounts.map((a) => (<option key={a.id} value={a.id}>{a.name}</option>))}
-        </NativeSelect>
+        <FormSelect control={control} name="accountId" id="pay-account">
+            <option value="">{t("debts.noAccount")}</option>
+            {accounts.map((a) => (<option key={a.id} value={a.id}>{a.name}</option>))}
+        </FormSelect>
       </Field>
       <Field id="pay-date" label={t("transactions.date")} error={errors.date?.message}>
-        <Input id="pay-date" type="date" className="h-10" {...register("date")} />
+        <FormDate control={control} name="date" id="pay-date" />
       </Field>
       <DialogFooter>
         <Button type="button" variant="outline" size="lg" onClick={onDone}>{tc("actions.cancel")}</Button>

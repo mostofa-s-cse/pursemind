@@ -2,6 +2,7 @@ import "server-only";
 import { decodeCursor, encodeCursor, type CursorRow } from "@/lib/pagination/cursor";
 import { requireUser } from "./session";
 import type { TransactionWithRefs } from "@/types/domain";
+import { pageRange } from "@/lib/schemas/pagination";
 
 export type TxFilters = {
   q?: string;
@@ -65,6 +66,35 @@ export async function listTransactions(f: TxFilters = {}) {
     nextCursor: hasMore ? encodeCursor(sort, rows[rows.length - 1] as unknown as CursorRow) : null,
     pageSize,
   };
+}
+
+/**
+ * One numbered page for the transactions table: same filters and sort as listTransactions, plus the total so the
+ * table can show "x–y of n" and jump to any page. Only the rows on screen are fetched.
+ */
+export async function pageTransactions(f: Omit<TxFilters, "after" | "pageSize"> & { page: number; size: number }): Promise<{ rows: TransactionWithRefs[]; total: number }> {
+  const { supabase } = await requireUser();
+  const sort = f.sort === "amount" ? "amount" : "date";
+  const ascending = f.dir === "asc";
+
+  let q = supabase.from("transactions").select(TX_SELECT, { count: "exact" });
+  if (f.account) q = q.eq("account_id", f.account);
+  if (f.category) q = q.eq("category_id", f.category);
+  if (f.type) q = q.eq("type", f.type);
+  if (f.from) q = q.gte("transaction_date", f.from);
+  if (f.to) q = q.lte("transaction_date", f.to);
+  const term = f.q ? safeSearch(f.q) : "";
+  if (term) q = q.or(`description.ilike.%${term}%,notes.ilike.%${term}%`);
+  q = sort === "amount"
+    ? q.order("amount", { ascending }).order("id", { ascending })
+    : q.order("transaction_date", { ascending }).order("created_at", { ascending }).order("id", { ascending });
+
+  const { from, to } = pageRange(f.page, f.size);
+  const { data, count, error } = await q.range(from, to);
+  if (!error) return { rows: (data ?? []) as unknown as TransactionWithRefs[], total: count ?? 0 };
+  // A page past the last row is an error in PostgREST (no count either); return the total so the caller can clamp.
+  if (error.code !== "PGRST103") throw error;
+  return { rows: [], total: (await pageTransactions({ ...f, page: 1, size: f.size })).total };
 }
 
 export async function getTransaction(id: string): Promise<TransactionWithRefs | null> {

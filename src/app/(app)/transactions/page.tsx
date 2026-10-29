@@ -3,13 +3,15 @@ import { ReceiptTextIcon } from "lucide-react";
 import { getT } from "@/i18n/server";
 import { EmptyState } from "@/components/shared/empty-state";
 import { PageHeader } from "@/components/shared/page-header";
-import { CursorPager } from "@/components/shared/pagination";
+import { DataTablePagination } from "@/components/shared/data-table-pagination";
 import { AddTransactionButton } from "@/features/transactions/add-button";
 import { TransactionFilters } from "@/features/transactions/filters";
 import { TransactionList } from "@/features/transactions/transaction-list";
 import { listAccounts } from "@/lib/data/accounts";
 import { listCategories } from "@/lib/data/categories";
-import { listTransactions } from "@/lib/data/transactions";
+import { pageTransactions } from "@/lib/data/transactions";
+import { clampPage } from "@/lib/schemas/pagination";
+import { redirect } from "next/navigation";
 import { formatNumber } from "@/lib/money";
 import { parseSearch, transactionsSearchSchema } from "@/lib/schemas/search";
 
@@ -24,7 +26,7 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
   const [accounts, categories, result] = await Promise.all([
     listAccounts({ includeInactive: true }),
     listCategories(),
-    listTransactions({
+    pageTransactions({
       q: sp.q,
       account: sp.account,
       category: sp.category,
@@ -33,9 +35,18 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
       to: sp.to,
       sort: sp.sort,
       dir: sp.dir,
-      after: sp.after,
+      page: sp.page,
+      size: sp.size,
     }),
   ]);
+
+  // A page past the end (rows deleted, old bookmark) goes to the last page that exists.
+  const lastPage = clampPage(sp.page, sp.size, result.total);
+  if (result.total > 0 && sp.page !== lastPage) {
+    const qs = new URLSearchParams(Object.entries(sp).filter(([k, v]) => typeof v === "string" || (k === "size" && v !== 25)).map(([k, v]) => [k, String(v)]));
+    qs.set("page", String(lastPage));
+    redirect(`/transactions?${qs}`);
+  }
 
   const filtered = (["q", "account", "category", "type", "from", "to"] as const).some((k) => sp[k]);
 
@@ -43,7 +54,7 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
     <div className="space-y-5">
       <PageHeader
         title={t("transactions.title")}
-        description={t("transactions.showing", { count: result.rows.length, formatted: formatNumber(result.rows.length, lng, 0) })}
+        description={t("transactions.showing", { count: result.total, formatted: formatNumber(result.total, lng, 0) })}
         actions={<AddTransactionButton />}
       />
       <TransactionFilters accounts={accounts} categories={categories} locale={lng} />
@@ -58,7 +69,7 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
       ) : (
         <>
           <TransactionList rows={result.rows} locale={lng} />
-          <CursorPager nextCursor={result.nextCursor} isFirstPage={!sp.after} searchParams={Object.fromEntries(Object.entries(sp).filter(([, v]) => typeof v === "string")) as Record<string, string>} basePath="/transactions" />
+          <DataTablePagination page={sp.page} size={sp.size} total={result.total} />
         </>
       )}
     </div>

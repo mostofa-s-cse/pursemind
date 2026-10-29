@@ -8,7 +8,6 @@ import { useT } from "next-i18next/client";
 import { ArrowLeftRightIcon, Loader2Icon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { NativeSelect } from "@/components/ui/native-select";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Field, MoneyInput } from "@/components/shared/form";
 import { formatMoney, normalizeNumberInput, toPaisa } from "@/lib/money";
@@ -16,6 +15,7 @@ import { today } from "@/lib/dates";
 import type { Account } from "@/types/domain";
 import { createTransfer } from "./actions";
 import { transferSchema, type TransferFormInput, type TransferValues } from "./schemas";
+import { FormSelect, FormDate } from "@/components/shared/form-controls";
 
 export function TransferFormButton({ accounts, locale }: { accounts: Account[]; locale: string }) {
   const { t } = useT("finance");
@@ -52,7 +52,7 @@ function TransferForm({ accounts, locale, onDone }: { accounts: Account[]; local
       requestId: crypto.randomUUID(),
     },
   });
-  const { register, watch, setError, getValues, handleSubmit, formState: { errors } } = form;
+  const { register, control, watch, setError, getValues, handleSubmit, formState: { errors } } = form;
 
   const from = accounts.find((a) => a.id === watch("fromAccountId"));
   const amount = toPaisa(normalizeNumberInput(watch("amount") || "0"));
@@ -79,22 +79,22 @@ function TransferForm({ accounts, locale, onDone }: { accounts: Account[]; local
 
       <div className="grid gap-4 sm:grid-cols-2">
         <Field id="tr-from" label={t("transfers.from")} error={errors.fromAccountId?.message}>
-          <NativeSelect id="tr-from" {...register("fromAccountId")}>
-            {accounts.map((a) => (
-              <option key={a.id} value={a.id}>
-                {a.name} — {formatMoney(a.current_balance, locale)}
-              </option>
-            ))}
-          </NativeSelect>
+          <FormSelect control={control} name="fromAccountId" id="tr-from">
+              {accounts.map((a) => (
+                <option key={a.id} value={a.id}>
+                  {a.name} — {formatMoney(a.current_balance, locale)}
+                </option>
+              ))}
+          </FormSelect>
         </Field>
         <Field id="tr-to" label={t("transfers.to")} error={errors.toAccountId?.message}>
-          <NativeSelect id="tr-to" aria-invalid={!!errors.toAccountId} {...register("toAccountId")}>
-            {accounts.map((a) => (
-              <option key={a.id} value={a.id}>
-                {a.name} — {formatMoney(a.current_balance, locale)}
-              </option>
-            ))}
-          </NativeSelect>
+          <FormSelect control={control} name="toAccountId" id="tr-to" aria-invalid={!!errors.toAccountId}>
+              {accounts.map((a) => (
+                <option key={a.id} value={a.id}>
+                  {a.name} — {formatMoney(a.current_balance, locale)}
+                </option>
+              ))}
+          </FormSelect>
         </Field>
       </div>
 
@@ -115,7 +115,7 @@ function TransferForm({ accounts, locale, onDone }: { accounts: Account[]; local
 
       <div className="grid gap-4 sm:grid-cols-2">
         <Field id="tr-date" label={t("transfers.date")} error={errors.date?.message}>
-          <Input id="tr-date" type="date" className="h-10" {...register("date")} />
+          <FormDate control={control} name="date" id="tr-date" />
         </Field>
         <Field id="tr-desc" label={t("transfers.description")} error={errors.description?.message} optional>
           <Input id="tr-desc" className="h-10" maxLength={200} {...register("description")} />

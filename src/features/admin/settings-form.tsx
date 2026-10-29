@@ -8,11 +8,11 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { NativeSelect } from "@/components/ui/native-select";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { saveSetting } from "./actions";
 import type { SettingKey } from "./settings-schemas";
+import { AppSelect } from "@/components/shared/app-select";
 
 /** What the page hands each card: the current values as the form edits them (strings and booleans), plus who changed it last. */
 export type SettingsFormState = {
@@ -163,14 +163,14 @@ export function SettingsForm({ initial, meta }: { initial: SettingsFormState; me
   const errorsFor = (k: SettingKey) => ({ errors: e[k], setErrors: (v: Record<string, string>) => setE((s) => ({ ...s, [k]: v })) });
 
   return (
-    <div className="grid gap-4 xl:grid-cols-2">
+    <div className="grid gap-4 @4xl/main:grid-cols-2">
       <SettingCard settingKey="signup_policy" title="Sign-ups" description="Who is allowed to create an account." meta={meta.signup_policy} value={signup} {...errorsFor("signup_policy")}>
         <Field id="signup-mode" label="Policy" hint={MODE_HINT[signup.mode]}>
-          <NativeSelect id="signup-mode" value={signup.mode} onChange={(ev) => setSignup({ ...signup, mode: ev.target.value as typeof signup.mode })}>
+          <AppSelect id="signup-mode" value={signup.mode} onValueChange={(v) => setSignup({ ...signup, mode: v as typeof signup.mode })}>
             <option value="open">Open</option>
             <option value="domains">Only listed email domains</option>
             <option value="closed">Closed</option>
-          </NativeSelect>
+          </AppSelect>
         </Field>
         <Field id="signup-domains" label="Allowed domains" hint="One per line, for example example.com. Used only with the domain policy." error={e.signup_policy["value.domains"]}>
           <Textarea id="signup-domains" rows={3} value={signup.domains} onChange={(ev) => setSignup({ ...signup, domains: ev.target.value })} aria-invalid={!!e.signup_policy["value.domains"]} />
@@ -249,10 +249,10 @@ export function SettingsForm({ initial, meta }: { initial: SettingsFormState; me
       <SettingCard settingKey="announcement" title="Announcement banner" description="A line shown at the top of every page." meta={meta.announcement} value={ann} {...errorsFor("announcement")}>
         <SwitchRow id="a-on" label="Show the banner" checked={ann.enabled} onChange={(v) => setAnn({ ...ann, enabled: v })} />
         <Field id="a-level" label="Style">
-          <NativeSelect id="a-level" value={ann.level} onChange={(ev) => setAnn({ ...ann, level: ev.target.value as typeof ann.level })}>
+          <AppSelect id="a-level" value={ann.level} onValueChange={(v) => setAnn({ ...ann, level: v as typeof ann.level })}>
             <option value="info">Information</option>
             <option value="warning">Warning</option>
-          </NativeSelect>
+          </AppSelect>
         </Field>
         <Field id="a-en" label="Text (English)" error={e.announcement["value.text_en"]}>
           <Textarea id="a-en" rows={2} maxLength={300} value={ann.text_en} onChange={(ev) => setAnn({ ...ann, text_en: ev.target.value })} />

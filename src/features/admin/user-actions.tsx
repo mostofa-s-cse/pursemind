@@ -8,11 +8,11 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { NativeSelect } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
 import { ROLES } from "@/lib/admin/roles";
 import type { ActionResult } from "@/types/domain";
 import { changeUserRole, deleteUser, signOutUser, suspendUser, unsuspendUser } from "./actions";
+import { AppSelect } from "@/components/shared/app-select";
 
 type Target = { id: string; email: string; role: "user" | "support" | "admin"; suspended: boolean };
 type Kind = "signout" | "role" | "suspend" | "unsuspend" | "delete";
@@ -130,9 +130,9 @@ export function UserActions({ target, isAdmin, isSelf }: { target: Target; isAdm
                 <DialogDescription>Admins can manage users and platform settings. Support can look users up and sign them out. Neither can see financial records.</DialogDescription>
               </DialogHeader>
               <FormField id="role" label="Role" error={errors.role}>
-                <NativeSelect id="role" value={role} onChange={(e) => setRole(e.target.value as Target["role"])}>
+                <AppSelect id="role" value={role} onValueChange={(v) => setRole(v as Target["role"])}>
                   {ROLES.map((r) => <option key={r} value={r}>{r[0].toUpperCase() + r.slice(1)}</option>)}
-                </NativeSelect>
+                </AppSelect>
               </FormField>
               <FormField id="role-password" label="Your password" error={errors.password}>
                 <Input id="role-password" type="password" autoComplete="current-password" className="h-10" value={password} onChange={(e) => setPassword(e.target.value)} aria-invalid={!!errors.password} />

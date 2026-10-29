@@ -119,9 +119,6 @@ begin
   insert into public.debts (user_id, person_name, direction, principal, paid_amount)
     values (u, 'Nusrat', 'lent', 2000 * p_scale, 2000 * p_scale);
 
-  insert into public.notifications (user_id, type, title, body, link) values
-    (u, 'system', 'Welcome to Hisabai', 'This is demo data for local testing.', null),
-    (u, 'debt_due', 'Karim bhai: payment is overdue', 'You owe 8,000 since 3 days ago.', '/debts');
 
   raise notice 'seeded %', p_email;
 end;

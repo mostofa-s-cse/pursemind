@@ -313,6 +313,17 @@
     "billDue": "{{name}} ({{amount}}) is due on {{date}}.",
     "debtDueLent": "{{name}} is due to pay you back on {{date}}.",
     "debtDueBorrowed": "You’re due to pay {{name}} back on {{date}}.",
-    "goalReached": "You reached your goal: {{name}}!"
+    "goalReached": "You reached your goal: {{name}}!",
+    "seeAll": "See all notifications",
+    "all": "All",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "earlier": "Earlier",
+    "loadingMore": "Loading more…",
+    "end": "That’s everything.",
+    "loadError": "Could not load notifications.",
+    "retry": "Try again",
+    "newCount": "{{count}} new",
+    "emptyUnread": "No unread notifications"
   }
 }

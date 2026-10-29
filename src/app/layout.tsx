@@ -3,7 +3,7 @@ import { headers } from "next/headers";
 import { Geist_Mono, Hind_Siliguri, IBM_Plex_Sans, Plus_Jakarta_Sans } from "next/font/google";
 import { I18nProvider } from "next-i18next/client";
 import { ThemeProvider } from "next-themes";
-import { Toaster } from "sonner";
+import { AppToaster } from "@/components/app-toaster";
 import { SiteBanner } from "@/components/layout/site-banner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { getResources, getT } from "@/i18n/server";
@@ -62,7 +62,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               <SiteBanner locale={lng} />
               {children}
             </TooltipProvider>
-            <Toaster position="top-center" richColors closeButton />
+            <AppToaster />
           </ThemeProvider>
         </body>
       </html>

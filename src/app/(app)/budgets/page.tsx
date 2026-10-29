@@ -88,7 +88,7 @@ export default async function BudgetsPage({ searchParams }: { searchParams: Prom
         />
       ) : (
         <>
-          <div className="grid gap-3 sm:grid-cols-3 sm:gap-4">
+          <div className="grid gap-3 @xl/main:grid-cols-3 sm:gap-4">
             {[
               [t("budgets.budget"), total, "neutral"],
               [t("budgets.spent"), spent, "expense"],
@@ -103,7 +103,7 @@ export default async function BudgetsPage({ searchParams }: { searchParams: Prom
             ))}
           </div>
 
-          <ul className="grid gap-4 md:grid-cols-2">
+          <ul className="grid gap-4 @2xl/main:grid-cols-2">
             {usage.map((u) => (
               <li key={u.budget.id} className="space-y-4 rounded-2xl border bg-card p-4 sm:p-5">
                 <div className="flex items-center justify-between gap-3">

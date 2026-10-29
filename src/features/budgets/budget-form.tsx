@@ -7,12 +7,12 @@ import { toast } from "sonner";
 import { useT } from "next-i18next/client";
 import { CopyIcon, Loader2Icon, PlusIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { NativeSelect } from "@/components/ui/native-select";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Field, MoneyInput } from "@/components/shared/form";
 import type { Category } from "@/types/domain";
 import { copyBudgets, saveBudget } from "./actions";
 import { budgetSchema, type BudgetFormInput, type BudgetValues } from "./schemas";
+import { FormSelect } from "@/components/shared/form-controls";
 
 export function BudgetFormButton({
   categories,
@@ -72,7 +72,7 @@ function BudgetForm({
     resolver: zodResolver(budgetSchema),
     defaultValues: { categoryId: editing?.categoryId ?? "", month, amount: editing ? String(editing.amount) : "" },
   });
-  const { register, setError, getValues, handleSubmit, formState: { errors } } = form;
+  const { register, control, setError, getValues, handleSubmit, formState: { errors } } = form;
 
   const submit = () =>
     startTransition(async () => {
@@ -92,16 +92,16 @@ function BudgetForm({
         <DialogDescription>{t("budgets.formHint")}</DialogDescription>
       </DialogHeader>
       <Field id="bd-category" label={t("transactions.category")} error={errors.categoryId?.message}>
-        <NativeSelect id="bd-category" disabled={!!editing} aria-invalid={!!errors.categoryId} {...register("categoryId")}>
-          <option value="" disabled>
-            {t("budgets.selectCategory")}
-          </option>
-          {expense.map((c) => (
-            <option key={c.id} value={c.id}>
-              {locale === "bn" && c.name_bn ? c.name_bn : c.name}
+        <FormSelect control={control} name="categoryId" id="bd-category" disabled={!!editing} aria-invalid={!!errors.categoryId}>
+            <option value="" disabled>
+              {t("budgets.selectCategory")}
             </option>
-          ))}
-        </NativeSelect>
+            {expense.map((c) => (
+              <option key={c.id} value={c.id}>
+                {locale === "bn" && c.name_bn ? c.name_bn : c.name}
+              </option>
+            ))}
+        </FormSelect>
       </Field>
       <Field id="bd-amount" label={t("budgets.amount")} error={errors.amount?.message}>
         <MoneyInput id="bd-amount" autoFocus aria-invalid={!!errors.amount} {...register("amount")} />

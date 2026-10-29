@@ -78,7 +78,7 @@ export function ForgotPasswordForm() {
           {t(formError)}
         </p>
       )}
-      <Button type="submit" variant="gradient" size="lg" className="h-11 w-full rounded-xl text-sm" disabled={pending || (needsToken && !token)}>
+      <Button type="submit" size="lg" className="h-11 w-full rounded-xl text-sm font-semibold shadow-[0_1px_0_0_oklch(1_0_0/0.25)_inset,0_8px_20px_-10px_var(--primary)]" disabled={pending || (needsToken && !token)}>
         {pending && <Loader2Icon className="size-4 animate-spin" aria-hidden="true" />}
         {t("forgot.submit")}
       </Button>
@@ -148,7 +148,7 @@ export function ResetPasswordForm() {
           )}
         </p>
       )}
-      <Button type="submit" variant="gradient" size="lg" className="h-11 w-full rounded-xl text-sm" disabled={pending}>
+      <Button type="submit" size="lg" className="h-11 w-full rounded-xl text-sm font-semibold shadow-[0_1px_0_0_oklch(1_0_0/0.25)_inset,0_8px_20px_-10px_var(--primary)]" disabled={pending}>
         {pending && <Loader2Icon className="size-4 animate-spin" aria-hidden="true" />}
         {t("reset.submit")}
       </Button>

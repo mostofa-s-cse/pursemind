@@ -25,7 +25,7 @@ export default async function SettingsPage() {
   return (
     <div className="space-y-6">
       <PageHeader title={t("title")} description={t("subtitle")} />
-      <div className="grid gap-4 xl:grid-cols-2">
+      <div className="grid gap-4 @4xl/main:grid-cols-2">
         <Panel title={t("profile.title")}>
           <p className="mb-4 text-sm text-muted-foreground">{user.email}</p>
           <ProfileForm name={profile?.full_name ?? ""} locale={profile?.locale ?? lng} />

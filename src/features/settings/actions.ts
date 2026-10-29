@@ -1,6 +1,7 @@
 "use server";
 
 import { idSchema } from "@/lib/schemas/common";
+import { ICON_NAMES } from "@/components/icon";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { createHash } from "node:crypto";
@@ -53,6 +54,7 @@ const categorySchema = z.object({
   nameBn: z.string().trim().max(60, "validation.tooLong").optional().transform((v) => v || null),
   kind: z.enum(["income", "expense"]),
   color: z.string().regex(/^#[0-9a-fA-F]{6}$/, "validation.colorInvalid"),
+  icon: z.enum(ICON_NAMES as [string, ...string[]]).catch("tag"),
 });
 
 export async function addCategory(input: unknown): Promise<ActionResult> {
@@ -65,7 +67,7 @@ export async function addCategory(input: unknown): Promise<ActionResult> {
     name_bn: parsed.data.nameBn,
     kind: parsed.data.kind,
     color: parsed.data.color,
-    icon: "tag",
+    icon: parsed.data.icon,
     is_default: false,
   });
   if (error) return { ok: false, error: "errors.generic" };

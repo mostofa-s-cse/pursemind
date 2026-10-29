@@ -1,6 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/types/database";
+import { pageRange } from "@/lib/schemas/pagination";
 import { decodeCursor, encodeCursor } from "./schemas";
 
 type Client = SupabaseClient<Database>;
@@ -42,6 +43,19 @@ export async function listAudit(supabase: Client, { action, user, after }: { act
   const rows = (data ?? []) as AuditRow[];
   const page = rows.slice(0, AUDIT_PAGE_SIZE);
   return { rows: page, next: rows.length > AUDIT_PAGE_SIZE ? (page.at(-1)?.id ?? null) : null };
+}
+
+/** Numbered page of the audit log with the total, for the data table. Same filters as listAudit. */
+export async function pageAudit(supabase: Client, { action, user, page, size }: { action?: string; user?: string; page: number; size: number }): Promise<{ rows: AuditRow[]; total: number }> {
+  let q = supabase.from("admin_audit_log").select("id, actor_id, action, target_user_id, ip, meta, created_at", { count: "exact" }).order("id", { ascending: false });
+  if (action) q = q.eq("action", action);
+  else q = q.neq("action", "user_viewed");
+  if (user) q = q.or(`target_user_id.eq.${user},actor_id.eq.${user}`);
+  const { from, to } = pageRange(page, size);
+  const { data, count, error } = await q.range(from, to);
+  if (!error) return { rows: (data ?? []) as AuditRow[], total: count ?? 0 };
+  if (error.code !== "PGRST103") throw new Error("Could not load the audit log");
+  return { rows: [] as AuditRow[], total: page > 1 ? (await pageAudit(supabase, { action, user, page: 1, size })).total : 0 };
 }
 
 export type AdminUserDetail = {

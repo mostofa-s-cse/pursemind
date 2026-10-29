@@ -9,7 +9,6 @@ import { Loader2Icon, PaperclipIcon, SparklesIcon, XIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { NativeSelect } from "@/components/ui/native-select";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Field, MoneyInput, Segmented } from "@/components/shared/form";
 import { createClient } from "@/lib/supabase/client";
@@ -17,6 +16,8 @@ import { today } from "@/lib/dates";
 import type { Account, Category, Transaction } from "@/types/domain";
 import { saveTransaction } from "./actions";
 import { transactionSchema, type TransactionFormInput, type TransactionValues } from "./schemas";
+import { AppSelect } from "@/components/shared/app-select";
+import { FormSelect, FormDate } from "@/components/shared/form-controls";
 
 type Defaults = Partial<Pick<TransactionFormInput, "type" | "accountId" | "categoryId" | "date" | "description">>;
 
@@ -253,22 +254,22 @@ function TransactionForm({
           <MoneyInput id="tx-amount" aria-invalid={!!errors.amount} autoFocus {...register("amount")} />
         </Field>
         <Field id="tx-date" label={t("transactions.date")} error={errors.date?.message}>
-          <Input id="tx-date" type="date" className="h-10" {...register("date")} />
+          <FormDate control={control} name="date" id="tx-date" />
         </Field>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <Field id="tx-account" label={t("transactions.account")} error={errors.accountId?.message}>
-          <NativeSelect id="tx-account" aria-invalid={!!errors.accountId} {...register("accountId")}>
-            <option value="" disabled>
-              {t("transactions.selectAccount")}
-            </option>
-            {accountOptions.map((a) => (
-              <option key={a.id} value={a.id}>
-                {a.name}
+          <FormSelect control={control} name="accountId" id="tx-account" aria-invalid={!!errors.accountId}>
+              <option value="" disabled>
+                {t("transactions.selectAccount")}
               </option>
-            ))}
-          </NativeSelect>
+              {accountOptions.map((a) => (
+                <option key={a.id} value={a.id}>
+                  {a.name}
+                </option>
+              ))}
+          </FormSelect>
         </Field>
 
         {type === "adjustment" ? (
@@ -277,27 +278,27 @@ function TransactionForm({
               control={control}
               name="isOutflow"
               render={({ field }) => (
-                <NativeSelect
+                <AppSelect
                   id="tx-direction"
                   value={field.value ? "out" : "in"}
-                  onChange={(e) => field.onChange(e.target.value === "out")}
+                  onValueChange={(v) => field.onChange(v === "out")}
                 >
                   <option value="in">{t("transactions.adjustIn")}</option>
                   <option value="out">{t("transactions.adjustOut")}</option>
-                </NativeSelect>
+                </AppSelect>
               )}
             />
           </Field>
         ) : (
           <Field id="tx-category" label={t("transactions.category")} error={errors.categoryId?.message} optional>
-            <NativeSelect id="tx-category" {...register("categoryId")}>
-              <option value="">{t("transactions.noCategory")}</option>
-              {visibleCategories.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {label(c)}
-                </option>
-              ))}
-            </NativeSelect>
+            <FormSelect control={control} name="categoryId" id="tx-category">
+                <option value="">{t("transactions.noCategory")}</option>
+                {visibleCategories.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {label(c)}
+                  </option>
+                ))}
+            </FormSelect>
           </Field>
         )}
       </div>

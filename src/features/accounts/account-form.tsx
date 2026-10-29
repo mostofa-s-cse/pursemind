@@ -8,13 +8,13 @@ import { useT } from "next-i18next/client";
 import { Loader2Icon, PlusIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { NativeSelect } from "@/components/ui/native-select";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Field, MoneyInput } from "@/components/shared/form";
 import { cn } from "@/lib/utils";
 import { ACCOUNT_TYPES, PROVIDERS, type Account } from "@/types/domain";
 import { saveAccount } from "./actions";
 import { accountSchema, PROVIDER_COLORS, SWATCHES, TYPE_ICONS, type AccountFormInput, type AccountValues } from "./schemas";
+import { AppSelect } from "@/components/shared/app-select";
 
 export function AccountFormButton({
   account,
@@ -100,12 +100,12 @@ function AccountForm({ account, onDone }: { account?: Account; onDone: () => voi
             control={control}
             name="type"
             render={({ field }) => (
-              <NativeSelect
+              <AppSelect
                 id="acc-type"
                 value={field.value}
-                onChange={(e) => {
-                  field.onChange(e.target.value);
-                  setValue("icon", TYPE_ICONS[e.target.value as keyof typeof TYPE_ICONS] ?? "wallet");
+                onValueChange={(v) => {
+                  field.onChange(v);
+                  setValue("icon", TYPE_ICONS[v as keyof typeof TYPE_ICONS] ?? "wallet");
                 }}
               >
                 {ACCOUNT_TYPES.map((v) => (
@@ -113,7 +113,7 @@ function AccountForm({ account, onDone }: { account?: Account; onDone: () => voi
                     {t(`accounts.types.${v}`)}
                   </option>
                 ))}
-              </NativeSelect>
+              </AppSelect>
             )}
           />
         </Field>
@@ -124,12 +124,12 @@ function AccountForm({ account, onDone }: { account?: Account; onDone: () => voi
               control={control}
               name="provider"
               render={({ field }) => (
-                <NativeSelect
+                <AppSelect
                   id="acc-provider"
                   value={field.value ?? ""}
-                  onChange={(e) => {
-                    field.onChange(e.target.value);
-                    const c = PROVIDER_COLORS[e.target.value];
+                  onValueChange={(v) => {
+                    field.onChange(v);
+                    const c = PROVIDER_COLORS[v];
                     if (c) setValue("color", c);
                   }}
                 >
@@ -139,7 +139,7 @@ function AccountForm({ account, onDone }: { account?: Account; onDone: () => voi
                       {t(`accounts.providers.${v}`)}
                     </option>
                   ))}
-                </NativeSelect>
+                </AppSelect>
               )}
             />
           </Field>

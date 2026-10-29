@@ -18,9 +18,10 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
         <p className="relative text-xs text-white/50">৳ BDT · হিসাবাই</p>
       </aside>
 
-      <main className="mesh relative isolate flex flex-col overflow-hidden px-5 py-6 sm:px-10">
-        <div className="grid-dots absolute inset-0 -z-10 opacity-60" aria-hidden="true" />
-        <div className="blob aurora-drift -end-20 top-1/3 -z-10 size-72 bg-[var(--hue-violet)] opacity-20" aria-hidden="true" />
+      <main className="relative isolate flex flex-col overflow-hidden bg-background px-5 py-6 sm:px-10">
+        {/* One quiet light source and a faint dot grid that fades out: calm, not a rainbow. */}
+        <div className="grid-dots absolute inset-0 -z-10 opacity-50 [mask-image:radial-gradient(70%_60%_at_50%_45%,black,transparent)]" aria-hidden="true" />
+        <div className="absolute start-1/2 top-[38%] -z-10 size-[34rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[oklch(0.76_0.15_163/0.12)] blur-3xl dark:bg-[oklch(0.76_0.15_163/0.08)]" aria-hidden="true" />
         <div className="flex items-center justify-between">
           <Link href="/" aria-label="Hisabai">
             <LogoMark className="lg:invisible" />
@@ -31,8 +32,7 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
           </div>
         </div>
         <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-10">
-          <div className="rise gborder relative overflow-hidden rounded-3xl p-6 shadow-[0_30px_80px_-30px_oklch(0.3_0.1_262/0.45)] sm:p-8">
-            <span className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[var(--hue-emerald)] via-[var(--hue-sky)] to-[var(--hue-violet)]" aria-hidden="true" />
+          <div className="rise relative rounded-3xl border bg-card p-6 shadow-[0_1px_0_0_oklch(1_0_0/0.6)_inset,0_24px_60px_-32px_oklch(0.25_0.06_258/0.35)] sm:p-8 dark:shadow-[0_24px_60px_-32px_oklch(0_0_0/0.7)]">
             {children}
           </div>
           <p className="mt-5 flex items-center justify-center gap-2 text-center text-xs text-muted-foreground">

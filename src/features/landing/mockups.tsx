@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { BRANDS, BrandLogo, type BrandKey } from "@/components/brand-logo";
 import {
   BellIcon,
   BusIcon,
@@ -27,7 +28,7 @@ type Props = { t: T; lng: string };
 const css = (v: Record<string, string | number>) => v as CSSProperties;
 
 /** Brand colors of the wallets people actually use (same values as the in-app account colors). */
-export const WALLET_COLORS = { bkash: "#e2136e", nagad: "#f26522", rocket: "#8c3494", upay: "#1b6fb5" } as const;
+export const WALLET_COLORS = { bkash: BRANDS.bkash.color, nagad: BRANDS.nagad.color, rocket: BRANDS.rocket.color, upay: BRANDS.upay.color } as const;
 
 /* ------------------------------------------------------------------ hero phone */
 
@@ -86,7 +87,7 @@ export function PhoneMockup({ t, lng }: Props) {
             <div className="grid grid-cols-4 gap-1.5">
               {wallets.map((w, i) => (
                 <div key={w.key} className="pop rounded-xl p-2 text-center text-white" style={css({ background: `linear-gradient(150deg, ${w.color}, color-mix(in oklch, ${w.color} 62%, black))`, "--d": `${0.5 + i * 0.1}s` })}>
-                  <Wallet2Icon className="mx-auto size-3.5 opacity-90" aria-hidden="true" />
+                  {w.key === "cash" ? <Wallet2Icon className="mx-auto size-3.5 opacity-90" aria-hidden="true" /> : <BrandLogo brand={w.key} alt="" className="mx-auto block size-4 !rounded-[28%]" />}
                   <p className="mt-1 truncate text-[0.6rem] font-medium">{t(`mock.wallets.${w.key}`)}</p>
                   <p className="num text-[0.62rem] font-semibold">{formatMoney(w.amount, lng, { compact: true })}</p>
                 </div>
@@ -276,10 +277,17 @@ export function ReportsMock({ t, lng }: Props) {
   );
 }
 
-export function WalletChip({ name, color }: { name: string; color: string }) {
+/** A wallet in the logo strip: the provider's real logo when it has one, otherwise a tinted icon. */
+export function WalletChip({ name, color, brand }: { name: string; color: string; brand?: BrandKey }) {
   return (
-    <span className="inline-flex items-center gap-2.5 rounded-2xl px-5 py-3 text-sm font-semibold text-white shadow-lg" style={css({ background: `linear-gradient(150deg, ${color}, color-mix(in oklch, ${color} 60%, black))`, boxShadow: `0 12px 28px -14px ${color}` })}>
-      <WalletIcon className="size-4 opacity-90" aria-hidden="true" />
+    <span className="inline-flex items-center gap-3 rounded-2xl border bg-card py-2 ps-2 pe-5 text-sm font-semibold shadow-[0_10px_30px_-18px_oklch(0.2_0.05_258/0.5)]">
+      {brand ? (
+        <BrandLogo brand={brand} alt="" className="size-9" />
+      ) : (
+        <span className="grid size-9 place-items-center rounded-[24%]" style={css({ background: `color-mix(in oklch, ${color} 14%, transparent)`, color })}>
+          <WalletIcon className="size-4" aria-hidden="true" />
+        </span>
+      )}
       {name}
     </span>
   );
@@ -294,16 +302,16 @@ export function FeatureVisual({ k, t, lng }: Props & { k: string }) {
   switch (k) {
     case "wallets": {
       const chips = [
-        { n: t("mock.wallets.bkash"), c: WALLET_COLORS.bkash, a: 38200, r: -9 },
-        { n: t("mock.wallets.nagad"), c: WALLET_COLORS.nagad, a: 21450, r: -3 },
-        { n: t("mock.wallets.rocket"), c: WALLET_COLORS.rocket, a: 9800, r: 3 },
-        { n: "Upay", c: WALLET_COLORS.upay, a: 4300, r: 9 },
-      ];
+        { n: t("mock.wallets.bkash"), b: "bkash", c: WALLET_COLORS.bkash, a: 38200, r: -9 },
+        { n: t("mock.wallets.nagad"), b: "nagad", c: WALLET_COLORS.nagad, a: 21450, r: -3 },
+        { n: t("mock.wallets.rocket"), b: "rocket", c: WALLET_COLORS.rocket, a: 9800, r: 3 },
+        { n: "Upay", b: "upay", c: WALLET_COLORS.upay, a: 4300, r: 9 },
+      ] as const;
       return (
         <div className="flex items-end justify-center overflow-hidden pt-4">
           {chips.map((w, i) => (
             <div key={w.n} className="float -ms-3 first:ms-0 w-[4.9rem] shrink-0 rounded-2xl p-2 text-white shadow-xl sm:-ms-6 sm:w-32 sm:p-3" style={css({ "--r": `${w.r}deg`, "--t": `${6 + i}s`, "--d": `${-i}s`, transform: `rotate(${w.r}deg)`, background: `linear-gradient(150deg, ${w.c}, color-mix(in oklch, ${w.c} 55%, black))`, zIndex: i })}>
-              <Wallet2Icon className="size-4 opacity-90" aria-hidden="true" />
+              <BrandLogo brand={w.b} alt="" className="size-6 sm:size-7" />
               <p className="mt-6 text-xs font-medium opacity-90">{w.n}</p>
               <p className="num text-xs font-semibold sm:text-sm">{formatMoney(w.a, lng, { compact: true })}</p>
             </div>

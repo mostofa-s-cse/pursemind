@@ -176,6 +176,15 @@ Reads run in Server Components. Writes are server actions that re-validate with 
 37. Triggers on `auth.users` run as `supabase_auth_admin`, which may not execute our functions: they must be `SECURITY DEFINER` (migrations 011 and 016). Migration 015's sign-up guard was not, and every sign-up failed with "Database error saving new user" until 016. SQL tests run as `postgres` and cannot see this class of bug; `admin-settings.test.sql` now checks `prosecdef`.
 38. Newer Supabase images (CLI 2.122) grant `anon` and `service_role` full DML on new public tables by default. Migration 017 revokes them explicitly; never rely on the image's defaults. CI pins CLI 2.109.1, which did not grant them, so CI alone would not have caught it.
 
+## UI redesign (branch `feat/ui-redesign`, 2026-10-30)
+
+- Shell: shadcn `Sidebar` (collapses to icons, Ctrl/Cmd+B, cookie `sidebar_state`; sheet on phones) for the app and admin; content is `@container/main`, so grids switch on the content width, not the window. Desktop-only sticky footer with version (`NEXT_PUBLIC_APP_VERSION`/`_COMMIT`/`_BUILD_DATE` from `next.config.ts`).
+- Reusable form controls in `src/components/shared/`: `AppSelect` (shadcn Select, takes `<option>` children), `DatePicker` (Popover + Calendar, `YYYY-MM-DD`, Bangla locale, shadcn month/year dropdowns, tooltip with the full date), `FormSelect` / `FormDate` (react-hook-form in one line). No native `<select>` or date inputs remain.
+- `DataTablePagination` + `?page=&size=` (`src/lib/schemas/pagination.ts`): transactions (table on wide screens, cards on phones) and the admin audit log fetch one page with `count: exact`; pages past the end redirect to the last page.
+- Notifications: bell opens a panel with infinite scroll (`listNotifications`, keyset), page has All/Unread tabs and day groups.
+- Landing/auth/dashboard: official wallet logos in `public/brands` (from the providers' app-store icons; trademarks, keep for identifying the user's own accounts only), card-style account tiles, cursor effects on the landing page (off for touch and reduced motion), app-coloured toasts and dialogs; custom categories pick from 51 icons.
+- Verified in the browser at 360-1440 px, light and dark: no horizontal overflow on any page; the flows above were clicked through.
+
 ## Suggested next steps
 
 0a. **Admin role (resume here)**: phases 1-2 done. Phase 3 is built (migration 015, settings reader, enforcement, `/admin/settings` screen and `saveSetting`) and tested at unit/SQL level, but nothing has been checked in a browser yet. Follow "Resume here (phase 3)" in `docs/ADMIN_PLAN.md`. After that: the token_hash email flow for admin-sent reset emails, see `docs/ADMIN_PLAN.md` and tick its checkboxes as pieces ship. Need the first production admin's email.

@@ -24,11 +24,16 @@ export function UserMenu({ name, email, showAdmin = false }: { name: string; ema
           <AvatarFallback className="bg-primary/15 text-sm font-semibold text-primary">{initials}</AvatarFallback>
         </Avatar>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-60">
+      <DropdownMenuContent align="end" sideOffset={8} className="w-64 rounded-xl p-1.5 shadow-[0_18px_50px_-24px_oklch(0.2_0.05_258/0.45)] [&_[data-slot=dropdown-menu-item]]:h-9 [&_[data-slot=dropdown-menu-item]]:rounded-lg [&_[data-slot=dropdown-menu-item]]:px-2.5">
         <DropdownMenuGroup>
-          <DropdownMenuLabel className="space-y-0.5">
-            <p className="truncate text-sm font-medium text-foreground">{name}</p>
-            <p className="truncate text-xs font-normal text-muted-foreground">{email}</p>
+          <DropdownMenuLabel className="flex items-center gap-3 px-2 py-2">
+            <Avatar className="size-10">
+              <AvatarFallback className="bg-primary/15 text-sm font-semibold text-primary">{initials}</AvatarFallback>
+            </Avatar>
+            <span className="min-w-0">
+              <span className="block truncate text-sm font-semibold text-foreground">{name}</span>
+              <span className="block truncate text-xs font-normal text-muted-foreground">{email}</span>
+            </span>
           </DropdownMenuLabel>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
@@ -42,6 +47,7 @@ export function UserMenu({ name, email, showAdmin = false }: { name: string; ema
             Admin
           </DropdownMenuItem>
         )}
+        <DropdownMenuSeparator />
         <DropdownMenuItem variant="destructive" onClick={() => signOut()}>
           <LogOutIcon aria-hidden="true" />
           {t("actions.signOut")}

@@ -6,8 +6,9 @@ import { useT } from "next-i18next/client";
 import { SearchIcon, XIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { NativeSelect } from "@/components/ui/native-select";
 import type { Account, Category } from "@/types/domain";
+import { AppSelect } from "@/components/shared/app-select";
+import { DatePicker } from "@/components/shared/date-picker";
 
 export function TransactionFilters({
   accounts,
@@ -66,37 +67,37 @@ export function TransactionFilters({
       </div>
 
       <div className="grid grid-cols-2 gap-2 md:grid-cols-3 xl:grid-cols-6">
-        <NativeSelect aria-label={t("transactions.account")} value={params.get("account") ?? ""} onChange={(e) => update({ account: e.target.value || null })}>
+        <AppSelect aria-label={t("transactions.account")} value={params.get("account") ?? ""} onValueChange={(v) => update({ account: v || null })}>
           <option value="">{t("transactions.allAccounts")}</option>
           {accounts.map((a) => (
             <option key={a.id} value={a.id}>
               {a.name}
             </option>
           ))}
-        </NativeSelect>
-        <NativeSelect aria-label={t("transactions.category")} value={params.get("category") ?? ""} onChange={(e) => update({ category: e.target.value || null })}>
+        </AppSelect>
+        <AppSelect aria-label={t("transactions.category")} value={params.get("category") ?? ""} onValueChange={(v) => update({ category: v || null })}>
           <option value="">{t("transactions.allCategories")}</option>
           {categories.map((c) => (
             <option key={c.id} value={c.id}>
               {label(c)}
             </option>
           ))}
-        </NativeSelect>
-        <NativeSelect aria-label={t("transactions.type")} value={params.get("type") ?? ""} onChange={(e) => update({ type: e.target.value || null })}>
+        </AppSelect>
+        <AppSelect aria-label={t("transactions.type")} value={params.get("type") ?? ""} onValueChange={(v) => update({ type: v || null })}>
           <option value="">{t("transactions.allTypes")}</option>
           {(["income", "expense", "transfer", "adjustment"] as const).map((k) => (
             <option key={k} value={k}>
               {tc(`kind.${k}`)}
             </option>
           ))}
-        </NativeSelect>
-        <Input type="date" aria-label={tc("period.from")} value={params.get("from") ?? ""} onChange={(e) => update({ from: e.target.value || null })} className="h-10" />
-        <Input type="date" aria-label={tc("period.to")} value={params.get("to") ?? ""} onChange={(e) => update({ to: e.target.value || null })} className="h-10" />
-        <NativeSelect
+        </AppSelect>
+        <DatePicker aria-label={tc("period.from")} placeholder={tc("period.from")} clearable value={params.get("from") ?? ""} max={params.get("to") ?? undefined} onChange={(v) => update({ from: v || null })} />
+        <DatePicker aria-label={tc("period.to")} placeholder={tc("period.to")} clearable value={params.get("to") ?? ""} min={params.get("from") ?? undefined} onChange={(v) => update({ to: v || null })} />
+        <AppSelect
           aria-label={t("transactions.sort")}
           value={sort}
-          onChange={(e) => {
-            const [s, d] = e.target.value.split(":");
+          onValueChange={(v) => {
+            const [s, d] = v.split(":");
             update({ sort: s === "date" && d === "desc" ? null : s, dir: s === "date" && d === "desc" ? null : d });
           }}
         >
@@ -104,7 +105,7 @@ export function TransactionFilters({
           <option value="date:asc">{t("transactions.sortOldest")}</option>
           <option value="amount:desc">{t("transactions.sortHighest")}</option>
           <option value="amount:asc">{t("transactions.sortLowest")}</option>
-        </NativeSelect>
+        </AppSelect>
       </div>
 
       {active && (

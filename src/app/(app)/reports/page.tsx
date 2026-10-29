@@ -153,7 +153,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
         </Panel>
       );
     };
-    body = (<><PeriodFilter current={sp.period} from={range.from} to={range.to} /><div className="grid gap-4 xl:grid-cols-2">{section(expense, "expense")}{section(income, "income")}</div></>);
+    body = (<><PeriodFilter current={sp.period} from={range.from} to={range.to} /><div className="grid gap-4 @4xl/main:grid-cols-2">{section(expense, "expense")}{section(income, "income")}</div></>);
   } else if (view === "accounts") {
     const [accounts, totals] = await Promise.all([listAccounts({ includeInactive: true }), getAccountTotals(range.from, range.to)]);
     body = (
@@ -194,7 +194,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
     const [s, flow] = await Promise.all([getSavingsReport(), getCashflow({ from: monthStart(shiftMonth(now, -5)), to: monthEnd(now) }, "month")]);
     body = (
       <>
-        <div className="grid gap-3 sm:grid-cols-3 sm:gap-4">
+        <div className="grid gap-3 @xl/main:grid-cols-3 sm:gap-4">
           <StatCard label={t("goalsSaved")} tone="gold" icon={<PiggyBankIcon />}><Amount value={s.goalsTotal} locale={lng} className="font-semibold" /></StatCard>
           <StatCard label={t("savingsAccounts")} icon={<LandmarkIcon />}><Amount value={s.savingsAccountsTotal} locale={lng} className="font-semibold" /></StatCard>
           <StatCard label={t("goalsTarget")} icon={<ScaleIcon />}><Amount value={s.targetTotal} locale={lng} className="font-semibold" /></StatCard>
@@ -222,7 +222,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
     const nw = await getNetWorth();
     body = (
       <>
-        <div className="grid gap-3 sm:grid-cols-3 sm:gap-4">
+        <div className="grid gap-3 @xl/main:grid-cols-3 sm:gap-4">
           <StatCard label={t("assets")} tone="income" icon={<WalletIcon />}><Amount value={nw.assets} locale={lng} tone="income" className="font-semibold" /></StatCard>
           <StatCard label={t("liabilities")} tone="expense" icon={<LandmarkIcon />}><Amount value={nw.iOwe} locale={lng} tone="expense" className="font-semibold" /></StatCard>
           <StatCard label={t("netWorth")} tone="gold" icon={<ScaleIcon />}><Amount value={nw.netWorth} locale={lng} tone="auto" className="font-semibold" /></StatCard>

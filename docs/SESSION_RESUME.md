@@ -34,6 +34,10 @@ A hand-off of the working session so a new one can continue without the chat.
 - Checks that pass locally: `tsc`, `lint` (0 errors, 11 warnings), 78 unit tests, 7 SQL test files, i18n check, `next build`.
 - Local DB has migrations 001-015 applied. A prod-mode web server may still be running on port 3000 and the worker (`pnpm worker`) on the same machine.
 
+## UI redesign (2026-10-30)
+
+Work is on branch `feat/ui-redesign` (pushed, not merged). See "UI redesign" in `docs/PROJECT_STATUS.md`. To finish: review it in the browser, open a PR into `dev`, then sync `main`. Admin users list still uses keyset "older users" paging (its RPC has no total count).
+
 ## Next steps, in order
 
 1. **Finish admin phase 3** (steps under "Resume here (phase 3)" in `docs/ADMIN_PLAN.md`): `settings-schemas.ts` + tests, `saveSetting` action, `/admin/settings` screen, browser verification of every enforcement path, confirm how GoTrue reports the sign-up trigger's error.

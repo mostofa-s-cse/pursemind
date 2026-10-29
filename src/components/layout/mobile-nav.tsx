@@ -28,7 +28,7 @@ export function MobileNav({ addSlot, unread }: { addSlot: React.ReactNode; unrea
     <>
       <nav
         aria-label={t("nav.main")}
-        className="fixed inset-x-0 bottom-0 z-40 border-t bg-background/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 border-t bg-background/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg md:hidden"
       >
         <div className="mx-auto flex max-w-xl items-center">
           {tabs.slice(0, 2).map(({ href, key, icon: Icon }) => (

@@ -3,7 +3,7 @@ import { getT } from "@/i18n/server";
 import { formatMoney } from "@/lib/money";
 import { CountUp } from "@/features/landing/count-up";
 import { Reveal } from "@/features/landing/reveal";
-import { WALLET_COLORS } from "@/features/landing/mockups";
+import { BrandLogo } from "@/components/brand-logo";
 
 const c = (v: string) => ({ "--c": v }) as React.CSSProperties;
 
@@ -26,9 +26,6 @@ export async function AuthShowcase() {
         <h2 className="rise font-display text-balance text-4xl/[1.1] font-extrabold xl:text-[3rem]/[1.08]">{t("hero.headline")}</h2>
 
         <Reveal className="relative h-[15.5rem] max-w-md">
-          {/* cards peeking out from behind */}
-          <div className="absolute inset-x-5 top-0 h-full rotate-[-6deg] rounded-3xl opacity-80" style={{ background: `linear-gradient(135deg, ${WALLET_COLORS.nagad}, color-mix(in oklch, ${WALLET_COLORS.nagad} 50%, black))` }} aria-hidden="true" />
-          <div className="absolute inset-x-3 top-1 h-full rotate-[-2.5deg] rounded-3xl opacity-90" style={{ background: `linear-gradient(135deg, ${WALLET_COLORS.bkash}, color-mix(in oklch, ${WALLET_COLORS.bkash} 50%, black))` }} aria-hidden="true" />
 
           <div className="pay-card float absolute inset-x-0 top-3 h-[14rem] p-6" style={{ "--t": "9s" } as React.CSSProperties}>
             <div className="flex items-start justify-between">
@@ -38,22 +35,32 @@ export async function AuthShowcase() {
               </span>
               <WifiIcon className="size-6 rotate-90 text-white/70" aria-hidden="true" />
             </div>
-            <span className="mt-5 block h-8 w-11 rounded-md bg-gradient-to-br from-[oklch(0.9_0.1_90)] to-[oklch(0.7_0.12_75)] shadow-inner" aria-hidden="true" />
+            <svg viewBox="0 0 40 30" className="mt-5 h-8 w-11 drop-shadow-sm" aria-hidden="true">
+              <defs>
+                <linearGradient id="auth-chip" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stopColor="#f6e3a1" />
+                  <stop offset="0.5" stopColor="#d8b45a" />
+                  <stop offset="1" stopColor="#b88a2e" />
+                </linearGradient>
+              </defs>
+              <rect x="0.5" y="0.5" width="39" height="29" rx="5" fill="url(#auth-chip)" />
+              <path d="M0 10h12M0 20h12M28 10h12M28 20h12M12 0v30M28 0v30M12 15h16" stroke="#8a6418" strokeOpacity="0.55" strokeWidth="1" fill="none" />
+            </svg>
             <p className="mt-4 text-xs text-white/65">{tl("mock.total")}</p>
             <p className="num text-3xl font-bold tracking-tight">
               <CountUp value={124580} locale={lng} prefix="৳ " />
             </p>
             <div className="absolute inset-x-6 bottom-5 flex items-end justify-between">
               <span className="text-xs tracking-[0.2em] text-white/70">•••• •••• 4821</span>
-              <span className="flex -space-x-2" aria-hidden="true">
-                {[WALLET_COLORS.bkash, WALLET_COLORS.nagad, WALLET_COLORS.rocket].map((col) => (
-                  <i key={col} className="size-6 rounded-full ring-2 ring-white/70" style={{ background: col }} />
+              <span className="flex gap-1.5" aria-hidden="true">
+                {(["bkash", "nagad", "rocket", "upay"] as const).map((b) => (
+                  <BrandLogo key={b} brand={b} alt="" className="size-7 !rounded-lg ring-2 ring-white/80" />
                 ))}
               </span>
             </div>
           </div>
 
-          <div className="gborder-dark float absolute -end-6 -top-4 hidden items-center gap-2.5 rounded-2xl p-2.5 pe-4 xl:flex" style={{ ...c("var(--hue-emerald)"), "--t": "6s", "--d": "-2s" } as React.CSSProperties}>
+          <div className="gborder-dark float absolute -end-8 top-10 hidden items-center gap-2.5 rounded-2xl p-2.5 pe-4 xl:flex" style={{ ...c("var(--hue-emerald)"), "--t": "6s", "--d": "-2s" } as React.CSSProperties}>
             <span className="icon-chip-solid size-9">
               <BanknoteIcon className="size-4" aria-hidden="true" />
             </span>

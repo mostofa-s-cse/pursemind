@@ -28,7 +28,7 @@ export function Field({
   const { t: tc } = useT("common");
   return (
     <div className={cn("space-y-1.5", className)}>
-      <Label htmlFor={id} className="flex items-center gap-1.5">
+      <Label htmlFor={id} className="flex min-h-5 items-center gap-1.5 leading-none">
         {label}
         {optional && <span className="text-xs font-normal text-muted-foreground">({tc("state.optional")})</span>}
       </Label>

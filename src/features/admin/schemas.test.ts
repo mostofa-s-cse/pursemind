@@ -34,8 +34,8 @@ describe("admin schemas", () => {
     assert.equal(userListSearchSchema.parse({}).q, undefined);
   });
   it("audit filters fall back instead of throwing and never pass junk on", () => {
-    assert.deepEqual(auditSearchSchema.parse({ action: "user_suspended", user: id, after: "42" }), { action: "user_suspended", user: id, after: 42 });
-    assert.deepEqual(auditSearchSchema.parse({ action: "drop table", user: "x,or.1", after: "-5" }), { action: undefined, user: undefined, after: undefined });
+    assert.deepEqual(auditSearchSchema.parse({ action: "user_suspended", user: id, after: "42", page: "2", size: "50" }), { action: "user_suspended", user: id, after: 42, page: 2, size: 50 });
+    assert.deepEqual(auditSearchSchema.parse({ action: "drop table", user: "x,or.1", after: "-5", page: "0", size: "7" }), { action: undefined, user: undefined, after: undefined, page: 1, size: 25 });
     assert.equal(auditSearchSchema.parse({ after: "abc" }).after, undefined);
     assert.equal(auditSearchSchema.parse({ after: "1.5" }).after, undefined);
   });

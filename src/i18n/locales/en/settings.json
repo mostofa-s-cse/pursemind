@@ -21,7 +21,8 @@
     "color": "Color",
     "add": "Add category",
     "builtin": "built-in",
-    "deleteBody": "Transactions using this category will become uncategorized."
+    "deleteBody": "Transactions using this category will become uncategorized.",
+    "icon": "Icon"
   },
   "backup": {
     "title": "Backup & restore",

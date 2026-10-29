@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { useT } from "next-i18next/client";
 import { ArrowLeftRightIcon, EyeIcon, Loader2Icon, PaperclipIcon, PencilIcon, SlidersHorizontalIcon, Trash2Icon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Icon, IconChip } from "@/components/icon";
 import { Amount } from "@/components/shared/amount";
@@ -18,6 +19,15 @@ import { useTransactionForm } from "./transaction-form";
 const toneOf = (tx: TransactionWithRefs) =>
   tx.type === "income" ? "income" : tx.type === "expense" ? "expense" : tx.is_outflow ? "expense" : "income";
 
+/** Leading icon for a row: category color chip, or a neutral chip for transfers, adjustments and uncategorized. */
+function TxIcon({ tx, size = "size-10" }: { tx: TransactionWithRefs; size?: string }) {
+  const plain = cn("grid shrink-0 place-items-center rounded-xl bg-muted text-muted-foreground", size);
+  if (tx.type === "transfer") return <span className={plain}><ArrowLeftRightIcon className="size-[1.1rem]" aria-hidden="true" /></span>;
+  if (tx.type === "adjustment") return <span className={plain}><SlidersHorizontalIcon className="size-[1.1rem]" aria-hidden="true" /></span>;
+  if (tx.category) return <IconChip name={tx.category.icon} color={tx.category.color} className={size} />;
+  return <span className={plain}><Icon name="tag" className="size-[1.1rem]" /></span>;
+}
+
 export function TransactionList({ rows, locale }: { rows: TransactionWithRefs[]; locale: string }) {
   const { t } = useT("finance");
   const { t: tc } = useT("common");
@@ -27,7 +37,8 @@ export function TransactionList({ rows, locale }: { rows: TransactionWithRefs[];
 
   return (
     <>
-      <ul className="divide-y rounded-2xl border bg-card">
+      {/* Phones and narrow content: tappable cards. */}
+      <ul className="divide-y rounded-2xl border bg-card @3xl/main:hidden">
         {rows.map((tx) => {
           const cat = categoryName(tx);
           return (
@@ -37,15 +48,7 @@ export function TransactionList({ rows, locale }: { rows: TransactionWithRefs[];
                 onClick={() => setSelected(tx)}
                 className="flex w-full items-center gap-3 px-3 py-3 text-start transition-colors hover:bg-muted/50 focus-visible:bg-muted/50 sm:px-4"
               >
-                {tx.type === "transfer" ? (
-                  <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-muted text-muted-foreground"><ArrowLeftRightIcon className="size-[1.1rem]" aria-hidden="true" /></span>
-                ) : tx.type === "adjustment" ? (
-                  <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-muted text-muted-foreground"><SlidersHorizontalIcon className="size-[1.1rem]" aria-hidden="true" /></span>
-                ) : tx.category ? (
-                  <IconChip name={tx.category.icon} color={tx.category.color} />
-                ) : (
-                  <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-muted text-muted-foreground"><Icon name="tag" className="size-[1.1rem]" /></span>
-                )}
+                <TxIcon tx={tx} />
 
                 <div className="min-w-0 flex-1">
                   <p className="flex items-center gap-1.5 truncate text-sm font-medium">
@@ -66,6 +69,49 @@ export function TransactionList({ rows, locale }: { rows: TransactionWithRefs[];
           );
         })}
       </ul>
+
+      {/* Wide content: shadcn data table. Clicking a row opens the same details dialog. */}
+      <div className="hidden overflow-hidden rounded-2xl border bg-card @3xl/main:block">
+        <Table>
+          <TableHeader className="bg-muted/40">
+            <TableRow className="hover:bg-transparent">
+              <TableHead className="w-28 ps-4">{t("transactions.date")}</TableHead>
+              <TableHead>{t("transactions.description")}</TableHead>
+              <TableHead>{t("transactions.category")}</TableHead>
+              <TableHead>{t("transactions.account")}</TableHead>
+              <TableHead className="pe-4 text-end">{t("transactions.amount")}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {rows.map((tx) => {
+              const cat = categoryName(tx);
+              return (
+                <TableRow
+                  key={tx.id}
+                  tabIndex={0}
+                  onClick={() => setSelected(tx)}
+                  onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), setSelected(tx))}
+                  className="cursor-pointer outline-none focus-visible:bg-muted/50"
+                >
+                  <TableCell className="ps-4 whitespace-nowrap text-muted-foreground">{formatDate(tx.transaction_date, locale, "short")}</TableCell>
+                  <TableCell className="max-w-0 w-[40%]">
+                    <span className="flex items-center gap-3">
+                      <TxIcon tx={tx} size="size-8" />
+                      <span className="truncate font-medium">{tx.description || cat || t("transactions.untitled")}</span>
+                      {tx.receipt_url && <PaperclipIcon className="size-3.5 shrink-0 text-muted-foreground" aria-label={t("transactions.receiptAttached")} />}
+                    </span>
+                  </TableCell>
+                  <TableCell className="text-muted-foreground">{cat ?? tc(`kind.${tx.type}`)}</TableCell>
+                  <TableCell className="text-muted-foreground">{tx.account?.name ?? "—"}</TableCell>
+                  <TableCell className="pe-4 text-end">
+                    <Amount value={tx.amount} locale={locale} tone={toneOf(tx)} signed className="text-sm font-semibold" />
+                  </TableCell>
+                </TableRow>
+              );
+            })}
+          </TableBody>
+        </Table>
+      </div>
 
       <DetailDialog tx={selected} locale={locale} onClose={() => setSelected(null)} />
     </>

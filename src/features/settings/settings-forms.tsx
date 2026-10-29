@@ -7,15 +7,16 @@ import { useChangeLanguage, useT } from "next-i18next/client";
 import { DownloadIcon, Loader2Icon, LogOutIcon, PlusIcon, Trash2Icon, UploadIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { NativeSelect } from "@/components/ui/native-select";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Field } from "@/components/shared/form";
 import { ConfirmButton } from "@/components/shared/confirm-button";
+import { Icon, IconChip } from "@/components/icon";
 import { cn } from "@/lib/utils";
 import { enqueueFailureCode, pollJob } from "@/lib/jobs/client";
 import type { Category } from "@/types/domain";
 import { signOutEverywhere } from "@/features/auth/actions";
 import { addCategory, changePassword, deleteCategory, updateProfile } from "./actions";
+import { AppSelect } from "@/components/shared/app-select";
 
 type Errors = Record<string, string>;
 
@@ -48,10 +49,10 @@ export function ProfileForm({ name, locale }: { name: string; locale: string }) 
         <Input id="set-name" className="h-10" value={fullName} maxLength={80} onChange={(e) => setFullName(e.target.value)} />
       </Field>
       <Field id="set-lang" label={tc("language.label")}>
-        <NativeSelect id="set-lang" value={lang} onChange={(e) => setLang(e.target.value)}>
+        <AppSelect id="set-lang" value={lang} onValueChange={(v) => setLang(v)}>
           <option value="en">{tc("language.en")}</option>
           <option value="bn">{tc("language.bn")}</option>
-        </NativeSelect>
+        </AppSelect>
       </Field>
       <p className="text-xs text-muted-foreground">{t("profile.currencyNote")}</p>
       <Button type="submit" size="lg" disabled={pending}>
@@ -97,6 +98,15 @@ export function PasswordForm() {
 
 const SWATCHES = ["#16a34a", "#f97316", "#0ea5e9", "#8b5cf6", "#ec4899", "#eab308", "#14b8a6", "#64748b"];
 
+/** Icons offered for a custom category, grouped loosely by what people track. */
+const CATEGORY_ICONS = [
+  "shopping-basket", "shopping-cart", "utensils", "coffee", "cake", "bus", "car", "bike", "fuel", "train", "plane",
+  "home", "zap", "droplet", "flame", "wifi", "phone", "tv", "wrench", "shopping-bag", "shirt", "scissors", "sparkles",
+  "heart-pulse", "pill", "stethoscope", "shield-plus", "graduation-cap", "book-open", "baby", "users", "dog",
+  "dumbbell", "clapperboard", "gamepad", "music", "moon-star", "gift", "hand-heart", "hand-coins", "percent", "receipt",
+  "store", "truck", "briefcase", "laptop", "banknote", "trending-up", "building", "piggy-bank", "tag",
+];
+
 export function CategoryManager({ categories, locale }: { categories: Category[]; locale: string }) {
   const { t } = useT("settings");
   const { t: tc } = useT("common");
@@ -106,6 +116,7 @@ export function CategoryManager({ categories, locale }: { categories: Category[]
   const [nameBn, setNameBn] = useState("");
   const [kind, setKind] = useState<"expense" | "income">("expense");
   const [color, setColor] = useState(SWATCHES[0]);
+  const [icon, setIcon] = useState("tag");
   const [errors, setErrors] = useState<Errors>({});
 
   const label = (c: Category) => (locale === "bn" && c.name_bn ? c.name_bn : c.name);
@@ -118,10 +129,11 @@ export function CategoryManager({ categories, locale }: { categories: Category[]
         onSubmit={(e) => {
           e.preventDefault();
           startTransition(async () => {
-            const res = await addCategory({ name, nameBn, kind, color });
+            const res = await addCategory({ name, nameBn, kind, color, icon });
             if (res.ok) {
               setName("");
               setNameBn("");
+              setIcon("tag");
               setErrors({});
               toast.success(tc("state.saved"));
               router.refresh();
@@ -137,11 +149,33 @@ export function CategoryManager({ categories, locale }: { categories: Category[]
             <Input id="cat-bn" lang="bn" className="h-10" value={nameBn} maxLength={60} onChange={(e) => setNameBn(e.target.value)} />
           </Field>
           <Field id="cat-kind" label={t("categories.kind")}>
-            <NativeSelect id="cat-kind" value={kind} onChange={(e) => setKind(e.target.value as "expense" | "income")}>
+            <AppSelect id="cat-kind" value={kind} onValueChange={(v) => setKind(v as "expense" | "income")}>
               <option value="expense">{tc("kind.expense")}</option>
               <option value="income">{tc("kind.income")}</option>
-            </NativeSelect>
+            </AppSelect>
           </Field>
+        </div>
+        <div className="space-y-1.5">
+          <p className="text-sm font-medium" id="cat-icon-label">{t("categories.icon")}</p>
+          <div role="radiogroup" aria-labelledby="cat-icon-label" className="grid grid-cols-[repeat(auto-fill,minmax(2.5rem,1fr))] gap-1.5">
+            {CATEGORY_ICONS.map((n) => (
+              <button
+                key={n}
+                type="button"
+                role="radio"
+                aria-checked={icon === n}
+                aria-label={n.replace("-", " ")}
+                onClick={() => setIcon(n)}
+                className={cn(
+                  "grid aspect-square place-items-center rounded-xl border bg-card text-muted-foreground transition-colors hover:text-foreground",
+                  icon === n && "border-transparent ring-2 ring-offset-1 ring-offset-background",
+                )}
+                style={icon === n ? { color, backgroundColor: `color-mix(in oklab, ${color} 14%, transparent)`, ["--tw-ring-color" as string]: color } : undefined}
+              >
+                <Icon name={n} className="size-[1.1rem]" />
+              </button>
+            ))}
+          </div>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex gap-2" role="group" aria-label={t("categories.color")}>
@@ -164,7 +198,7 @@ export function CategoryManager({ categories, locale }: { categories: Category[]
               .filter((c) => c.kind === k)
               .map((c) => (
                 <li key={c.id} className="flex items-center gap-2 rounded-full border bg-card py-1 ps-3 pe-1 text-sm">
-                  <span className="size-2.5 rounded-full" style={{ backgroundColor: c.color }} aria-hidden="true" />
+                  <IconChip name={c.icon} color={c.color} className="-ms-2 size-6 !rounded-full" />
                   {label(c)}
                   {c.is_default ? (
                     <span className="me-2 text-[0.65rem] text-muted-foreground">{t("categories.builtin")}</span>

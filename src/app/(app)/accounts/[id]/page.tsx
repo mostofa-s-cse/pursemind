@@ -76,7 +76,7 @@ export default async function AccountDetailPage({ params }: { params: Promise<{ 
         </div>
       </header>
 
-      <div className="grid gap-3 sm:grid-cols-3 sm:gap-4">
+      <div className="grid gap-3 @xl/main:grid-cols-3 sm:gap-4">
         <StatCard label={t("accounts.currentBalance")} icon={<ReceiptTextIcon />}>
           <Amount value={account.current_balance} locale={lng} currency={account.currency} className="font-semibold" />
         </StatCard>

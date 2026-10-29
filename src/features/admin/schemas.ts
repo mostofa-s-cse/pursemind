@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { roleSchema } from "@/lib/admin/roles";
+import { pageParams } from "@/lib/schemas/pagination";
 
 /** Admin input. Pure (no server imports) so it can be unit-tested. Messages are plain English: the admin UI is English only. */
 
@@ -44,6 +45,7 @@ export const auditSearchSchema = z.object({
   action: z.enum(AUDIT_ACTIONS).optional().catch(undefined),
   user: z.uuid().optional().catch(undefined),
   after: z.coerce.number().int().positive().max(Number.MAX_SAFE_INTEGER).optional().catch(undefined),
+  ...pageParams,
 });
 
 export const userListSearchSchema = z.object({
