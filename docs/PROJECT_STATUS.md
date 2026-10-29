@@ -2,7 +2,7 @@
 
 Last session's hand-off (preferences, history, exact next steps): `docs/SESSION_RESUME.md`.
 
-Read this first in a new session. It says what exists, how it works, what was verified, what is missing, and the traps already hit. Last updated: 2026-10-28. Phases 1 and 2 of `docs/SYSTEM_DESIGN.md` are complete on `main`; Phase 3 (queue + worker) is complete on branch `dev` and not yet merged to `main`: notifications, recurring (pg_cron), AI insights, export and restore all run as background jobs; the AI chat stays in-request by design. Open: alerting, and merging `dev`.
+Read this first in a new session. It says what exists, how it works, what was verified, what is missing, and the traps already hit. Last updated: 2026-10-30. Phases 1 and 2 of `docs/SYSTEM_DESIGN.md` are complete on `main`; Phase 3 (queue + worker) is complete on branch `dev` and not yet merged to `main`: notifications, recurring (pg_cron), AI insights, export and restore all run as background jobs; the AI chat stays in-request by design. Open: alerting, and merging `dev`.
 
 ## What this is
 
@@ -49,7 +49,7 @@ Everything below was built and exercised in a browser unless marked otherwise.
 | Auth (email + password, email confirmation, sign out, protected routes) | `/login` `/signup` | Done; confirmation verified with local Mailpit |
 | Password reset (emailed single-use link, validated `next` redirect) | `/forgot-password` `/reset-password` `/auth/callback` | Done, verified end to end |
 | Landing page (hero with animated phone preview, wallets marquee, features, budgets/AI/reports spotlights, security, FAQ, CTA; en/bn; signed-in visitors go to `/dashboard`) | `/` | Done, checked in browser (desktop, 390px, light/dark, Bangla) |
-| Admin area (role-based; counts and admin activity only, no user financial data): overview, user list/search/detail, suspend/lift, force sign-out, role change, delete user | `/admin`, `/admin/users`, `/admin/users/[id]` | Phases 1-2 done and browser-verified; platform settings, ops dashboards, admin MFA not built. See `docs/ADMIN_PLAN.md` |
+| Admin area (role-based; counts and admin activity only, no user financial data): overview, user list/search/detail, suspend/lift, force sign-out, role change, delete user | `/admin`, `/admin/users`, `/admin/users/[id]` | Phases 1-2 done and browser-verified; `/admin/settings` (platform settings) built but not yet run in a browser; ops dashboards, admin MFA not built. See `docs/ADMIN_PLAN.md` |
 | Terms of Service and Privacy Policy (en/bn, public, linked from signup) | `/terms` `/privacy` | Done; plain-language draft, **have a lawyer review before launch** |
 | Dashboard (balance, income, expense, savings, budget, charts, health score, period filters) | `/dashboard` | Done |
 | Accounts and wallets, archive, delete, balance history | `/accounts`, `/accounts/[id]` | Done |
@@ -87,7 +87,7 @@ Everything below was built and exercised in a browser unless marked otherwise.
 - Net-worth trend uses month-end balances of currently active accounts; debts count only in today's figure.
 - Receipt images are not in backups. Receipts are private storage objects under `<user_id>/...`.
 - No TOTP MFA, custom email templates, or social login. Local Supabase has email confirmation on (mail goes to Mailpit, API `http://127.0.0.1:54324/api/v1/messages`); production needs real SMTP and the redirect URL.
-- Platform settings: stored, enforced in code (sign-up policy and blocklist at the database, feature switches, AI caps/model, banners, maintenance mode) but there is no `/admin/settings` screen to change them and the enforcement paths have not been clicked through in a browser. Admin area: no ops dashboards, audit viewer, admin MFA or "send reset email" yet (phases 3-5 and the PKCE note in `docs/ADMIN_PLAN.md`). No first admin exists in production; create one with `pnpm admin:grant <email>`.
+- Platform settings: stored, enforced in code (sign-up policy and blocklist at the database, feature switches, AI caps/model, banners, maintenance mode) and editable at `/admin/settings`, but neither the screen nor the enforcement paths have been clicked through in a browser. Admin area: no ops dashboards, audit viewer, admin MFA or "send reset email" yet (phases 3-5 and the PKCE note in `docs/ADMIN_PLAN.md`). No first admin exists in production; create one with `pnpm admin:grant <email>`.
 - Legal pages are a plain-language draft; set `CONTACT_EMAIL` and get them reviewed before launch.
 - Nothing deployed yet. Steps are in `README.md`.
 - Phases 4-5 of `docs/SYSTEM_DESIGN.md` are not started: HTTP-level load test, alerting and error tracking, production setup (Upstash, Turnstile, Supabase project, worker hosting).
@@ -176,7 +176,7 @@ Reads run in Server Components. Writes are server actions that re-validate with 
 
 ## Suggested next steps
 
-0a. **Admin role (resume here)**: phases 1-2 done. Phase 3 is half done and paused: migration 015, the settings reader and all enforcement are committed and tested at unit/SQL level, but there is no admin screen yet and no browser check of the enforcement. Follow "Resume here (phase 3)" in `docs/ADMIN_PLAN.md`. After that: the token_hash email flow for admin-sent reset emails, see `docs/ADMIN_PLAN.md` and tick its checkboxes as pieces ship. Need the first production admin's email.
+0a. **Admin role (resume here)**: phases 1-2 done. Phase 3 is built (migration 015, settings reader, enforcement, `/admin/settings` screen and `saveSetting`) and tested at unit/SQL level, but nothing has been checked in a browser yet. Follow "Resume here (phase 3)" in `docs/ADMIN_PLAN.md`. After that: the token_hash email flow for admin-sent reset emails, see `docs/ADMIN_PLAN.md` and tick its checkboxes as pieces ship. Need the first production admin's email.
 0. Continue `docs/SYSTEM_DESIGN.md` with Phase 3 (pgmq queue + worker; move recurring and notifications to cron, AI/export/restore to jobs).
 1. Put a real `ANTHROPIC_API_KEY` in `.env.local` and exercise `/ai` (three insight types, chat) and the receipt scanner; fix prompt or schema problems.
 2. Add automated tests: SQL tests for the money rules (RLS matrix is done; the runner and CI job exist; add files under `supabase/tests/`), plus Playwright flows for sign up, add account, transaction, transfer, budget.

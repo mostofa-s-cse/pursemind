@@ -1,0 +1,266 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
+import { Loader2Icon } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { NativeSelect } from "@/components/ui/native-select";
+import { Switch } from "@/components/ui/switch";
+import { Textarea } from "@/components/ui/textarea";
+import { saveSetting } from "./actions";
+import type { SettingKey } from "./settings-schemas";
+
+/** What the page hands each card: the current values as the form edits them (strings and booleans), plus who changed it last. */
+export type SettingsFormState = {
+  signup_policy: { mode: "open" | "closed" | "domains"; domains: string };
+  blocklist: { emails: string; domains: string };
+  features: { ai: boolean; export: boolean; restore: boolean; receipt_scan: boolean };
+  ai_limits: { model: string; insights_per_hour: string; chat_per_hour: string; receipt_per_hour: string };
+  maintenance: { enabled: boolean; message_en: string; message_bn: string };
+  announcement: { enabled: boolean; level: "info" | "warning"; text_en: string; text_bn: string };
+};
+export type SettingsMeta = Partial<Record<SettingKey, { updatedAt: string | null; updatedBy: string | null }>>;
+
+function Field({ id, label, hint, error, children }: { id: string; label: string; hint?: string; error?: string; children: React.ReactNode }) {
+  return (
+    <div className="space-y-1.5">
+      <Label htmlFor={id}>{label}</Label>
+      {children}
+      {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
+      {error && (
+        <p role="alert" className="text-xs text-destructive">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
+
+function SwitchRow({ id, label, hint, checked, onChange }: { id: string; label: string; hint?: string; checked: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <div className="flex items-start justify-between gap-4">
+      <div className="space-y-0.5">
+        <Label htmlFor={id}>{label}</Label>
+        {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
+      </div>
+      <Switch id={id} checked={checked} onCheckedChange={onChange} />
+    </div>
+  );
+}
+
+/** One card per setting: its own fields, its own "Your password" and its own Save, so a change is always deliberate. */
+function SettingCard<K extends SettingKey>({
+  settingKey,
+  title,
+  description,
+  meta,
+  value,
+  children,
+  warning,
+  errors,
+  setErrors,
+}: {
+  settingKey: K;
+  title: string;
+  description: string;
+  meta?: { updatedAt: string | null; updatedBy: string | null };
+  value: SettingsFormState[K];
+  children: React.ReactNode;
+  warning?: string;
+  errors: Record<string, string>;
+  setErrors: (e: Record<string, string>) => void;
+}) {
+  const router = useRouter();
+  const [pending, startTransition] = useTransition();
+  const [password, setPassword] = useState("");
+  const [formError, setFormError] = useState<string | null>(null);
+
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    startTransition(async () => {
+      setErrors({});
+      setFormError(null);
+      const res = await saveSetting({ key: settingKey, value, password });
+      if (!res.ok) {
+        if (res.fieldErrors) setErrors(res.fieldErrors);
+        setFormError(res.fieldErrors ? null : res.error);
+        return;
+      }
+      setPassword("");
+      toast.success(`${title} saved`);
+      router.refresh();
+    });
+  };
+
+  return (
+    <Card>
+      <form onSubmit={submit} className="contents">
+        <CardHeader>
+          <CardTitle>{title}</CardTitle>
+          <CardDescription>{description}</CardDescription>
+          {meta?.updatedAt && (
+            <p className="text-xs text-muted-foreground">
+              Last changed {new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Dhaka" }).format(new Date(meta.updatedAt))}
+              {meta.updatedBy ? ` by ${meta.updatedBy.slice(0, 8)}` : ""}
+            </p>
+          )}
+        </CardHeader>
+        <CardContent className="space-y-4">
+          {children}
+          {warning && <p className="rounded-lg bg-muted px-3 py-2 text-xs text-muted-foreground">{warning}</p>}
+        </CardContent>
+        <CardFooter className="flex flex-wrap items-end gap-3">
+          <div className="min-w-48 flex-1 space-y-1.5">
+            <Label htmlFor={`${settingKey}-password`}>Your password</Label>
+            <Input
+              id={`${settingKey}-password`}
+              type="password"
+              autoComplete="current-password"
+              className="h-10"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              aria-invalid={!!errors.password}
+            />
+            {errors.password && (
+              <p role="alert" className="text-xs text-destructive">
+                {errors.password}
+              </p>
+            )}
+          </div>
+          <Button type="submit" size="lg" disabled={pending || !password}>
+            {pending && <Loader2Icon className="animate-spin" aria-hidden="true" />}
+            Save
+          </Button>
+          {formError && (
+            <p role="alert" className="w-full text-sm text-destructive">
+              {formError}
+            </p>
+          )}
+        </CardFooter>
+      </form>
+    </Card>
+  );
+}
+
+const MODE_HINT: Record<SettingsFormState["signup_policy"]["mode"], string> = {
+  open: "Anyone can create an account.",
+  closed: "Nobody can sign up, including through the auth API. To add someone, open sign-ups briefly.",
+  domains: "Only email addresses on the listed domains can sign up.",
+};
+
+export function SettingsForm({ initial, meta }: { initial: SettingsFormState; meta: SettingsMeta }) {
+  const [signup, setSignup] = useState(initial.signup_policy);
+  const [block, setBlock] = useState(initial.blocklist);
+  const [features, setFeatures] = useState(initial.features);
+  const [ai, setAi] = useState(initial.ai_limits);
+  const [maint, setMaint] = useState(initial.maintenance);
+  const [ann, setAnn] = useState(initial.announcement);
+  const [e, setE] = useState<Record<SettingKey, Record<string, string>>>({ signup_policy: {}, blocklist: {}, features: {}, ai_limits: {}, maintenance: {}, announcement: {} });
+  const errorsFor = (k: SettingKey) => ({ errors: e[k], setErrors: (v: Record<string, string>) => setE((s) => ({ ...s, [k]: v })) });
+
+  return (
+    <div className="grid gap-4 xl:grid-cols-2">
+      <SettingCard settingKey="signup_policy" title="Sign-ups" description="Who is allowed to create an account." meta={meta.signup_policy} value={signup} {...errorsFor("signup_policy")}>
+        <Field id="signup-mode" label="Policy" hint={MODE_HINT[signup.mode]}>
+          <NativeSelect id="signup-mode" value={signup.mode} onChange={(ev) => setSignup({ ...signup, mode: ev.target.value as typeof signup.mode })}>
+            <option value="open">Open</option>
+            <option value="domains">Only listed email domains</option>
+            <option value="closed">Closed</option>
+          </NativeSelect>
+        </Field>
+        <Field id="signup-domains" label="Allowed domains" hint="One per line, for example example.com. Used only with the domain policy." error={e.signup_policy["value.domains"]}>
+          <Textarea id="signup-domains" rows={3} value={signup.domains} onChange={(ev) => setSignup({ ...signup, domains: ev.target.value })} aria-invalid={!!e.signup_policy["value.domains"]} />
+        </Field>
+      </SettingCard>
+
+      <SettingCard
+        settingKey="blocklist"
+        title="Blocked addresses"
+        description="These emails and domains can never sign up."
+        meta={meta.blocklist}
+        value={block}
+        warning="The list is not written to the audit log, only its size."
+        {...errorsFor("blocklist")}
+      >
+        <Field id="block-emails" label="Emails" hint="One per line. Up to 200." error={e.blocklist["value.emails"]}>
+          <Textarea id="block-emails" rows={3} value={block.emails} onChange={(ev) => setBlock({ ...block, emails: ev.target.value })} aria-invalid={!!e.blocklist["value.emails"]} />
+        </Field>
+        <Field id="block-domains" label="Domains" hint="One per line. Up to 100." error={e.blocklist["value.domains"]}>
+          <Textarea id="block-domains" rows={3} value={block.domains} onChange={(ev) => setBlock({ ...block, domains: ev.target.value })} aria-invalid={!!e.blocklist["value.domains"]} />
+        </Field>
+      </SettingCard>
+
+      <SettingCard settingKey="features" title="Feature switches" description="Turn a feature off for everyone. People see a short 'unavailable' message." meta={meta.features} value={features} {...errorsFor("features")}>
+        <SwitchRow id="f-ai" label="AI insights and chat" checked={features.ai} onChange={(v) => setFeatures({ ...features, ai: v })} />
+        <SwitchRow id="f-receipt" label="Receipt scanning" checked={features.receipt_scan} onChange={(v) => setFeatures({ ...features, receipt_scan: v })} />
+        <SwitchRow id="f-export" label="Reports and data export" checked={features.export} onChange={(v) => setFeatures({ ...features, export: v })} />
+        <SwitchRow id="f-restore" label="Backup restore" checked={features.restore} onChange={(v) => setFeatures({ ...features, restore: v })} />
+      </SettingCard>
+
+      <SettingCard
+        settingKey="ai_limits"
+        title="AI model and limits"
+        description="Leave a box blank to use the built-in default."
+        meta={meta.ai_limits}
+        value={ai}
+        warning="Limits are per user, per hour. The model applies to the web app and the worker within about 30 seconds."
+        {...errorsFor("ai_limits")}
+      >
+        <Field id="ai-model" label="Model id" hint="For example claude-opus-5-5." error={e.ai_limits["value.model"]}>
+          <Input id="ai-model" className="h-10" autoComplete="off" value={ai.model} onChange={(ev) => setAi({ ...ai, model: ev.target.value })} aria-invalid={!!e.ai_limits["value.model"]} />
+        </Field>
+        <div className="grid gap-3 sm:grid-cols-3">
+          {(
+            [
+              ["insights_per_hour", "Insights"],
+              ["chat_per_hour", "Chat"],
+              ["receipt_per_hour", "Receipts"],
+            ] as const
+          ).map(([k, label]) => (
+            <Field key={k} id={`ai-${k}`} label={`${label} per hour`} error={e.ai_limits[`value.${k}`]}>
+              <Input id={`ai-${k}`} inputMode="numeric" className="h-10" value={ai[k]} onChange={(ev) => setAi({ ...ai, [k]: ev.target.value })} aria-invalid={!!e.ai_limits[`value.${k}`]} />
+            </Field>
+          ))}
+        </div>
+      </SettingCard>
+
+      <SettingCard
+        settingKey="maintenance"
+        title="Maintenance mode"
+        description="People can look around but not change anything. Sign-in and the admin area keep working."
+        meta={meta.maintenance}
+        value={maint}
+        warning="While on, every write by a normal user is blocked, including sign-out. They can simply close the tab."
+        {...errorsFor("maintenance")}
+      >
+        <SwitchRow id="m-on" label="Maintenance mode is on" checked={maint.enabled} onChange={(v) => setMaint({ ...maint, enabled: v })} />
+        <Field id="m-en" label="Message (English)" hint="Blank uses a standard message." error={e.maintenance["value.message_en"]}>
+          <Textarea id="m-en" rows={2} maxLength={300} value={maint.message_en} onChange={(ev) => setMaint({ ...maint, message_en: ev.target.value })} />
+        </Field>
+        <Field id="m-bn" label="Message (Bangla)" error={e.maintenance["value.message_bn"]}>
+          <Textarea id="m-bn" rows={2} maxLength={300} value={maint.message_bn} onChange={(ev) => setMaint({ ...maint, message_bn: ev.target.value })} />
+        </Field>
+      </SettingCard>
+
+      <SettingCard settingKey="announcement" title="Announcement banner" description="A line shown at the top of every page." meta={meta.announcement} value={ann} {...errorsFor("announcement")}>
+        <SwitchRow id="a-on" label="Show the banner" checked={ann.enabled} onChange={(v) => setAnn({ ...ann, enabled: v })} />
+        <Field id="a-level" label="Style">
+          <NativeSelect id="a-level" value={ann.level} onChange={(ev) => setAnn({ ...ann, level: ev.target.value as typeof ann.level })}>
+            <option value="info">Information</option>
+            <option value="warning">Warning</option>
+          </NativeSelect>
+        </Field>
+        <Field id="a-en" label="Text (English)" error={e.announcement["value.text_en"]}>
+          <Textarea id="a-en" rows={2} maxLength={300} value={ann.text_en} onChange={(ev) => setAnn({ ...ann, text_en: ev.target.value })} />
+        </Field>
+        <Field id="a-bn" label="Text (Bangla)" error={e.announcement["value.text_bn"]}>
+          <Textarea id="a-bn" rows={2} maxLength={300} value={ann.text_bn} onChange={(ev) => setAnn({ ...ann, text_bn: ev.target.value })} />
+        </Field>
+      </SettingCard>
+    </div>
+  );
+}

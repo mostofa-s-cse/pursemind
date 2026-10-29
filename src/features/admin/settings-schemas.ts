@@ -1,0 +1,91 @@
+import { z } from "zod";
+import { announcementSchema, featuresSchema, isDomain, isEmailAddress, maintenanceSchema, parseList, SIGNUP_MODES } from "@/lib/settings/schema";
+
+/**
+ * Admin form input for platform settings. Pure (no server imports) so it can be unit-tested. The form sends plain
+ * strings (text areas, number boxes); these schemas turn them into the JSON stored in `app_settings`. The database
+ * re-checks the sign-up and blocklist values, so this is the friendly first wall, not the only one.
+ */
+
+const password = z.string().min(1, "Enter your password").max(200);
+
+/** A text area of domains, one per line (or comma separated), checked entry by entry so the message names the bad one. */
+const domainList = (max: number) =>
+  z
+    .string()
+    .max(20_000, "That list is too long")
+    .transform(parseList)
+    .superRefine((list, ctx) => {
+      if (list.length > max) ctx.addIssue({ code: "custom", message: `Up to ${max} entries` });
+      const bad = list.find((d) => !isDomain(d));
+      if (bad) ctx.addIssue({ code: "custom", message: `"${bad.slice(0, 60)}" is not a valid domain (example: example.com)` });
+    });
+
+const emailList = (max: number) =>
+  z
+    .string()
+    .max(40_000, "That list is too long")
+    .transform(parseList)
+    .superRefine((list, ctx) => {
+      if (list.length > max) ctx.addIssue({ code: "custom", message: `Up to ${max} entries` });
+      const bad = list.find((e) => !isEmailAddress(e));
+      if (bad) ctx.addIssue({ code: "custom", message: `"${bad.slice(0, 60)}" is not a valid email address` });
+    });
+
+/** A number box where blank means "no override". */
+const optionalPerHour = z
+  .string()
+  .trim()
+  .max(6)
+  .transform((s, ctx) => {
+    if (s === "") return undefined;
+    const n = Number(s);
+    if (!Number.isInteger(n) || n < 1 || n > 500) {
+      ctx.addIssue({ code: "custom", message: "Use a whole number from 1 to 500, or leave blank for the default" });
+      return z.NEVER;
+    }
+    return n;
+  });
+
+export const signupPolicyForm = z
+  .object({ mode: z.enum(SIGNUP_MODES), domains: domainList(100) })
+  .refine((v) => v.mode !== "domains" || v.domains.length > 0, { path: ["domains"], message: "Add at least one domain or choose another mode" });
+
+export const blocklistForm = z.object({ emails: emailList(200), domains: domainList(100) });
+
+export const maintenanceForm = maintenanceSchema;
+export const announcementForm = announcementSchema;
+export const featuresForm = featuresSchema;
+
+export const aiLimitsForm = z
+  .object({
+    model: z
+      .string()
+      .trim()
+      .max(80)
+      .refine((s) => s === "" || /^[a-z0-9][a-z0-9._-]{2,79}$/i.test(s), "Use a model id such as claude-opus-5-5"),
+    insights_per_hour: optionalPerHour,
+    chat_per_hour: optionalPerHour,
+    receipt_per_hour: optionalPerHour,
+  })
+  // Blank entries are left out so the built-in default applies.
+  .transform(({ model, ...caps }) => {
+    const out: Record<string, string | number> = {};
+    if (model) out.model = model;
+    for (const [k, v] of Object.entries(caps)) if (v !== undefined) out[k] = v;
+    return out;
+  });
+
+export const SETTING_KEYS = ["signup_policy", "blocklist", "features", "ai_limits", "maintenance", "announcement"] as const;
+export type SettingKey = (typeof SETTING_KEYS)[number];
+
+export const saveSettingSchema = z.discriminatedUnion("key", [
+  z.object({ key: z.literal("signup_policy"), value: signupPolicyForm, password }),
+  z.object({ key: z.literal("blocklist"), value: blocklistForm, password }),
+  z.object({ key: z.literal("features"), value: featuresForm, password }),
+  z.object({ key: z.literal("ai_limits"), value: aiLimitsForm, password }),
+  z.object({ key: z.literal("maintenance"), value: maintenanceForm, password }),
+  z.object({ key: z.literal("announcement"), value: announcementForm, password }),
+]);
+
+export type SaveSettingInput = z.input<typeof saveSettingSchema>;

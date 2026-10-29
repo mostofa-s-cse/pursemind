@@ -1,0 +1,44 @@
+import type { Metadata } from "next";
+import { SettingsForm, type SettingsFormState, type SettingsMeta } from "@/features/admin/settings-form";
+import { SETTING_KEYS } from "@/features/admin/settings-schemas";
+import { requireAdmin } from "@/lib/admin/guard";
+import { announcementSchema, featuresSchema, maintenanceSchema, aiLimitsSchema } from "@/lib/settings/schema";
+
+export const metadata: Metadata = { title: "Settings" };
+
+type Stored = Record<string, { value: Record<string, unknown>; updated_at: string | null; updated_by: string | null }>;
+
+const list = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string").join("\n") : "");
+const num = (v: unknown) => (typeof v === "number" ? String(v) : "");
+
+export default async function AdminSettingsPage() {
+  const { supabase } = await requireAdmin();
+  const { data, error } = await supabase.rpc("admin_get_settings");
+  if (error) throw new Error("Could not load settings");
+  const stored = (data ?? {}) as Stored;
+  const v = (k: string) => stored[k]?.value ?? {};
+
+  const ai = aiLimitsSchema.safeParse(v("ai_limits"));
+  const aiv = ai.success ? ai.data : {};
+  const mode = v("signup_policy").mode;
+
+  const initial: SettingsFormState = {
+    signup_policy: { mode: mode === "closed" || mode === "domains" ? mode : "open", domains: list(v("signup_policy").domains) },
+    blocklist: { emails: list(v("blocklist").emails), domains: list(v("blocklist").domains) },
+    features: featuresSchema.catch(featuresSchema.parse({})).parse(v("features")),
+    ai_limits: { model: aiv.model ?? "", insights_per_hour: num(aiv.insights_per_hour), chat_per_hour: num(aiv.chat_per_hour), receipt_per_hour: num(aiv.receipt_per_hour) },
+    maintenance: maintenanceSchema.catch(maintenanceSchema.parse({})).parse(v("maintenance")),
+    announcement: announcementSchema.catch(announcementSchema.parse({})).parse(v("announcement")),
+  };
+  const meta: SettingsMeta = Object.fromEntries(SETTING_KEYS.map((k) => [k, { updatedAt: stored[k]?.updated_at ?? null, updatedBy: stored[k]?.updated_by ?? null }]));
+
+  return (
+    <div className="space-y-6">
+      <header className="space-y-1">
+        <h1 className="text-2xl font-semibold tracking-tight">Settings</h1>
+        <p className="text-sm text-muted-foreground">Changes apply to everyone within about 30 seconds. Each save asks for your password and is written to the audit log.</p>
+      </header>
+      <SettingsForm initial={initial} meta={meta} />
+    </div>
+  );
+}

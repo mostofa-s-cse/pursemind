@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboardIcon, UsersIcon, type LucideIcon } from "lucide-react";
+import { LayoutDashboardIcon, SettingsIcon, UsersIcon, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /** Grows phase by phase (see docs/ADMIN_PLAN.md): add an entry when its page ships. */
 const ITEMS: { href: string; label: string; icon: LucideIcon; adminOnly?: boolean }[] = [
   { href: "/admin", label: "Overview", icon: LayoutDashboardIcon },
   { href: "/admin/users", label: "Users", icon: UsersIcon },
+  { href: "/admin/settings", label: "Settings", icon: SettingsIcon, adminOnly: true },
 ];
 
 export function AdminNav({ isAdmin }: { isAdmin: boolean }) {

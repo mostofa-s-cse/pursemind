@@ -2,8 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import { adminContext, reauthenticate, rpcFailure } from "@/lib/admin/action";
+import { invalidateSettings } from "@/lib/settings";
 import { fieldErrors } from "@/lib/validation";
 import type { ActionResult } from "@/types/domain";
+import { saveSettingSchema } from "./settings-schemas";
 import { changeRoleSchema, deleteUserSchema, signOutUserSchema, suspendUserSchema, unsuspendUserSchema } from "./schemas";
 
 const invalid = (error: Parameters<typeof fieldErrors>[0]): ActionResult => ({ ok: false, error: "Please check the form", fieldErrors: fieldErrors(error) });
@@ -82,4 +84,23 @@ export async function deleteUser(input: unknown): Promise<ActionResult<{ jobId: 
   if (error) return rpcFailure(error);
   revalidatePath("/admin/users", "layout");
   return { ok: true, data: { jobId: jobId as string } };
+}
+
+/**
+ * Saves one platform setting. Admin only, asks for the password again, and the database function validates the
+ * sign-up and blocklist values once more and writes the audit row. Field errors come back as `value.<field>`.
+ */
+export async function saveSetting(input: unknown): Promise<ActionResult> {
+  const parsed = saveSettingSchema.safeParse(input);
+  if (!parsed.success) return invalid(parsed.error);
+  const ctx = await adminContext("admin");
+  if (ctx.error) return ctx.error;
+  const denied = await reauthenticate(ctx.user, parsed.data.password);
+  if (denied) return denied;
+
+  const { error } = await ctx.supabase.rpc("admin_set_setting", { p_key: parsed.data.key, p_value: parsed.data.value, p_ip: ctx.ip });
+  if (error) return rpcFailure(error);
+  invalidateSettings();
+  revalidatePath("/", "layout");
+  return { ok: true };
 }
