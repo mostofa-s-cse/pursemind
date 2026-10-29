@@ -17,6 +17,9 @@ update public.profiles set role = 'admin' where id = 'a0000000-0000-0000-0000-00
 update public.profiles set role = 'support' where id = '50000000-0000-0000-0000-000000000501';
 delete from public.app_settings; -- start from a known state, rolled back at the end
 
+-- The auth server inserts as supabase_auth_admin, which cannot execute signup_check(); the trigger must be a definer.
+select pg_temp.check('sign-up guard runs as its owner, not as the auth server role (migration 016)',
+  (select prosecdef from pg_proc where oid = 'public.guard_signup()'::regprocedure));
 select pg_temp.check('with no settings, sign-ups are open and nothing is blocked', public.signup_check('anyone@anywhere.test') = 'ok' and public.public_settings() ->> 'signup_mode' = 'open');
 
 -- regular user and support -------------------------------------------------------

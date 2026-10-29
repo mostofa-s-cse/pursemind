@@ -11,7 +11,8 @@
     "worker": "node --env-file-if-exists=.env.local --conditions=react-server --import tsx worker/index.ts",
     "worker:cleanup": "node --env-file-if-exists=.env.local --conditions=react-server --import tsx worker/cleanup-once.ts",
     "test:sql": "bash scripts/run-sql-tests.sh",
-    "admin:grant": "node --env-file-if-exists=.env.local scripts/admin-grant.mjs"
+    "admin:grant": "node --env-file-if-exists=.env.local scripts/admin-grant.mjs",
+    "seed:dev": "node --env-file-if-exists=.env.local scripts/seed-dev.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.3.0",

@@ -38,7 +38,7 @@ Regenerate DB types after any migration:
 Apply a new migration to the running local DB with `supabase migration up`; `supabase db reset` wipes local data.
 
 `.env.local` already exists locally (gitignored) and points at the local Supabase. `ANTHROPIC_API_KEY` is empty, so AI shows a "not set up" notice. It also holds Cloudflare's public always-pass Turnstile test keys so the login challenge is exercised in dev. `UPSTASH_REDIS_*` is empty, so rate limiting uses in-process memory locally.
-Local test users (local DB only): `iqbal@test.com` and `other@test.com`, password `password123` (old accounts: sign-in accepts it, but sign-up and password changes now require upper + lower case and a digit).
+Local test users and demo data: `pnpm seed:dev` (local database only; refuses any other URL). Creates `iqbal@test.com` / `NewPassw0rd1` (admin), `sup@test.com` / `Victim12345` (support), `other@test.com` / `Password123`, and four months of accounts, transactions, transfers, budgets, goals, debts, recurring items and notifications for iqbal and other. Re-running skips users that already have data.
 
 ## Features: status
 
@@ -173,6 +173,8 @@ Reads run in Server Components. Writes are server actions that re-validate with 
 34. Password-reset and confirmation links use PKCE, so the link only works in the browser that asked for it (the code verifier is a cookie there). Anything that sends such an email on someone else's behalf (admin tools) needs the `token_hash` flow first. See `docs/ADMIN_PLAN.md`.
 35. Sign-up rules live in a trigger on `auth.users` (migration 015) because the auth server's `/signup` is public. It also blocks users created through the auth admin API while sign-ups are closed. `public_settings()` and `signup_check()` are executable by anon on purpose and must never return the blocklist or allowlist; `queue.test.sql` lists the anon-executable functions.
 36. `getSettings()` caches for 30 s per instance and uses a cookie-less client so one cached value is safe for everyone. After saving a setting call `invalidateSettings()`. Do not put `server-only` in `src/lib/settings` (the proxy and the worker use it).
+37. Triggers on `auth.users` run as `supabase_auth_admin`, which may not execute our functions: they must be `SECURITY DEFINER` (migrations 011 and 016). Migration 015's sign-up guard was not, and every sign-up failed with "Database error saving new user" until 016. SQL tests run as `postgres` and cannot see this class of bug; `admin-settings.test.sql` now checks `prosecdef`.
+38. Newer Supabase images (CLI 2.122) grant `anon` and `service_role` full DML on new public tables by default. Migration 017 revokes them explicitly; never rely on the image's defaults. CI pins CLI 2.109.1, which did not grant them, so CI alone would not have caught it.
 
 ## Suggested next steps
 

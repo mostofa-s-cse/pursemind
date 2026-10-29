@@ -13,7 +13,7 @@ A hand-off of the working session so a new one can continue without the chat.
 - Never run `git reset --hard` or a discarding checkout over uncommitted work. History rewrites only in a separate worktree with `--force-with-lease` and a backup tag.
 - Security rules: the AI key is server-only; the service-role key never goes into the web app's environment (only the worker and owner-run scripts); never store bank passwords, PINs or OTPs; do not print secrets; every external input goes through zod.
 - Kill local servers by PID (`ss -ltnp | grep :3000`), never `pkill -f`/`pgrep -f` with a literal pattern. Remove `.playwright-mcp/` and stray screenshots before committing. Test against `pnpm build && pnpm start`, not `next dev` (the browser tool's log files make dev reload).
-- Local test users (local DB only): `iqbal@test.com` / `NewPassw0rd1` (now an admin), `other@test.com` / `password123`, `sup@test.com` / `Victim12345` (support). Mail goes to Mailpit at `http://127.0.0.1:54324`.
+- Local test users (local DB only): `iqbal@test.com` / `NewPassw0rd1` (now an admin), `other@test.com` / `Password123`, `sup@test.com` / `Victim12345` (support). Mail goes to Mailpit at `http://127.0.0.1:54324`. All three users and demo data come from `pnpm seed:dev`. The local stack is Colima + Supabase CLI from Homebrew (`colima start`, `supabase start`).
 
 ## What happened this session, in order
 
