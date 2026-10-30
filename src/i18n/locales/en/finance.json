@@ -137,7 +137,9 @@
     "hide": "Hide",
     "copy": "Copy",
     "copied": "Copied",
-    "noDetails": "No bank or card details added yet."
+    "noDetails": "No bank or card details added yet.",
+    "copyFailed": "Couldn’t copy. Select the text and copy it by hand.",
+    "cardLast4Copy": "Last 4 digits of the card"
   },
   "transactions": {
     "title": "Transactions",

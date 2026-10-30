@@ -11,6 +11,7 @@ import { TrendArea } from "@/components/charts/trend-area";
 import { AccountFormButton } from "@/features/accounts/account-form";
 import { ArchiveButton } from "@/features/accounts/archive-button";
 import { SensitiveValue } from "@/features/accounts/sensitive-value";
+import { CopyButton } from "@/components/shared/copy-button";
 import { deleteAccount } from "@/features/accounts/actions";
 import { Panel, StatCard } from "@/features/dashboard/stat-card";
 import { TransactionRow } from "@/features/transactions/transaction-row";
@@ -80,28 +81,22 @@ export default async function AccountDetailPage({ params }: { params: Promise<{ 
       {(account.bank_name || account.account_number || account.account_holder || account.branch_name || account.bank_address || account.card_last4 || account.card_expiry || account.card_type) && (
         <Panel title={t("accounts.detailsTitle")}>
           <dl className="grid gap-x-8 gap-y-4 text-sm @xl/main:grid-cols-2">
-            {account.bank_name && <Detail label={t("accounts.bankName")}>{account.bank_name}</Detail>}
+            {account.bank_name && <Detail label={t("accounts.bankName")} copy={account.bank_name}>{account.bank_name}</Detail>}
             {account.account_number && (
               <Detail label={t("accounts.accountNumber")}>
-                <SensitiveValue value={account.account_number} />
+                <SensitiveValue value={account.account_number} label={t("accounts.accountNumber")} />
               </Detail>
             )}
-            {account.account_holder && <Detail label={t("accounts.accountHolder")}>{account.account_holder}</Detail>}
-            {account.branch_name && <Detail label={t("accounts.branchName")}>{account.branch_name}</Detail>}
-            {account.bank_address && <Detail label={t("accounts.bankAddress")}>{account.bank_address}</Detail>}
-            {(account.card_last4 || account.card_type || account.card_expiry) && (
-              <Detail label={t("accounts.cardDetails")}>
-                <span className="num">
-                  {[
-                    account.card_type ? t(`accounts.cardTypes.${account.card_type}`) : null,
-                    account.card_last4 ? `•••• •••• •••• ${account.card_last4}` : null,
-                    account.card_expiry ? `${t("accounts.cardExpiry")} ${account.card_expiry}` : null,
-                  ]
-                    .filter(Boolean)
-                    .join(" · ")}
-                </span>
+            {account.account_holder && <Detail label={t("accounts.accountHolder")} copy={account.account_holder}>{account.account_holder}</Detail>}
+            {account.branch_name && <Detail label={t("accounts.branchName")} copy={account.branch_name}>{account.branch_name}</Detail>}
+            {account.bank_address && <Detail label={t("accounts.bankAddress")} copy={account.bank_address}>{account.bank_address}</Detail>}
+            {account.card_type && <Detail label={t("accounts.cardType")} copy={t(`accounts.cardTypes.${account.card_type}`)}>{t(`accounts.cardTypes.${account.card_type}`)}</Detail>}
+            {account.card_last4 && (
+              <Detail label={t("accounts.cardNumber")} copy={account.card_last4} copyLabel={t("accounts.cardLast4Copy")}>
+                <span className="num">•••• •••• •••• {account.card_last4}</span>
               </Detail>
             )}
+            {account.card_expiry && <Detail label={t("accounts.cardExpiry")} copy={account.card_expiry}><span className="num">{account.card_expiry}</span></Detail>}
           </dl>
         </Panel>
       )}
@@ -156,11 +151,15 @@ export default async function AccountDetailPage({ params }: { params: Promise<{ 
   );
 }
 
-function Detail({ label, children }: { label: string; children: React.ReactNode }) {
+/** One labelled value; `copy` adds a copy button for it (omit when the child brings its own, like the account number). */
+function Detail({ label, children, copy, copyLabel }: { label: string; children: React.ReactNode; copy?: string; copyLabel?: string }) {
   return (
     <div className="min-w-0 space-y-0.5">
       <dt className="text-xs text-muted-foreground">{label}</dt>
-      <dd className="break-words font-medium">{children}</dd>
+      <dd className="flex items-start gap-1 font-medium">
+        <span className="min-w-0 break-words pt-1">{children}</span>
+        {copy && <CopyButton value={copy} label={copyLabel ?? label} />}
+      </dd>
     </div>
   );
 }
