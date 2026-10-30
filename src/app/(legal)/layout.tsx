@@ -1,31 +1,14 @@
-import Link from "next/link";
-import { getT } from "@/i18n/server";
-import { LanguageSwitcher } from "@/components/language-switcher";
-import { ThemeToggle } from "@/components/theme-toggle";
-import { LogoMark } from "@/components/layout/logo";
+import { PublicFooter, PublicHeader } from "@/features/landing/public-chrome";
 
+/** Terms and Privacy share the landing page's header and footer so the public site reads as one. */
 export default async function LegalLayout({ children }: { children: React.ReactNode }) {
-  const { t } = await getT("legal");
   return (
-    <div className="flex min-h-dvh flex-col px-5 py-6 sm:px-10">
-      <header className="mx-auto flex w-full max-w-2xl items-center justify-between">
-        <Link href="/" aria-label="Hisabai">
-          <LogoMark />
-        </Link>
-        <div className="flex items-center gap-1">
-          <LanguageSwitcher />
-          <ThemeToggle />
-        </div>
-      </header>
-      <main className="mx-auto w-full max-w-2xl flex-1 py-10">{children}</main>
-      <footer className="mx-auto flex w-full max-w-2xl gap-4 border-t pt-4 text-sm text-muted-foreground">
-        <Link href="/terms" className="hover:text-foreground">
-          {t("footer.terms")}
-        </Link>
-        <Link href="/privacy" className="hover:text-foreground">
-          {t("footer.privacy")}
-        </Link>
-      </footer>
+    <div className="flex min-h-dvh flex-col bg-background">
+      <PublicHeader sections={false} />
+      <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-12 sm:px-6 lg:py-16">
+        <article className="rounded-2xl border bg-card p-6 shadow-sm sm:p-10">{children}</article>
+      </main>
+      <PublicFooter />
     </div>
   );
 }
