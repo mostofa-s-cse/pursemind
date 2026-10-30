@@ -33,6 +33,7 @@ import { Reveal } from "./reveal";
 import { ScrollHeader } from "./scroll-header";
 import { BrandLogo, type BrandKey } from "@/components/brand-logo";
 import { APP_NAME } from "@/lib/brand";
+import { SectionHashCleaner, SectionLink } from "./section-link";
 
 const HUES = ["var(--hue-emerald)", "var(--hue-gold)", "var(--hue-sky)", "var(--hue-rose)", "var(--hue-violet)", "var(--hue-orange)"] as const;
 const c = (v: string) => ({ "--c": v }) as React.CSSProperties;
@@ -74,6 +75,7 @@ export async function LandingPage() {
   return (
     <div className="relative overflow-x-clip">
       <LandingEffects />
+      <SectionHashCleaner />
       {/* ------------------------------------------------------------ header */}
       <ScrollHeader className="sticky top-0 z-40 border-b border-transparent bg-transparent text-white transition-[background-color,border-color,backdrop-filter] duration-300 data-[scrolled]:border-white/10 data-[scrolled]:bg-[oklch(0.14_0.03_262/0.92)] data-[scrolled]:shadow-[0_8px_30px_-12px_oklch(0.1_0.03_262/0.5)] data-[scrolled]:backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
@@ -82,9 +84,9 @@ export async function LandingPage() {
           </Link>
           <nav className="hidden items-center gap-1 text-sm font-medium text-white/70 lg:flex" aria-label="Sections">
             {(["features", "ai", "security", "faq"] as const).map((id) => (
-              <a key={id} href={`#${id}`} className="rounded-lg px-3 py-2 transition hover:bg-white/10 hover:text-white">
+              <SectionLink key={id} section={id} className="rounded-lg px-3 py-2 transition hover:bg-white/10 hover:text-white">
                 {t(`nav.${id}`)}
-              </a>
+              </SectionLink>
             ))}
           </nav>
           <div className="flex items-center sm:gap-1">
@@ -378,10 +380,10 @@ export async function LandingPage() {
             <p className="max-w-xs text-xs text-muted-foreground">{t("footer.meaning")}</p>
           </div>
           <FooterColumn title={t("footer.product")}>
-            <a href="#features">{t("nav.features")}</a>
-            <a href="#ai">{t("nav.ai")}</a>
-            <a href="#security">{t("nav.security")}</a>
-            <a href="#faq">{t("nav.faq")}</a>
+            <SectionLink section="features">{t("nav.features")}</SectionLink>
+            <SectionLink section="ai">{t("nav.ai")}</SectionLink>
+            <SectionLink section="security">{t("nav.security")}</SectionLink>
+            <SectionLink section="faq">{t("nav.faq")}</SectionLink>
           </FooterColumn>
           <FooterColumn title={t("footer.account")}>
             <Link href="/signup">{t("nav.signup")}</Link>

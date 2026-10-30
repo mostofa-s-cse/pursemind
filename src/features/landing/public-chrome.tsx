@@ -6,6 +6,7 @@ import { LogoMark } from "@/components/layout/logo";
 import { cn } from "@/lib/utils";
 import { ScrollHeader } from "./scroll-header";
 import { APP_NAME } from "@/lib/brand";
+import { SectionLink } from "./section-link";
 
 /**
  * Header and footer shared by every public page (landing, terms, privacy), so they read as one site. The header is
@@ -22,9 +23,9 @@ export async function PublicHeader({ sections = true }: { sections?: boolean }) 
         {sections && (
           <nav className="hidden items-center gap-1 text-sm font-medium text-muted-foreground lg:flex" aria-label="Sections">
             {(["features", "ai", "security", "faq"] as const).map((id) => (
-              <Link key={id} href={`/#${id}`} className="rounded-lg px-3 py-2 transition-colors hover:text-foreground">
+              <SectionLink key={id} section={id} className="rounded-lg px-3 py-2 transition-colors hover:text-foreground">
                 {t(`nav.${id}`)}
-              </Link>
+              </SectionLink>
             ))}
           </nav>
         )}
@@ -67,10 +68,10 @@ export async function PublicFooter({ className }: { className?: string }) {
           <p className="text-xs text-muted-foreground">{t("hero.note")}</p>
         </div>
         <FooterColumn title={t("footer.product")}>
-          <Link href="/#features">{t("nav.features")}</Link>
-          <Link href="/#ai">{t("nav.ai")}</Link>
-          <Link href="/#security">{t("nav.security")}</Link>
-          <Link href="/#faq">{t("nav.faq")}</Link>
+          <SectionLink section="features">{t("nav.features")}</SectionLink>
+          <SectionLink section="ai">{t("nav.ai")}</SectionLink>
+          <SectionLink section="security">{t("nav.security")}</SectionLink>
+          <SectionLink section="faq">{t("nav.faq")}</SectionLink>
         </FooterColumn>
         <FooterColumn title={t("footer.account")}>
           <Link href="/signup">{t("nav.signup")}</Link>
