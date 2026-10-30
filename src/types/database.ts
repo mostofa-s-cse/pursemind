@@ -12,6 +12,14 @@ export type Database = {
       accounts: {
         Row: {
           account_last4: string | null
+          account_holder: string | null
+          account_number: string | null
+          bank_address: string | null
+          bank_name: string | null
+          branch_name: string | null
+          card_expiry: string | null
+          card_last4: string | null
+          card_type: string | null
           color: string
           created_at: string
           currency: string
@@ -28,6 +36,14 @@ export type Database = {
         }
         Insert: {
           account_last4?: string | null
+          account_holder?: string | null
+          account_number?: string | null
+          bank_address?: string | null
+          bank_name?: string | null
+          branch_name?: string | null
+          card_expiry?: string | null
+          card_last4?: string | null
+          card_type?: string | null
           color?: string
           created_at?: string
           currency?: string
@@ -44,6 +60,14 @@ export type Database = {
         }
         Update: {
           account_last4?: string | null
+          account_holder?: string | null
+          account_number?: string | null
+          bank_address?: string | null
+          bank_name?: string | null
+          branch_name?: string | null
+          card_expiry?: string | null
+          card_last4?: string | null
+          card_type?: string | null
           color?: string
           created_at?: string
           currency?: string

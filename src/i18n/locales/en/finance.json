@@ -18,7 +18,10 @@
     "paymentTooMuch": "That’s more than what’s still outstanding.",
     "passwordMismatch": "The two passwords do not match.",
     "currentRequired": "Enter your current password.",
-    "passwordSame": "Choose a password different from the current one."
+    "passwordSame": "Choose a password different from the current one.",
+    "accountNumber": "Use 4 to 34 letters or digits.",
+    "cardNumber": "Enter the card number (or just its last 4 digits).",
+    "cardExpiry": "Use MM/YY, for example 09/29."
   },
   "dashboard": {
     "greeting": "Hello, {{name}}",
@@ -107,7 +110,34 @@
       "rocket": "Rocket",
       "upay": "Upay",
       "other": "Other"
-    }
+    },
+    "bankDetails": "Bank and card details",
+    "bankDetailsHint": "All optional. Kept private to your account. Never enter a PIN, password, OTP or the card's CVV.",
+    "bankName": "Bank name",
+    "accountNumber": "Account number",
+    "accountHolder": "Account holder name",
+    "branchName": "Branch name",
+    "bankAddress": "Address",
+    "cardDetails": "Card",
+    "cardNumber": "Card number",
+    "cardNumberHint": "Only the last 4 digits are saved, never the full number.",
+    "cardExpiry": "Valid thru",
+    "cardType": "Card type",
+    "cardTypes": {
+      "visa": "Visa",
+      "mastercard": "Mastercard",
+      "amex": "American Express",
+      "unionpay": "UnionPay",
+      "nexus": "Nexus",
+      "other": "Other"
+    },
+    "detailsTitle": "Bank and card details",
+    "cardEnding": "Card ending {{last4}}",
+    "show": "Show",
+    "hide": "Hide",
+    "copy": "Copy",
+    "copied": "Copied",
+    "noDetails": "No bank or card details added yet."
   },
   "transactions": {
     "title": "Transactions",

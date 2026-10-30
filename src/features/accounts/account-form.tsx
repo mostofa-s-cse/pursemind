@@ -6,15 +6,17 @@ import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { useT } from "next-i18next/client";
-import { Loader2Icon, PlusIcon } from "lucide-react";
+import { ChevronDownIcon, Loader2Icon, PlusIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Field, MoneyInput } from "@/components/shared/form";
 import { cn } from "@/lib/utils";
 import { ACCOUNT_TYPES, PROVIDERS, type Account } from "@/types/domain";
 import { saveAccount } from "./actions";
-import { accountSchema, PROVIDER_COLORS, SWATCHES, TYPE_ICONS, type AccountFormInput, type AccountValues } from "./schemas";
+import { formatExpiry } from "./card";
+import { accountSchema, CARD_TYPES, PROVIDER_COLORS, SWATCHES, TYPE_ICONS, type AccountFormInput, type AccountValues } from "./schemas";
 import { AppSelect } from "@/components/shared/app-select";
 
 export function AccountFormButton({
@@ -64,12 +66,24 @@ function AccountForm({ account, onDone }: { account?: Account; onDone: () => voi
       accountLast4: account?.account_last4 ?? "",
       color: account?.color ?? SWATCHES[0],
       icon: account?.icon ?? TYPE_ICONS.bank,
+      bankName: account?.bank_name ?? "",
+      accountNumber: account?.account_number ?? "",
+      accountHolder: account?.account_holder ?? "",
+      branchName: account?.branch_name ?? "",
+      bankAddress: account?.bank_address ?? "",
+      // Only the last 4 digits are ever stored, so that is all there is to show when editing.
+      cardNumber: account?.card_last4 ?? "",
+      cardExpiry: account?.card_expiry ?? "",
+      cardType: (account?.card_type as AccountFormInput["cardType"]) ?? "",
     },
   });
   const { register, control, watch, setValue, setError, getValues, handleSubmit, formState: { errors } } = form;
   const type = watch("type");
   const color = watch("color");
   const showProvider = type === "mobile_wallet" || type === "bank";
+  const showBank = type === "bank" || type === "savings";
+  // Open the optional section by default when editing an account that already has details.
+  const hasDetails = !!(account?.bank_name || account?.account_number || account?.account_holder || account?.branch_name || account?.bank_address || account?.card_last4);
 
   const submit = () =>
     startTransition(async () => {
@@ -155,6 +169,81 @@ function AccountForm({ account, onDone }: { account?: Account; onDone: () => voi
           <Input id="acc-last4" className="num h-10" inputMode="numeric" maxLength={4} placeholder="1234" {...register("accountLast4")} />
         </Field>
       </div>
+
+      {showBank && (
+        <details open={hasDetails} className="group rounded-xl border bg-muted/30 [&_summary::-webkit-details-marker]:hidden">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-3.5 py-3 text-sm font-medium">
+            <span>
+              {t("accounts.bankDetails")} <span className="text-xs font-normal text-muted-foreground">({tc("state.optional")})</span>
+            </span>
+            <ChevronDownIcon className="size-4 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden="true" />
+          </summary>
+          <div className="space-y-4 border-t px-3.5 py-4">
+            <p className="text-xs text-muted-foreground">{t("accounts.bankDetailsHint")}</p>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field id="acc-bank" label={t("accounts.bankName")} error={errors.bankName?.message} optional>
+                <Input id="acc-bank" className="h-10" maxLength={80} autoComplete="off" {...register("bankName")} />
+              </Field>
+              <Field id="acc-number" label={t("accounts.accountNumber")} error={errors.accountNumber?.message} optional>
+                <Input id="acc-number" className="num h-10" maxLength={40} autoComplete="off" inputMode="text" {...register("accountNumber")} />
+              </Field>
+              <Field id="acc-holder" label={t("accounts.accountHolder")} error={errors.accountHolder?.message} optional>
+                <Input id="acc-holder" className="h-10" maxLength={80} autoComplete="off" {...register("accountHolder")} />
+              </Field>
+              <Field id="acc-branch" label={t("accounts.branchName")} error={errors.branchName?.message} optional>
+                <Input id="acc-branch" className="h-10" maxLength={80} autoComplete="off" {...register("branchName")} />
+              </Field>
+            </div>
+            <Field id="acc-address" label={t("accounts.bankAddress")} error={errors.bankAddress?.message} optional>
+              <Textarea id="acc-address" rows={2} maxLength={200} {...register("bankAddress")} />
+            </Field>
+
+            <div className="space-y-4 border-t pt-4">
+              <p className="text-sm font-medium">{t("accounts.cardDetails")}</p>
+              <Field id="acc-card" label={t("accounts.cardNumber")} error={errors.cardNumber?.message} hint={t("accounts.cardNumberHint")} optional>
+                <Input id="acc-card" className="num h-10" inputMode="numeric" maxLength={23} autoComplete="off" placeholder="•••• •••• •••• 1234" {...register("cardNumber")} />
+              </Field>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Field id="acc-expiry" label={t("accounts.cardExpiry")} error={errors.cardExpiry?.message} optional>
+                  <Controller
+                    control={control}
+                    name="cardExpiry"
+                    render={({ field }) => (
+                      <Input
+                        id="acc-expiry"
+                        className="num h-10"
+                        inputMode="numeric"
+                        maxLength={5}
+                        autoComplete="off"
+                        placeholder="MM/YY"
+                        value={field.value ?? ""}
+                        onBlur={field.onBlur}
+                        onChange={(e) => field.onChange(formatExpiry(e.target.value))}
+                      />
+                    )}
+                  />
+                </Field>
+                <Field id="acc-card-type" label={t("accounts.cardType")} optional>
+                  <Controller
+                    control={control}
+                    name="cardType"
+                    render={({ field }) => (
+                      <AppSelect id="acc-card-type" value={field.value ?? ""} onValueChange={field.onChange}>
+                        <option value="">—</option>
+                        {CARD_TYPES.map((v) => (
+                          <option key={v} value={v}>
+                            {t(`accounts.cardTypes.${v}`)}
+                          </option>
+                        ))}
+                      </AppSelect>
+                    )}
+                  />
+                </Field>
+              </div>
+            </div>
+          </div>
+        </details>
+      )}
 
       <fieldset className="space-y-2">
         <legend className="text-sm font-medium">{t("accounts.color")}</legend>

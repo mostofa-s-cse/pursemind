@@ -98,8 +98,12 @@ export async function AccountCard({
                 <Amount value={account.current_balance} locale={lng} currency={account.currency} className="font-semibold" />
               </p>
             </div>
-            {account.account_last4 && (
-              <p className="num shrink-0 pb-1 text-sm font-medium tracking-[0.18em] text-white/85">•••• {account.account_last4}</p>
+            {(account.card_last4 ?? account.account_last4) && (
+              <div className="shrink-0 pb-1 text-end">
+                {account.card_type && <p className="text-[0.65rem] font-medium uppercase tracking-[0.14em] text-white/75">{t(`accounts.cardTypes.${account.card_type}`)}</p>}
+                <p className="num text-sm font-medium tracking-[0.18em] text-white/85">•••• {account.card_last4 ?? account.account_last4}</p>
+                {account.card_expiry && <p className="num text-[0.65rem] text-white/70">{account.card_expiry}</p>}
+              </div>
             )}
           </div>
         </div>

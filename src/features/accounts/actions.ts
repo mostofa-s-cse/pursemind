@@ -20,14 +20,25 @@ export async function saveAccount(rawId: unknown, input: unknown): Promise<Actio
   const v = parsed.data;
   const { supabase, user } = await requireUser();
 
+  // Bank and card details only belong on bank and savings accounts.
+  const hasBankDetails = v.type === "bank" || v.type === "savings";
   const row = {
     name: v.name,
     type: v.type,
     provider: v.type === "mobile_wallet" || v.type === "bank" ? v.provider : null,
     opening_balance: v.openingBalance,
-    account_last4: v.accountLast4,
+    // The card shows the last 4 digits; take them from the account number when none were typed.
+    account_last4: v.accountLast4 ?? (hasBankDetails && v.accountNumber && /\d{4}$/.test(v.accountNumber) ? v.accountNumber.slice(-4) : null),
     color: v.color,
     icon: v.icon,
+    bank_name: hasBankDetails ? v.bankName : null,
+    account_number: hasBankDetails ? v.accountNumber : null,
+    account_holder: hasBankDetails ? v.accountHolder : null,
+    branch_name: hasBankDetails ? v.branchName : null,
+    bank_address: hasBankDetails ? v.bankAddress : null,
+    card_last4: hasBankDetails ? v.cardNumber : null,
+    card_expiry: hasBankDetails ? v.cardExpiry : null,
+    card_type: hasBankDetails ? v.cardType : null,
   };
 
   const res = id
