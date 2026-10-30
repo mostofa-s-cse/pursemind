@@ -7,7 +7,11 @@ grant all on results to public;
 create or replace function pg_temp.check(name text, ok boolean) returns void language sql as $$ insert into results values (name, coalesce(ok, false)) $$;
 create or replace function pg_temp.denied(stmt text) returns boolean language plpgsql as $$
 begin execute stmt; return false; exception when others then return true; end $$;
-create or replace function pg_temp.as_user(uid uuid) returns void language sql as $$ select set_config('request.jwt.claim.sub', uid::text, true) $$;
+-- Signed in with two-step sign-in done (aal2), like a real staff session; pg_temp.as_user_aal1 is a password-only session.
+create or replace function pg_temp.as_user(uid uuid) returns void language sql as $$
+  select set_config('request.jwt.claim.sub', uid::text, true), set_config('request.jwt.claims', json_build_object('sub', uid, 'role', 'authenticated', 'aal', 'aal2')::text, true) $$;
+create or replace function pg_temp.as_user_aal1(uid uuid) returns void language sql as $$
+  select set_config('request.jwt.claim.sub', uid::text, true), set_config('request.jwt.claims', json_build_object('sub', uid, 'role', 'authenticated', 'aal', 'aal1')::text, true) $$;
 
 insert into auth.users (id, email) values
   ('a0000000-0000-0000-0000-00000000ad01', 'adm@test.local'),

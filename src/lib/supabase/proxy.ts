@@ -75,6 +75,19 @@ export async function updateSession(request: NextRequest, requestHeaders: Header
     return { response: NextResponse.redirect(url), user: null, supabase };
   }
 
+  // Two-step sign-in: an account with an authenticator app reaches nothing private until the code is entered.
+  // The flag comes from the session token, so this costs no network call.
+  if (activeUser && !isPublic) {
+    const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+    if (aal?.currentLevel === "aal1" && aal.nextLevel === "aal2") {
+      const url = request.nextUrl.clone();
+      url.pathname = "/login/mfa";
+      url.search = "";
+      if (request.method === "GET") url.searchParams.set("next", pathname);
+      return { response: NextResponse.redirect(url), user: activeUser, supabase };
+    }
+  }
+
   if (activeUser && (pathname === "/login" || pathname === "/signup" || pathname === "/")) {
     const url = request.nextUrl.clone();
     url.pathname = "/dashboard";

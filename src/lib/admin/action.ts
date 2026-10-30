@@ -6,6 +6,7 @@ import { clientIp, rateLimit } from "@/lib/security/rate-limit";
 import { verifyPassword } from "@/lib/security/reauth";
 import type { ActionResult } from "@/types/domain";
 import { isAdmin, isSupport } from "./roles";
+import { mfaState } from "@/features/auth/mfa";
 
 type Need = "support" | "admin";
 
@@ -19,6 +20,7 @@ export async function adminContext(need: Need) {
   const profile = await getProfile();
   const allowed = need === "admin" ? isAdmin(profile) : isSupport(profile);
   if (!allowed) return { error: { ok: false, error: "Not allowed" } satisfies ActionResult };
+  if (!(await mfaState(supabase)).verified) return { error: { ok: false, error: "Two-step sign-in is required for admin actions." } satisfies ActionResult };
 
   const limited = await rateLimit("admin", user.id);
   if (!limited.ok) return { error: { ok: false, error: "Too many admin actions. Wait a moment and try again." } satisfies ActionResult };

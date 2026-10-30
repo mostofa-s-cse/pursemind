@@ -8,7 +8,11 @@ create or replace function pg_temp.check(name text, ok boolean) returns void lan
 -- true when the statement raises, false when it succeeds
 create or replace function pg_temp.denied(stmt text) returns boolean language plpgsql as $$
 begin execute stmt; return false; exception when others then return true; end $$;
-create or replace function pg_temp.as_user(uid uuid) returns void language sql as $$ select set_config('request.jwt.claim.sub', uid::text, true) $$;
+-- Signed in with two-step sign-in done (aal2), like a real staff session; pg_temp.as_user_aal1 is a password-only session.
+create or replace function pg_temp.as_user(uid uuid) returns void language sql as $$
+  select set_config('request.jwt.claim.sub', uid::text, true), set_config('request.jwt.claims', json_build_object('sub', uid, 'role', 'authenticated', 'aal', 'aal2')::text, true) $$;
+create or replace function pg_temp.as_user_aal1(uid uuid) returns void language sql as $$
+  select set_config('request.jwt.claim.sub', uid::text, true), set_config('request.jwt.claims', json_build_object('sub', uid, 'role', 'authenticated', 'aal', 'aal1')::text, true) $$;
 
 insert into auth.users (id, email) values
   ('a0000000-0000-0000-0000-00000000ad01', 'adm@test.local'),
@@ -110,6 +114,20 @@ select pg_temp.check('anon cannot call is_admin, admin_set_role or admin_overvie
   pg_temp.denied($$select public.is_admin()$$) and pg_temp.denied($$select public.admin_overview()$$)
   and pg_temp.denied($$select public.admin_set_role(gen_random_uuid(), 'admin')$$)
   and pg_temp.denied($$select public.admin_grant_cli('u2@test.local', 'admin')$$));
+reset role;
+
+-- two-step sign-in at the database (migration 020) -----------------------------------------
+-- A fresh admin: the ones above were demoted or suspended by earlier checks.
+insert into auth.users (id, email) values ('a0000000-0000-0000-0000-00000000ad09', 'mfa-admin@test.local');
+update public.profiles set role = 'admin' where id = 'a0000000-0000-0000-0000-00000000ad09';
+set local role authenticated;
+select pg_temp.as_user_aal1('a0000000-0000-0000-0000-00000000ad09');
+select pg_temp.check('an admin with a password-only (aal1) session is not admin to the database',
+  not public.is_admin() and not public.is_support());
+select pg_temp.check('a password-only admin session cannot call admin functions or read the admin audit log',
+  pg_temp.denied($$select public.admin_overview()$$) and (select count(*) = 0 from public.admin_audit_log));
+select pg_temp.as_user('a0000000-0000-0000-0000-00000000ad09');
+select pg_temp.check('the same admin after two-step sign-in (aal2) is admin again', public.is_admin());
 reset role;
 
 select case when ok then 'PASS' else 'FAIL' end as result, name from results order by ok, name;

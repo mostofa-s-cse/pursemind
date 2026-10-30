@@ -7,20 +7,26 @@ import { CategoryManager, DataBackup, PasswordForm, ProfileForm, SignOutEverywhe
 import { listCategories } from "@/lib/data/categories";
 import { getProfile, requireUser } from "@/lib/data/session";
 import { formatDate } from "@/lib/dates";
+import { MfaSettings } from "@/features/auth/mfa-forms";
+import { isSupport } from "@/lib/admin/roles";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getT("common");
   return { title: t("nav.settings") };
 }
 
-export default async function SettingsPage() {
+export default async function SettingsPage({ searchParams }: { searchParams: Promise<{ mfa?: string }> }) {
   const { t, lng } = await getT("settings");
   const { user, supabase } = await requireUser();
-  const [profile, categories, { data: trail }] = await Promise.all([
+  const [profile, categories, { data: trail }, { data: factors }] = await Promise.all([
     getProfile(),
     listCategories(),
     supabase.from("audit_log").select("id, event, ip, created_at").order("created_at", { ascending: false }).limit(8),
+    supabase.auth.mfa.listFactors(),
   ]);
+  const factorId = factors?.totp.find((f) => f.status === "verified")?.id ?? null;
+  const staff = isSupport(profile);
+  const mfaRequired = staff || (await searchParams).mfa === "required";
 
   return (
     <div className="space-y-6">
@@ -36,6 +42,7 @@ export default async function SettingsPage() {
       </div>
       <Panel title={t("security.title")}>
         <div className="space-y-5">
+          <MfaSettings factorId={factorId} required={mfaRequired} isStaff={staff} />
           <div className="space-y-2">
             <p className="text-sm text-muted-foreground">{t("security.signOutAllHint")}</p>
             <SignOutEverywhere />

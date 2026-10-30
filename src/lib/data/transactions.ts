@@ -3,6 +3,7 @@ import { decodeCursor, encodeCursor, type CursorRow } from "@/lib/pagination/cur
 import { requireUser } from "./session";
 import type { TransactionWithRefs } from "@/types/domain";
 import { pageRange } from "@/lib/schemas/pagination";
+import { searchTerm } from "@/lib/security/postgrest";
 
 export type TxFilters = {
   q?: string;
@@ -22,7 +23,6 @@ export const TX_SELECT =
   "*, account:accounts!transactions_account_id_user_id_fkey(id,name,color,icon), category:categories!transactions_category_id_user_id_fkey(id,name,name_bn,color,icon)";
 
 /** Strip characters that carry meaning inside a PostgREST `or()` filter. */
-const safeSearch = (s: string) => s.replace(/[%*,()\\]/g, " ").trim();
 
 export async function listTransactions(f: TxFilters = {}) {
   const { supabase } = await requireUser();
@@ -36,7 +36,7 @@ export async function listTransactions(f: TxFilters = {}) {
   if (f.type) q = q.eq("type", f.type);
   if (f.from) q = q.gte("transaction_date", f.from);
   if (f.to) q = q.lte("transaction_date", f.to);
-  const term = f.q ? safeSearch(f.q) : "";
+  const term = f.q ? searchTerm(f.q) : "";
   if (term) q = q.or(`description.ilike.%${term}%,notes.ilike.%${term}%`);
 
   const cursor = f.after ? decodeCursor(sort, f.after) : null;
@@ -83,7 +83,7 @@ export async function pageTransactions(f: Omit<TxFilters, "after" | "pageSize"> 
   if (f.type) q = q.eq("type", f.type);
   if (f.from) q = q.gte("transaction_date", f.from);
   if (f.to) q = q.lte("transaction_date", f.to);
-  const term = f.q ? safeSearch(f.q) : "";
+  const term = f.q ? searchTerm(f.q) : "";
   if (term) q = q.or(`description.ilike.%${term}%,notes.ilike.%${term}%`);
   q = sort === "amount"
     ? q.order("amount", { ascending }).order("id", { ascending })

@@ -57,7 +57,11 @@
       "password_changed": "Password changed",
       "export": "Data exported",
       "backup_download": "Backup downloaded",
-      "restore": "Backup restored"
+      "restore": "Backup restored",
+      "terms_accepted": "Accepted the terms",
+      "mfa_enabled": "Two-step sign-in turned on",
+      "mfa_disabled": "Two-step sign-in turned off",
+      "mfa_verified": "Signed in with a code"
     }
   },
   "danger": {
@@ -78,5 +82,28 @@
       "confirm": "Type DELETE exactly as shown.",
       "wrongPassword": "That password is incorrect."
     }
+  },
+  "mfa": {
+    "title": "Two-step sign-in",
+    "subtitle": "Open your authenticator app and enter the 6-digit code for Hisabai.",
+    "code": "6-digit code",
+    "submit": "Verify",
+    "signOut": "Use a different account",
+    "invalidCode": "That code is not right. Check the time on your phone and try the newest code.",
+    "alreadyOn": "Two-step sign-in is already on.",
+    "needCode": "Sign in again with your code first.",
+    "requiredForStaff": "Your account is admin or support: turn on two-step sign-in to open the admin area.",
+    "onHint": "On. You enter a code from your authenticator app when you sign in.",
+    "offHint": "Add a second step: a code from an app like Google Authenticator or 1Password, so a stolen password is not enough.",
+    "turnOn": "Turn on",
+    "turnOff": "Turn off",
+    "setupTitle": "Set up your authenticator app",
+    "setupBody": "Scan the QR code with your authenticator app, then enter the 6-digit code it shows.",
+    "qrAlt": "QR code for your authenticator app",
+    "manual": "Can't scan? Enter this key instead:",
+    "confirm": "Turn on",
+    "cancel": "Cancel",
+    "enabled": "Two-step sign-in is on",
+    "disabled": "Two-step sign-in is off"
   }
 }

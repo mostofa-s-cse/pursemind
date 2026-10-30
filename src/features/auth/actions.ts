@@ -10,6 +10,7 @@ import { clientIp, rateLimit } from "@/lib/security/rate-limit";
 import { createClient } from "@/lib/supabase/server";
 import { forgotPasswordSchema, resetPasswordSchema, signInSchema, signUpSchema, type AuthResult } from "./schemas";
 import { TERMS_VERSION } from "@/lib/legal";
+import { mfaState } from "./mfa";
 
 const safeNext = (next: string | undefined) =>
   next && next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard";
@@ -30,6 +31,8 @@ export async function signIn(input: unknown, next?: string, turnstileToken?: str
   if (error) return { error: "errors.invalidCredentials" };
 
   await audit("login");
+  // Accounts with an authenticator app need the 6-digit code before the session is full strength (aal2).
+  if ((await mfaState(supabase)).needsCode) redirect(`/login/mfa?next=${encodeURIComponent(safeNext(next))}`);
   redirect(safeNext(next));
 }
 

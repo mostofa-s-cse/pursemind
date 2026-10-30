@@ -1,5 +1,6 @@
 import "server-only";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
+import { mfaState } from "@/features/auth/mfa";
 import { getProfile, requireUser } from "@/lib/data/session";
 import { isAdmin, isSupport } from "./roles";
 
@@ -11,6 +12,9 @@ export async function requireSupport() {
   const ctx = await requireUser();
   const profile = await getProfile();
   if (!isSupport(profile)) notFound();
+  // Staff must use two-step sign-in: no authenticator app yet -> set one up; app but no code this session -> enter it.
+  const mfa = await mfaState(ctx.supabase);
+  if (!mfa.verified) redirect(mfa.enrolled ? "/login/mfa?next=/admin" : "/settings?mfa=required#mfa");
   return { ...ctx, profile: profile!, isAdmin: isAdmin(profile) };
 }
 

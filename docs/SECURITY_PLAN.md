@@ -37,11 +37,28 @@ Update the checkboxes as pieces ship and mirror the summary in `docs/PROJECT_STA
    - [ ] What is collected and why; processors (Supabase, Vercel, Anthropic only when AI is used, email provider)
    - [ ] Where data is stored and that it may leave Bangladesh; admins cannot see financial records
    - [ ] Retention periods; user rights (see, export, correct, delete); breach notification; contact; cookies used
-4. **Multi-factor authentication**
-   - [ ] TOTP enrolment and challenge for users (optional) in Settings
-   - [ ] Required for admins: admin area refuses sessions without `aal2`
+4. **Multi-factor authentication** (done 2026-10-30)
+   - [x] TOTP (authenticator app) turned on in `supabase/config.toml` (`[auth.mfa.totp]`; must also be enabled in the
+         production project's Auth settings). Enrol from Settings → Security (QR + manual key, confirmed by the first code);
+         turn off only from a session that already passed a code (aal2)
+   - [x] Sign-in asks for the code at `/login/mfa`; until then the proxy sends every private page there (`aal1` with an
+         `aal2` factor). All MFA actions share the `mfa` rate-limit tier (6 per 5 minutes per user). Events
+         `mfa_enabled` / `mfa_disabled` / `mfa_verified` in the security log (migration 019)
+   - [x] Required for staff in three layers: admin pages send staff without MFA to Settings, admin actions refuse, and
+         the database refuses: `is_admin()` / `is_support()` need an `aal2` JWT (migration 020), so a stolen admin
+         password used straight against the API gets nothing. Staff cannot turn MFA off
+   - [x] Browser-checked: enrol, sign in with wrong/right code, private and admin pages blocked before the code,
+         rate limit after repeated wrong codes. SQL: `admin.test.sql` +3 checks (aal1 admin refused)
 5. **Data retention**
    - [ ] Written retention periods (security log, admin audit, exports, imports, deleted accounts) and scheduled jobs that apply them
+8. **Injection and abuse** (reviewed 2026-10-30)
+   - [x] No SQL is built from user input anywhere: the app uses Supabase query builders and RPCs (bound parameters);
+         SQL functions use plpgsql parameters, and the only `execute format` is in a migration over a fixed list
+   - [x] The few PostgREST filter strings that include input (`.or(...)`) take only validated UUIDs/dates/cursors, or
+         search text through `searchTerm()` (`src/lib/security/postgrest.ts`, allow-list, tested with injection payloads)
+   - [x] Rate limits: global per IP, sign-in/sign-up per IP and per account, password reset, per-user writes, AI,
+         export, restore, admin, and now MFA. In production these need Upstash (task 6), or they are per-instance only
+
 6. **Operations** (needs accounts from the owner)
    - [ ] Production Turnstile and Upstash keys set
    - [ ] Supabase point-in-time recovery on, restore tested once

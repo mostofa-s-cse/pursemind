@@ -3,7 +3,7 @@ import { headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import { clientIp } from "@/lib/security/rate-limit";
 
-export type AuditEvent = "signup" | "login" | "logout_all" | "password_changed" | "export" | "backup_download" | "restore";
+export type AuditEvent = "signup" | "login" | "logout_all" | "password_changed" | "export" | "backup_download" | "restore" | "terms_accepted" | "mfa_enabled" | "mfa_disabled" | "mfa_verified";
 
 /**
  * Appends to the user's audit trail through a security-definer function (clients cannot write the
