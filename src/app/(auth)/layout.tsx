@@ -19,7 +19,7 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
         <p className="relative text-sm text-white/60">{t("footer.tagline")}</p>
       </aside>
 
-      <main className="relative isolate flex flex-col overflow-hidden bg-background px-5 py-6 sm:px-10">
+      <main className="relative isolate flex flex-col overflow-hidden px-5 py-6 sm:px-10">
         {/* One quiet light source and a faint dot grid that fades out: calm, not a rainbow. */}
         <div className="grid-dots absolute inset-0 -z-10 opacity-50 [mask-image:radial-gradient(70%_60%_at_50%_45%,black,transparent)]" aria-hidden="true" />
         <div className="absolute start-1/2 top-[38%] -z-10 size-[34rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[oklch(0.76_0.15_163/0.12)] blur-3xl dark:bg-[oklch(0.76_0.15_163/0.08)]" aria-hidden="true" />

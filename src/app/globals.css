@@ -144,6 +144,22 @@
     min-height: 100dvh;
     font-feature-settings: "tnum" 1;
   }
+  /* Page texture instead of a flat light background: soft brand-coloured light in three corners and a faint dot
+     grid. Fixed behind everything, so it does not scroll or repaint; dark mode uses the same recipe at low strength. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image:
+      radial-gradient(56rem 36rem at 0% 0%, color-mix(in oklch, var(--primary) 10%, transparent), transparent 70%),
+      radial-gradient(48rem 32rem at 100% 0%, color-mix(in oklch, var(--gold) 12%, transparent), transparent 70%),
+      radial-gradient(56rem 40rem at 100% 100%, color-mix(in oklch, var(--chart-5) 7%, transparent), transparent 70%),
+      radial-gradient(color-mix(in oklch, var(--foreground) 8%, transparent) 1px, transparent 1.2px);
+    background-size: auto, auto, auto, 22px 22px;
+  }
+  .dark body::before { opacity: 0.6; }
   button,
   [role="button"],
   summary {
@@ -572,6 +588,11 @@
   }
   .cursor-ring[data-down] { width: 1.75rem; height: 1.75rem; margin: -0.875rem 0 0 -0.875rem; }
 
+  /* Spotlight inside the card under the pointer (CursorEffect sets --mx/--my, and clears them on leave). */
+  :is([data-spot], [data-slot="card"]) {
+    background-image: radial-gradient(26rem circle at var(--mx, -100rem) var(--my, -100rem), color-mix(in oklch, var(--primary) 8%, transparent), transparent 60%);
+  }
+
   .bento::after {
     content: "";
     position: absolute;
@@ -601,6 +622,7 @@
 
   @media (prefers-reduced-motion: reduce) {
     .cursor-ring, .bento::after, [data-glow] > .cursor-glow { display: none; }
+    :is([data-spot], [data-slot="card"]) { background-image: none; }
     [data-tilt] { transform: none; }
   }
 }

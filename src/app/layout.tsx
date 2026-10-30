@@ -9,6 +9,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { getResources, getT } from "@/i18n/server";
 import "./globals.css";
 import { APP_NAME } from "@/lib/brand";
+import { CursorEffect } from "@/components/cursor-effect";
 
 const plex = IBM_Plex_Sans({
   variable: "--font-plex",
@@ -60,6 +61,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <body>
           <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange nonce={nonce}>
             <TooltipProvider delay={150}>
+              <CursorEffect />
               <SiteBanner locale={lng} />
               {children}
             </TooltipProvider>

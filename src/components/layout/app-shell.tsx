@@ -43,7 +43,7 @@ export async function AppShell({
 
       <AppSidebar unread={unread} />
 
-      <SidebarInset className="min-w-0 bg-background">
+      <SidebarInset className="min-w-0 bg-transparent">
         <header className="sticky top-0 z-20 flex h-16 shrink-0 items-center justify-between gap-3 border-b bg-background/80 px-4 backdrop-blur-lg sm:px-6">
           <div className="flex min-w-0 items-center gap-2">
             <SidebarTrigger className="-ms-1.5 size-9 max-md:hidden" />
