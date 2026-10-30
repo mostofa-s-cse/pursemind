@@ -17,6 +17,7 @@ import type { Category } from "@/types/domain";
 import { signOutEverywhere } from "@/features/auth/actions";
 import { addCategory, changePassword, deleteCategory, updateProfile } from "./actions";
 import { AppSelect } from "@/components/shared/app-select";
+import { PasswordInput } from "@/components/shared/password-input";
 
 type Errors = Record<string, string>;
 
@@ -67,6 +68,7 @@ export function PasswordForm() {
   const { t } = useT("settings");
   const [pending, startTransition] = useTransition();
   const [password, setPassword] = useState("");
+  const [confirm, setConfirm] = useState("");
   const [errors, setErrors] = useState<Errors>({});
 
   return (
@@ -76,9 +78,10 @@ export function PasswordForm() {
       onSubmit={(e) => {
         e.preventDefault();
         startTransition(async () => {
-          const res = await changePassword({ password });
+          const res = await changePassword({ password, confirm });
           if (res.ok) {
             setPassword("");
+            setConfirm("");
             setErrors({});
             toast.success(t("password.changed"));
           } else setErrors(res.fieldErrors ?? { password: "validation.passwordShort" });
@@ -86,9 +89,12 @@ export function PasswordForm() {
       }}
     >
       <Field id="set-pass" label={t("password.new")} error={errors.password} hint={t("password.hint")}>
-        <Input id="set-pass" type="password" autoComplete="new-password" className="h-10" value={password} onChange={(e) => setPassword(e.target.value)} />
+        <PasswordInput id="set-pass" autoComplete="new-password" className="h-10" aria-invalid={!!errors.password} value={password} onChange={(e) => setPassword(e.target.value)} />
       </Field>
-      <Button type="submit" size="lg" variant="outline" disabled={pending || !password}>
+      <Field id="set-pass-confirm" label={t("password.confirm")} error={errors.confirm}>
+        <PasswordInput id="set-pass-confirm" autoComplete="new-password" className="h-10" aria-invalid={!!errors.confirm} value={confirm} onChange={(e) => setConfirm(e.target.value)} />
+      </Field>
+      <Button type="submit" size="lg" variant="outline" disabled={pending || !password || !confirm}>
         {pending && <Loader2Icon className="animate-spin" aria-hidden="true" />}
         {t("password.change")}
       </Button>

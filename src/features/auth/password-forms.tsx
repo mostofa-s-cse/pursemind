@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useT } from "next-i18next/client";
-import { EyeIcon, EyeOffIcon, Loader2Icon, LockKeyholeIcon, MailCheckIcon, MailIcon } from "lucide-react";
+import { Loader2Icon, LockKeyholeIcon, MailCheckIcon, MailIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -13,6 +13,7 @@ import { requestPasswordReset, updatePassword } from "./actions";
 import { IconField } from "./icon-field";
 import { forgotPasswordSchema, resetPasswordSchema } from "./schemas";
 import { TurnstileWidget } from "./turnstile-widget";
+import { PasswordInput } from "@/components/shared/password-input";
 
 const FieldError = ({ id, message, t }: { id: string; message?: string; t: (k: string) => string }) =>
   message ? (
@@ -94,7 +95,6 @@ export function ForgotPasswordForm() {
 export function ResetPasswordForm() {
   const { t } = useT("auth");
   const [pending, startTransition] = useTransition();
-  const [show, setShow] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
 
   const { register, handleSubmit, formState: { errors } } = useForm<{ password: string; confirm: string }>({
@@ -116,26 +116,14 @@ export function ResetPasswordForm() {
     >
       <div className="space-y-1.5">
         <Label htmlFor="rp-password">{t("reset.password")}</Label>
-        <IconField icon={LockKeyholeIcon}>
-          <Input id="rp-password" type={show ? "text" : "password"} autoComplete="new-password" className="h-11 ps-10 pe-11" aria-invalid={!!errors.password} aria-describedby="rp-help" {...register("password")} />
-          <button
-            type="button"
-            onClick={() => setShow((v) => !v)}
-            aria-label={show ? t("fields.hidePassword") : t("fields.showPassword")}
-            className="absolute end-1 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-md text-muted-foreground hover:text-foreground"
-          >
-            {show ? <EyeOffIcon className="size-4" /> : <EyeIcon className="size-4" />}
-          </button>
-        </IconField>
+        <PasswordInput id="rp-password" icon={LockKeyholeIcon} autoComplete="new-password" className="h-11" aria-invalid={!!errors.password} aria-describedby="rp-help" {...register("password")} />
         <p id="rp-help" role={errors.password ? "alert" : undefined} className={errors.password ? "text-xs text-destructive" : "text-xs text-muted-foreground"}>
           {errors.password ? t(errors.password.message ?? "errors.weakPassword") : t("fields.passwordHint")}
         </p>
       </div>
       <div className="space-y-1.5">
         <Label htmlFor="rp-confirm">{t("reset.confirm")}</Label>
-        <IconField icon={LockKeyholeIcon}>
-          <Input id="rp-confirm" type={show ? "text" : "password"} autoComplete="new-password" className="h-11 ps-10" aria-invalid={!!errors.confirm} aria-describedby={errors.confirm ? "rp-confirm-error" : undefined} {...register("confirm")} />
-        </IconField>
+        <PasswordInput id="rp-confirm" icon={LockKeyholeIcon} autoComplete="new-password" className="h-11" aria-invalid={!!errors.confirm} aria-describedby={errors.confirm ? "rp-confirm-error" : undefined} {...register("confirm")} />
         <FieldError id="rp-confirm-error" message={errors.confirm?.message} t={t} />
       </div>
       {formError && (

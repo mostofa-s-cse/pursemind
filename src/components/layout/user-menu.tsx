@@ -3,14 +3,14 @@
 import Link from "next/link";
 import { useT } from "next-i18next/client";
 import { LogOutIcon, SettingsIcon, ShieldCheckIcon } from "lucide-react";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel,
   DropdownMenuSeparator, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { signOut } from "@/features/auth/actions";
 
-export function UserMenu({ name, email, showAdmin = false }: { name: string; email: string; showAdmin?: boolean }) {
+export function UserMenu({ name, email, avatarUrl, showAdmin = false }: { name: string; email: string; avatarUrl?: string | null; showAdmin?: boolean }) {
   const { t } = useT("common");
   const initials = name.split(" ").map((p) => p[0]).slice(0, 2).join("").toUpperCase() || "H";
 
@@ -21,6 +21,7 @@ export function UserMenu({ name, email, showAdmin = false }: { name: string; ema
         className="rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
       >
         <Avatar className="size-9">
+          {avatarUrl && <AvatarImage src={avatarUrl} alt="" className="object-cover" />}
           <AvatarFallback className="bg-primary/15 text-sm font-semibold text-primary">{initials}</AvatarFallback>
         </Avatar>
       </DropdownMenuTrigger>
@@ -28,6 +29,7 @@ export function UserMenu({ name, email, showAdmin = false }: { name: string; ema
         <DropdownMenuGroup>
           <DropdownMenuLabel className="flex items-center gap-3 px-2 py-2">
             <Avatar className="size-10">
+              {avatarUrl && <AvatarImage src={avatarUrl} alt="" className="object-cover" />}
               <AvatarFallback className="bg-primary/15 text-sm font-semibold text-primary">{initials}</AvatarFallback>
             </Avatar>
             <span className="min-w-0">

@@ -13,6 +13,7 @@ import { deleteAccountSchema } from "./schemas";
 import { audit } from "@/lib/security/audit";
 import { fieldErrors } from "@/lib/validation";
 import type { ActionResult } from "@/types/domain";
+import { passwordSchema } from "./password-schema";
 
 const profileSchema = z.object({
   fullName: z.string().trim().min(1, "validation.nameRequired").max(80, "validation.tooLong"),
@@ -28,16 +29,6 @@ export async function updateProfile(input: unknown): Promise<ActionResult> {
   revalidatePath("/", "layout");
   return { ok: true };
 }
-
-const passwordSchema = z.object({
-  password: z
-    .string()
-    .min(8, "validation.passwordShort")
-    .max(72, "validation.passwordShort")
-    .regex(/[a-z]/, "validation.passwordShort")
-    .regex(/[A-Z]/, "validation.passwordShort")
-    .regex(/[0-9]/, "validation.passwordShort"),
-});
 
 export async function changePassword(input: unknown): Promise<ActionResult> {
   const parsed = passwordSchema.safeParse(input);

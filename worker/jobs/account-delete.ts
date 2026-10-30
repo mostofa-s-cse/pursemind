@@ -2,7 +2,7 @@ import { z } from "zod";
 import { jobPayloadSchemas } from "../../src/lib/jobs/schemas";
 import { defineHandler } from "./types";
 
-const BUCKETS = ["receipts", "exports", "imports"] as const;
+const BUCKETS = ["receipts", "exports", "imports", "avatars"] as const;
 
 /**
  * Permanently deletes the job owner's account: their stored files first, then the auth user, whose deletion cascades

@@ -4,14 +4,25 @@
   "profile": {
     "title": "Profile",
     "name": "Full name",
-    "currencyNote": "Currency: Bangladeshi Taka (৳ BDT)."
+    "currencyNote": "Currency: Bangladeshi Taka (৳ BDT).",
+    "photo": "Profile photo",
+    "change": "Change photo",
+    "remove": "Remove",
+    "photoHint": "JPG, PNG or WebP. It is cropped to a square.",
+    "photoSaved": "Profile photo updated",
+    "photoRemoved": "Profile photo removed",
+    "photoTooBig": "Choose an image under 8 MB.",
+    "photoBadType": "Use a JPG, PNG or WebP image.",
+    "photoFailed": "Could not upload the photo. Try again."
   },
   "password": {
     "title": "Password",
     "new": "New password",
     "hint": "8+ characters with upper and lower case letters and a number.",
     "change": "Change password",
-    "changed": "Password updated"
+    "changed": "Password updated",
+    "confirm": "Confirm new password",
+    "mismatch": "The two passwords do not match."
   },
   "categories": {
     "title": "Categories",

@@ -9,6 +9,8 @@ import { getProfile, requireUser } from "@/lib/data/session";
 import { formatDate } from "@/lib/dates";
 import { MfaSettings } from "@/features/auth/mfa-forms";
 import { isSupport } from "@/lib/admin/roles";
+import { AvatarUpload } from "@/features/settings/avatar-upload";
+import { getAvatarUrl } from "@/lib/data/avatar";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getT("common");
@@ -33,7 +35,8 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
       <PageHeader title={t("title")} description={t("subtitle")} />
       <div className="grid gap-4 @4xl/main:grid-cols-2">
         <Panel title={t("profile.title")}>
-          <p className="mb-4 text-sm text-muted-foreground">{user.email}</p>
+          <AvatarUpload name={profile?.full_name ?? user.email ?? ""} userId={user.id} url={await getAvatarUrl()} />
+          <p className="my-4 text-sm text-muted-foreground">{user.email}</p>
           <ProfileForm name={profile?.full_name ?? ""} locale={profile?.locale ?? lng} />
         </Panel>
         <Panel title={t("password.title")}>

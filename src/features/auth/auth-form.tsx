@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useT } from "next-i18next/client";
-import { EyeIcon, EyeOffIcon, Loader2Icon, LockKeyholeIcon, MailIcon, UserRoundIcon } from "lucide-react";
+import { Loader2Icon, LockKeyholeIcon, MailIcon, UserRoundIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -14,6 +14,7 @@ import { signIn, signUp } from "./actions";
 import { IconField } from "./icon-field";
 import { TurnstileWidget } from "./turnstile-widget";
 import { signInSchema, signUpSchema } from "./schemas";
+import { PasswordInput } from "@/components/shared/password-input";
 
 type Values = { email: string; password: string; fullName?: string; acceptTerms?: boolean };
 
@@ -21,7 +22,6 @@ export function AuthForm({ mode, next }: { mode: "login" | "signup"; next?: stri
   const { t } = useT("auth");
   const isSignup = mode === "signup";
   const [pending, startTransition] = useTransition();
-  const [showPassword, setShowPassword] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [confirmEmail, setConfirmEmail] = useState(false);
   const [token, setToken] = useState("");
@@ -105,25 +105,15 @@ export function AuthForm({ mode, next }: { mode: "login" | "signup"; next?: stri
 
       <div className="space-y-1.5">
         <Label htmlFor="password">{t("fields.password")}</Label>
-        <IconField icon={LockKeyholeIcon}>
-          <Input
-            id="password"
-            type={showPassword ? "text" : "password"}
-            autoComplete={isSignup ? "new-password" : "current-password"}
-            className="h-11 ps-10 pe-11"
-            aria-invalid={!!errors.password}
-            aria-describedby="password-help"
-            {...register("password")}
-          />
-          <button
-            type="button"
-            onClick={() => setShowPassword((v) => !v)}
-            aria-label={showPassword ? t("fields.hidePassword") : t("fields.showPassword")}
-            className="absolute end-1 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-md text-muted-foreground hover:text-foreground"
-          >
-            {showPassword ? <EyeOffIcon className="size-4" /> : <EyeIcon className="size-4" />}
-          </button>
-        </IconField>
+        <PasswordInput
+          id="password"
+          icon={LockKeyholeIcon}
+          autoComplete={isSignup ? "new-password" : "current-password"}
+          className="h-11"
+          aria-invalid={!!errors.password}
+          aria-describedby="password-help"
+          {...register("password")}
+        />
         {!isSignup && (
           <div className="text-end">
             <Link href="/forgot-password" className="text-xs font-medium text-primary hover:underline">

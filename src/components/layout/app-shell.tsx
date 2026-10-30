@@ -18,12 +18,14 @@ export async function AppShell({
   name,
   email,
   unread,
+  avatarUrl = null,
   showAdmin = false,
   children,
 }: {
   name: string;
   email: string;
   unread: number;
+  avatarUrl?: string | null;
   showAdmin?: boolean;
   children: React.ReactNode;
 }) {
@@ -57,7 +59,7 @@ export async function AppShell({
             <LanguageSwitcher />
             <ThemeToggle />
             <NotificationBell unread={unread} />
-            <UserMenu name={name} email={email} showAdmin={showAdmin} />
+            <UserMenu name={name} email={email} avatarUrl={avatarUrl} showAdmin={showAdmin} />
           </div>
         </header>
 

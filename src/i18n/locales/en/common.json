@@ -119,5 +119,9 @@
     "privacy": "Privacy Policy",
     "agree": "I have read and agree to the Terms of Service and Privacy Policy.",
     "accept": "Accept and continue"
+  },
+  "passwordInput": {
+    "show": "Show password",
+    "hide": "Hide password"
   }
 }

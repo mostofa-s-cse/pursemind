@@ -15,7 +15,8 @@
     "withdrawTooMuch": "You can’t withdraw more than the saved amount.",
     "endBeforeStart": "The end date can’t be before the start date.",
     "passwordShort": "Use at least 8 characters with an uppercase letter, a lowercase letter and a number.",
-    "paymentTooMuch": "That’s more than what’s still outstanding."
+    "paymentTooMuch": "That’s more than what’s still outstanding.",
+    "passwordMismatch": "The two passwords do not match."
   },
   "dashboard": {
     "greeting": "Hello, {{name}}",

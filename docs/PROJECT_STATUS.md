@@ -180,6 +180,10 @@ Reads run in Server Components. Writes are server actions that re-validate with 
 
 The product is now **PurseMind** (পার্সমাইন্ড); slogan "Manage your money with intelligence." / "বুদ্ধিমত্তার সঙ্গে টাকার হিসাব ও পরিচালনা।" The name lives in `src/lib/brand.ts` (`APP_NAME`, `APP_NAME_BN`, `APP_SLUG`); translations say "PurseMind". Logo: a wallet with a card in it and an AI sparkle, `LogoIcon`/`LogoMark` in `src/components/layout/logo.tsx`, favicon `src/app/icon.svg`, `src/app/apple-icon.png`. Backups now carry `app: "pursemind"`; restore still accepts `"hisabai"` files. Repository, package, database and cookie names stay `hisabai` (internal only). pursemind.com/.app/.ai were unregistered on 2026-10-30 but not yet bought.
 
+## Profile picture and password fields (2026-10-30)
+
+Settings → Profile has a photo picker: the browser cuts the middle square, scales it to 384 px, re-encodes it (WebP, JPEG fallback; EXIF is dropped) and uploads it straight to the private `avatars` bucket under `<user id>/`; `setAvatar` stores the path on `profiles.avatar_path` (migration 021: pattern and own-folder check, own-folder storage policies, 2 MB, images only) and deletes the old file. The app shows it through a one-hour signed URL (`getAvatarUrl`) in the user menu and Settings; account deletion removes the `avatars` folder too. Every password field (sign in, sign up, reset, Settings) is the shared `PasswordInput` with its own show/hide eye; Settings asks for the new password twice and the server checks they match (`password-schema.ts`). Note: changing the password in Settings does not ask for the current password yet.
+
 ## UI redesign (branch `feat/ui-redesign`, 2026-10-30)
 
 - Shell: shadcn `Sidebar` (collapses to icons, Ctrl/Cmd+B, cookie `sidebar_state`; sheet on phones) for the app and admin; content is `@container/main`, so grids switch on the content width, not the window. Desktop-only sticky footer with version (`NEXT_PUBLIC_APP_VERSION`/`_COMMIT`/`_BUILD_DATE` from `next.config.ts`).

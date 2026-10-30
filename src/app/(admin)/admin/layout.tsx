@@ -11,6 +11,7 @@ import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/s
 import { AdminSidebar } from "@/features/admin/admin-nav";
 import { requireSupport } from "@/lib/admin/guard";
 import { APP_NAME } from "@/lib/brand";
+import { getAvatarUrl } from "@/lib/data/avatar";
 
 export const metadata: Metadata = {
   title: { default: "Admin", template: `%s · Admin · ${APP_NAME}` },
@@ -48,7 +49,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           </div>
           <div className="flex items-center gap-1 sm:gap-2">
             <ThemeToggle />
-            <UserMenu name={profile.full_name ?? user.email ?? "Admin"} email={user.email ?? ""} />
+            <UserMenu name={profile.full_name ?? user.email ?? "Admin"} email={user.email ?? ""} avatarUrl={await getAvatarUrl()} />
           </div>
         </header>
 
