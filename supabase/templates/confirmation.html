@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="supported-color-schemes" content="light dark">
+<title>Confirm your email to get started - PurseMind</title>
+<style>
+  body{margin:0;padding:0;background:#EAF1ED;-webkit-text-size-adjust:100%}
+  a{color:#0B5D45}
+  @media (max-width:620px){.wrap{width:100%!important}.pad{padding:28px 22px!important}.hero{padding:34px 22px 30px!important}.h1{font-size:26px!important}}
+  @media (prefers-color-scheme:dark){
+    body,.page{background:#0B1410!important}
+    .card{background:#121C17!important}
+    .ink{color:#EAF4EF!important}
+    .muted{color:#9DB2A8!important}
+    .soft{background:#18251F!important;border-color:#26372F!important}
+    .rule{border-color:#26372F!important}
+  }
+</style>
+</head>
+<body class="page" style="margin:0;padding:0;background:#EAF1ED">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;font-size:1px;line-height:1px">One tap to confirm your email and start tracking your money.&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="page" style="background:#EAF1ED"><tr><td align="center" style="padding:32px 14px">
+
+  <table role="presentation" class="wrap" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px;max-width:600px">
+    <tr><td style="border-radius:26px;overflow:hidden;box-shadow:0 24px 60px -28px rgba(11,93,69,0.45)">
+
+      <!-- hero -->
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td class="hero" bgcolor="#0B5D45" style="background:#0B5D45;background:radial-gradient(120% 140% at 100% 0%,#1AA37A 0%,rgba(26,163,122,0) 55%),radial-gradient(90% 120% at 0% 100%,rgba(240,200,90,0.32) 0%,rgba(240,200,90,0) 60%),linear-gradient(135deg,#0F7A5A 0%,#083F31 100%);padding:40px 40px 36px;border-radius:26px 26px 0 0">
+        <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+          <td style="vertical-align:middle"><img src="{{ .SiteURL }}/apple-icon.png" width="44" height="44" alt="" style="display:block;border-radius:12px;border:0;background:#ffffff"></td>
+          <td style="vertical-align:middle;padding-left:12px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,'Noto Sans Bengali','Hind Siliguri',sans-serif;font-size:21px;font-weight:800;letter-spacing:0.2px;color:#ffffff">Purse<span style="color:#F2CF6B">Mind</span></td>
+        </tr></table>
+        <div style="margin-top:30px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,'Noto Sans Bengali','Hind Siliguri',sans-serif;font-size:12px;font-weight:700;letter-spacing:2.4px;text-transform:uppercase;color:#F2CF6B">Welcome aboard</div>
+        <h1 class="h1" style="margin:10px 0 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,'Noto Sans Bengali','Hind Siliguri',sans-serif;font-size:32px;line-height:1.18;font-weight:800;letter-spacing:-0.4px;color:#ffffff">Confirm your email to get started</h1>
+      </td></tr></table>
+
+      <!-- body -->
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td class="card pad" bgcolor="#ffffff" style="background:#ffffff;padding:36px 40px 30px;border-radius:0 0 26px 26px">
+        <p class="ink" style="margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,'Noto Sans Bengali','Hind Siliguri',sans-serif;font-size:16px;line-height:1.7;color:#25332D">Thanks for joining PurseMind. Confirm that this is your email address and your account is ready: accounts, wallets, budgets and goals, all in one calm place.</p>
+        
+        <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:28px 0 6px"><tr><td align="center" bgcolor="#0F7A5A" style="border-radius:14px;background:linear-gradient(135deg,#12906a,#0B5D45);box-shadow:0 10px 24px -10px rgba(11,93,69,0.7)">
+         <a href="{{ .ConfirmationURL }}" target="_blank" class="btn" style="display:inline-block;padding:16px 34px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,'Noto Sans Bengali','Hind Siliguri',sans-serif;font-size:16px;font-weight:700;line-height:1;color:#ffffff;text-decoration:none;border-radius:14px;letter-spacing:0.2px">Confirm my email&nbsp;&rarr;</a>
+       </td></tr></table>
+        
+        <p class="muted" style="margin:22px 0 6px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,'Noto Sans Bengali','Hind Siliguri',sans-serif;font-size:12.5px;line-height:1.6;color:#6B7280">Button not working? Copy this link into your browser:</p>
+       <p class="soft" style="margin:0;padding:12px 14px;background:#F6F9F7;border:1px solid #E3EBE6;border-radius:12px;font-family:'SFMono-Regular',Menlo,Consolas,monospace;font-size:12px;line-height:1.5;color:#0B5D45;word-break:break-all"><a href="{{ .ConfirmationURL }}" style="color:#0B5D45;text-decoration:none">{{ .ConfirmationURL }}</a></p>
+
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:26px"><tr><td class="rule" style="border-top:1px solid #E6EDE9;padding-top:20px">
+          <p class="muted" style="margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,'Noto Sans Bengali','Hind Siliguri',sans-serif;font-size:13.5px;line-height:1.65;color:#5B6B63">This link works once and expires soon. If you did not create a PurseMind account, you can safely ignore this email.</p>
+          <p class="muted" style="margin:14px 0 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,'Noto Sans Bengali','Hind Siliguri',sans-serif;font-size:14px;line-height:1.7;color:#5B6B63">আপনার ইমেইল নিশ্চিত করতে উপরের বোতামে চাপ দিন। আপনি অ্যাকাউন্ট না খুলে থাকলে এই ইমেইল উপেক্ষা করুন।</p>
+        </td></tr></table>
+
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:22px"><tr><td class="soft" style="background:#F6F9F7;border:1px solid #E3EBE6;border-radius:14px;padding:13px 16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,'Noto Sans Bengali','Hind Siliguri',sans-serif;font-size:12.5px;line-height:1.55;color:#4C5E55">
+          <strong style="color:#0B5D45">&#128274; Stay safe.</strong> PurseMind will never ask for your bank password, PIN or OTP by email.
+        </td></tr></table>
+      </td></tr></table>
+
+    </td></tr>
+
+    <!-- footer -->
+    <tr><td align="center" style="padding:24px 20px 6px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,'Noto Sans Bengali','Hind Siliguri',sans-serif;font-size:12px;line-height:1.7;color:#7B8C83">
+      <span class="muted" style="color:#7B8C83"><strong style="color:#4C5E55">PurseMind</strong> &middot; Manage your money with intelligence.<br>
+      বুদ্ধিমত্তার সঙ্গে টাকার হিসাব ও পরিচালনা।</span><br>
+      <span class="muted" style="color:#7B8C83">Sent to {{ .Email }}. <a href="{{ .SiteURL }}" style="color:#0B5D45;text-decoration:underline">Open PurseMind</a></span>
+    </td></tr>
+  </table>
+
+</td></tr></table>
+</body>
+</html>

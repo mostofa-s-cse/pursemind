@@ -1,0 +1,8 @@
+{
+  "confirmation": "Confirm your PurseMind account",
+  "recovery": "Reset your PurseMind password",
+  "magic_link": "Your PurseMind sign-in link",
+  "email_change": "Confirm your new PurseMind email",
+  "invite": "You are invited to PurseMind",
+  "reauthentication": "Your PurseMind confirmation code"
+}
