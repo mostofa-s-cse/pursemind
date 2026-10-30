@@ -6,13 +6,14 @@ import { EyeIcon, EyeOffIcon } from "lucide-react";
 import { CopyButton } from "@/components/shared/copy-button";
 
 /** An account number shown in full, with a copy button and an eye to hide it (for shoulder-surfing, e.g. on a train). */
-export function SensitiveValue({ value, label }: { value: string; label?: string }) {
+/** `value` is what gets copied; `display` is how it is shown (for example grouped in fours). */
+export function SensitiveValue({ value, display, label }: { value: string; display?: string; label?: string }) {
   const { t } = useT("finance");
   const [shown, setShown] = useState(true);
   const masked = value.length > 4 ? `${"•".repeat(Math.min(value.length - 4, 8))} ${value.slice(-4)}` : value;
   return (
     <span className="inline-flex items-center gap-1">
-      <span className="num font-medium tracking-wide">{shown ? value : masked}</span>
+      <span className="num font-medium tracking-wide">{shown ? (display ?? value) : masked}</span>
       <button
         type="button"
         onClick={() => setShown((v) => !v)}

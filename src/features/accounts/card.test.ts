@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { formatExpiry } from "./card";
+import { formatCardNumber, formatExpiry } from "./card";
 import { accountSchema } from "./schemas";
 
 const base = { name: "City Bank", type: "bank", openingBalance: "", color: "#10b981", icon: "landmark" };
@@ -18,6 +18,15 @@ describe("formatExpiry", () => {
   });
 });
 
+describe("formatCardNumber", () => {
+  it("groups digits in fours and drops everything else", () => {
+    assert.equal(formatCardNumber("34344343344344"), "3434 4343 3443 44");
+    assert.equal(formatCardNumber("3434-4343 abc"), "3434 4343");
+    assert.equal(formatCardNumber("1234"), "1234");
+    assert.equal(formatCardNumber("1".repeat(25)), "1111 1111 1111 1111 111");
+  });
+});
+
 describe("account bank and card details", () => {
   it("are all optional", () => {
     const r = parse({});
@@ -27,15 +36,14 @@ describe("account bank and card details", () => {
     assert.equal(r.data?.accountNumber, null);
   });
 
-  it("keeps only the last 4 digits of a card number", () => {
-    assert.equal(parse({ cardNumber: "3434 4343 3443 44" }).data?.cardNumber, "4344");
-    assert.equal(parse({ cardNumber: "34344343344344" }).data?.cardNumber, "4344");
+  it("keeps the full card number as digits, and a bare 4 digits as the last 4", () => {
+    assert.equal(parse({ cardNumber: "3434 4343 3443 44" }).data?.cardNumber, "34344343344344");
+    assert.equal(parse({ cardNumber: "34344343344344" }).data?.cardNumber, "34344343344344");
     assert.equal(parse({ cardNumber: "1234" }).data?.cardNumber, "1234");
   });
 
-  it("rejects a card number that is too short or has letters", () => {
-    assert.equal(parse({ cardNumber: "123" }).success, false);
-    assert.equal(parse({ cardNumber: "12ab5678" }).success, false);
+  it("rejects a card number of the wrong length or with letters", () => {
+    for (const bad of ["123", "12345", "12345678901", "12ab5678", "12345678901234567890"]) assert.equal(parse({ cardNumber: bad }).success, false, bad);
   });
 
   it("checks the expiry month and format", () => {

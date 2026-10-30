@@ -11,6 +11,7 @@ import { TrendArea } from "@/components/charts/trend-area";
 import { AccountFormButton } from "@/features/accounts/account-form";
 import { ArchiveButton } from "@/features/accounts/archive-button";
 import { SensitiveValue } from "@/features/accounts/sensitive-value";
+import { formatCardNumber } from "@/features/accounts/card";
 import { CopyButton } from "@/components/shared/copy-button";
 import { deleteAccount } from "@/features/accounts/actions";
 import { Panel, StatCard } from "@/features/dashboard/stat-card";
@@ -91,10 +92,16 @@ export default async function AccountDetailPage({ params }: { params: Promise<{ 
             {account.branch_name && <Detail label={t("accounts.branchName")} copy={account.branch_name}>{account.branch_name}</Detail>}
             {account.bank_address && <Detail label={t("accounts.bankAddress")} copy={account.bank_address}>{account.bank_address}</Detail>}
             {account.card_type && <Detail label={t("accounts.cardType")} copy={t(`accounts.cardTypes.${account.card_type}`)}>{t(`accounts.cardTypes.${account.card_type}`)}</Detail>}
-            {account.card_last4 && (
-              <Detail label={t("accounts.cardNumber")} copy={account.card_last4} copyLabel={t("accounts.cardLast4Copy")}>
-                <span className="num">•••• •••• •••• {account.card_last4}</span>
+            {account.card_number ? (
+              <Detail label={t("accounts.cardNumber")}>
+                <SensitiveValue value={account.card_number} display={formatCardNumber(account.card_number)} label={t("accounts.cardNumber")} />
               </Detail>
+            ) : (
+              account.card_last4 && (
+                <Detail label={t("accounts.cardNumber")} copy={account.card_last4} copyLabel={t("accounts.cardLast4Copy")}>
+                  <span className="num">•••• •••• •••• {account.card_last4}</span>
+                </Detail>
+              )
             )}
             {account.card_expiry && <Detail label={t("accounts.cardExpiry")} copy={account.card_expiry}><span className="num">{account.card_expiry}</span></Detail>}
           </dl>

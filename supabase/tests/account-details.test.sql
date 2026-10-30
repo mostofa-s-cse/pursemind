@@ -19,9 +19,12 @@ select pg_temp.check('a bank account takes all the optional details',
     values ('7f000000-0000-0000-0000-000000000001', 'City', 'bank', 'City Bank', '2704331217111', 'MD. MOSTOFA SHAHID', 'PALLABI BRANCH', 'MIRPUR', '4344', '09/29', 'visa')$$));
 select pg_temp.check('an account without any of them is still fine',
   not pg_temp.denied($$insert into public.accounts (user_id, name, type) values ('7f000000-0000-0000-0000-000000000001', 'Plain', 'cash')$$));
-select pg_temp.check('a full card number cannot be stored (last 4 digits only)',
-  pg_temp.denied($$insert into public.accounts (user_id, name, type, card_last4) values ('7f000000-0000-0000-0000-000000000001', 'x', 'bank', '34344343344344')$$)
-  and pg_temp.denied($$insert into public.accounts (user_id, name, type, card_last4) values ('7f000000-0000-0000-0000-000000000001', 'x', 'bank', '12ab')$$));
+select pg_temp.check('the card number takes 12 to 19 digits; the short form takes exactly 4',
+  not pg_temp.denied($$insert into public.accounts (user_id, name, type, card_number, card_last4) values ('7f000000-0000-0000-0000-000000000001', 'full', 'bank', '34344343344344', '4344')$$)
+  and pg_temp.denied($$insert into public.accounts (user_id, name, type, card_last4) values ('7f000000-0000-0000-0000-000000000001', 'x', 'bank', '34344343344344')$$)
+  and pg_temp.denied($$insert into public.accounts (user_id, name, type, card_number) values ('7f000000-0000-0000-0000-000000000001', 'x', 'bank', '1234')$$)
+  and pg_temp.denied($$insert into public.accounts (user_id, name, type, card_number) values ('7f000000-0000-0000-0000-000000000001', 'x', 'bank', '1234 5678 9012 3456')$$)
+  and pg_temp.denied($$insert into public.accounts (user_id, name, type, card_number) values ('7f000000-0000-0000-0000-000000000001', 'x', 'bank', '12345678901234567890')$$));
 select pg_temp.check('expiry must be MM/YY with a real month, card type from the list, account number sane',
   pg_temp.denied($$insert into public.accounts (user_id, name, type, card_expiry) values ('7f000000-0000-0000-0000-000000000001', 'x', 'bank', '13/29')$$)
   and pg_temp.denied($$insert into public.accounts (user_id, name, type, card_expiry) values ('7f000000-0000-0000-0000-000000000001', 'x', 'bank', '9/2029')$$)
@@ -31,9 +34,9 @@ select pg_temp.check('expiry must be MM/YY with a real month, card type from the
 
 select public.restore_backup(jsonb_build_object('app', 'hisabai', 'version', 1, 'accounts', jsonb_build_array(jsonb_build_object(
   'id', gen_random_uuid(), 'name', 'Restored', 'type', 'bank', 'opening_balance', 10, 'bank_name', 'City Bank', 'account_number', '2704331217111',
-  'card_last4', '4344', 'card_expiry', '09/29', 'card_type', 'visa'))));
+  'card_last4', '4344', 'card_number', '34344343344344', 'card_expiry', '09/29', 'card_type', 'visa'))));
 select pg_temp.check('a restore brings the bank and card details back',
-  (select count(*) = 1 and bool_and(bank_name = 'City Bank' and account_number = '2704331217111' and card_last4 = '4344' and card_expiry = '09/29' and card_type = 'visa')
+  (select count(*) = 1 and bool_and(bank_name = 'City Bank' and account_number = '2704331217111' and card_last4 = '4344' and card_number = '34344343344344' and card_expiry = '09/29' and card_type = 'visa')
      from public.accounts where name = 'Restored'));
 
 reset role;

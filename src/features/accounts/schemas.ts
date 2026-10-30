@@ -39,15 +39,15 @@ export const accountSchema = z.object({
   accountHolder: optionalText(80),
   branchName: optionalText(80),
   bankAddress: optionalText(200),
-  // The full card number is never kept: only its last 4 digits are saved, whatever is typed.
+  // 12 to 19 digits are kept as the card number; a bare 4 digits (older entries) are kept as the last 4 only.
   cardNumber: z
     .string()
     .trim()
     .max(30, "validation.tooLong")
     .transform((v) => v.replace(/[\s-]+/g, ""))
-    .refine((v) => v === "" || /^\d{4,19}$/.test(v), "validation.cardNumber")
+    .refine((v) => v === "" || /^\d{4}$/.test(v) || /^\d{12,19}$/.test(v), "validation.cardNumber")
     .optional()
-    .transform((v) => (v ? v.slice(-4) : null)),
+    .transform((v) => (v ? v : null)),
   cardExpiry: z
     .string()
     .trim()

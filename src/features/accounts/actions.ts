@@ -34,7 +34,8 @@ export async function saveAccount(rawId: unknown, input: unknown): Promise<Actio
     account_holder: hasBankDetails ? v.accountHolder : null,
     branch_name: hasBankDetails ? v.branchName : null,
     bank_address: hasBankDetails ? v.bankAddress : null,
-    card_last4: hasBankDetails ? v.cardNumber : null,
+    card_number: hasBankDetails && v.cardNumber && v.cardNumber.length > 4 ? v.cardNumber : null,
+    card_last4: hasBankDetails && v.cardNumber ? v.cardNumber.slice(-4) : null,
     card_expiry: hasBankDetails ? v.cardExpiry : null,
     card_type: hasBankDetails ? v.cardType : null,
   };

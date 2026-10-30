@@ -15,7 +15,7 @@ import { Field, MoneyInput } from "@/components/shared/form";
 import { cn } from "@/lib/utils";
 import { ACCOUNT_TYPES, PROVIDERS, type Account } from "@/types/domain";
 import { saveAccount } from "./actions";
-import { formatExpiry } from "./card";
+import { formatCardNumber, formatExpiry } from "./card";
 import { accountSchema, CARD_TYPES, PROVIDER_COLORS, SWATCHES, TYPE_ICONS, type AccountFormInput, type AccountValues } from "./schemas";
 import { AppSelect } from "@/components/shared/app-select";
 
@@ -70,8 +70,7 @@ function AccountForm({ account, onDone }: { account?: Account; onDone: () => voi
       accountHolder: account?.account_holder ?? "",
       branchName: account?.branch_name ?? "",
       bankAddress: account?.bank_address ?? "",
-      // Only the last 4 digits are ever stored, so that is all there is to show when editing.
-      cardNumber: account?.card_last4 ?? "",
+      cardNumber: formatCardNumber(account?.card_number ?? account?.card_last4 ?? ""),
       cardExpiry: account?.card_expiry ?? "",
       cardType: (account?.card_type as AccountFormInput["cardType"]) ?? "",
     },
@@ -197,7 +196,24 @@ function AccountForm({ account, onDone }: { account?: Account; onDone: () => voi
             <div className="space-y-4 border-t pt-4">
               <p className="text-sm font-medium">{t("accounts.cardDetails")}</p>
               <Field id="acc-card" label={t("accounts.cardNumber")} error={errors.cardNumber?.message} hint={t("accounts.cardNumberHint")} optional>
-                <Input id="acc-card" className="num h-10" inputMode="numeric" maxLength={23} autoComplete="off" placeholder="•••• •••• •••• 1234" {...register("cardNumber")} />
+                <Controller
+                  control={control}
+                  name="cardNumber"
+                  render={({ field }) => (
+                    <Input
+                      id="acc-card"
+                      className="num h-10"
+                      inputMode="numeric"
+                      maxLength={23}
+                      autoComplete="off"
+                      placeholder="1234 5678 9012 3456"
+                      aria-invalid={!!errors.cardNumber}
+                      value={field.value ?? ""}
+                      onBlur={field.onBlur}
+                      onChange={(e) => field.onChange(formatCardNumber(e.target.value))}
+                    />
+                  )}
+                />
               </Field>
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field id="acc-expiry" label={t("accounts.cardExpiry")} error={errors.cardExpiry?.message} optional>

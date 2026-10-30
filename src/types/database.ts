@@ -19,6 +19,7 @@ export type Database = {
           branch_name: string | null
           card_expiry: string | null
           card_last4: string | null
+          card_number: string | null
           card_type: string | null
           color: string
           created_at: string
@@ -43,6 +44,7 @@ export type Database = {
           branch_name?: string | null
           card_expiry?: string | null
           card_last4?: string | null
+          card_number?: string | null
           card_type?: string | null
           color?: string
           created_at?: string
@@ -67,6 +69,7 @@ export type Database = {
           branch_name?: string | null
           card_expiry?: string | null
           card_last4?: string | null
+          card_number?: string | null
           card_type?: string | null
           color?: string
           created_at?: string

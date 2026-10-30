@@ -47,7 +47,7 @@ export const backupSchema = z.object({
     opening_balance: money, currency: text(8).optional(), account_last4: z.string().regex(/^[0-9]{0,4}$/).nullable().optional(),
     color: color.optional(), icon: text(40).optional(), is_active: z.boolean().optional(),
     bank_name: nullableText(80), account_number: z.string().regex(/^[0-9A-Za-z -]{4,34}$/).nullable().optional(), account_holder: nullableText(80),
-    branch_name: nullableText(80), bank_address: nullableText(200), card_last4: z.string().regex(/^[0-9]{4}$/).nullable().optional(),
+    branch_name: nullableText(80), bank_address: nullableText(200), card_last4: z.string().regex(/^[0-9]{4}$/).nullable().optional(), card_number: z.string().regex(/^[0-9]{12,19}$/).nullable().optional(),
     card_expiry: z.string().regex(/^(0[1-9]|1[0-2])\/[0-9]{2}$/).nullable().optional(), card_type: z.enum(["visa", "mastercard", "amex", "unionpay", "nexus", "other"]).nullable().optional(),
   })),
   categories: rows(z.object({

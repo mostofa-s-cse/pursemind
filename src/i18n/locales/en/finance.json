@@ -20,7 +20,7 @@
     "currentRequired": "Enter your current password.",
     "passwordSame": "Choose a password different from the current one.",
     "accountNumber": "Use 4 to 34 letters or digits.",
-    "cardNumber": "Enter the card number (or just its last 4 digits).",
+    "cardNumber": "Enter the full card number (12 to 19 digits).",
     "cardExpiry": "Use MM/YY, for example 09/29."
   },
   "dashboard": {
@@ -111,7 +111,7 @@
       "upay": "Upay",
       "other": "Other"
     },
-    "bankDetails": "Bank and card details",
+    "bankDetails": "Account and card details",
     "bankDetailsHint": "All optional. Kept private to your account. Never enter a PIN, password, OTP or the card's CVV.",
     "bankName": "Bank name",
     "accountNumber": "Account number",
@@ -120,7 +120,7 @@
     "bankAddress": "Address",
     "cardDetails": "Card",
     "cardNumber": "Card number",
-    "cardNumberHint": "Only the last 4 digits are saved, never the full number.",
+    "cardNumberHint": "Digits only. Never enter the CVV, PIN or an OTP.",
     "cardExpiry": "Valid thru",
     "cardType": "Card type",
     "cardTypes": {
@@ -131,7 +131,7 @@
       "nexus": "Nexus",
       "other": "Other"
     },
-    "detailsTitle": "Bank and card details",
+    "detailsTitle": "Account and card details",
     "cardEnding": "Card ending {{last4}}",
     "show": "Show",
     "hide": "Hide",
