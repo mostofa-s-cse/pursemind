@@ -28,7 +28,7 @@ const ITEMS: { href: string; label: string; icon: LucideIcon; adminOnly?: boolea
   { href: "/admin/settings", label: "Settings", icon: SettingsIcon, adminOnly: true },
 ];
 
-const button = "h-10 data-active:font-semibold [&_svg]:size-[1.1rem] data-active:[&_svg]:text-sidebar-primary";
+const button = "h-10 gap-3 px-3 data-active:font-semibold [&_svg]:size-[1.1rem] data-active:[&_svg]:text-sidebar-primary";
 
 /** Admin navigation on shadcn's Sidebar, same behavior as the app: collapses to icons, a sheet on phones. */
 export function AdminSidebar({ isAdmin }: { isAdmin: boolean }) {
@@ -47,7 +47,7 @@ export function AdminSidebar({ isAdmin }: { isAdmin: boolean }) {
         <SidebarGroup>
           <SidebarGroupLabel>Admin</SidebarGroupLabel>
           <SidebarGroupContent>
-            <SidebarMenu>
+            <SidebarMenu className="gap-1">
               {ITEMS.filter((i) => isAdmin || !i.adminOnly).map(({ href, label, icon: Icon }) => {
                 const active = href === "/admin" ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
                 return (
@@ -69,7 +69,7 @@ export function AdminSidebar({ isAdmin }: { isAdmin: boolean }) {
         </SidebarGroup>
       </SidebarContent>
       <SidebarFooter>
-        <SidebarMenu>
+        <SidebarMenu className="gap-1">
           <SidebarMenuItem>
             <SidebarMenuButton tooltip="Back to app" className={button} render={<Link href="/dashboard" onClick={close} />}>
               <ArrowLeftIcon className="rtl:rotate-180" aria-hidden="true" />

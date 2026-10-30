@@ -589,7 +589,7 @@
   .cursor-ring[data-down] { width: 1.75rem; height: 1.75rem; margin: -0.875rem 0 0 -0.875rem; }
 
   /* Spotlight inside the card under the pointer (CursorEffect sets --mx/--my, and clears them on leave). */
-  :is([data-spot], [data-slot="card"]) {
+  html[data-cursor] :is([data-spot], [data-slot="card"]) {
     background-image: radial-gradient(26rem circle at var(--mx, -100rem) var(--my, -100rem), color-mix(in oklch, var(--primary) 8%, transparent), transparent 60%);
   }
 
@@ -622,7 +622,7 @@
 
   @media (prefers-reduced-motion: reduce) {
     .cursor-ring, .bento::after, [data-glow] > .cursor-glow { display: none; }
-    :is([data-spot], [data-slot="card"]) { background-image: none; }
+    html[data-cursor] :is([data-spot], [data-slot="card"]) { background-image: none; }
     [data-tilt] { transform: none; }
   }
 }

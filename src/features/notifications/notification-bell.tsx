@@ -40,7 +40,7 @@ export function NotificationBell({ unread }: { unread: number }) {
       >
         <BellIcon className="size-[1.1rem]" aria-hidden="true" />
         {unread > 0 && (
-          <span className="absolute end-1 top-1 grid h-4 min-w-4 place-items-center rounded-full bg-destructive px-1 text-[0.6rem] font-semibold leading-none text-white ring-2 ring-background">
+          <span className="absolute -end-1 -top-1 grid h-[1.125rem] min-w-[1.125rem] place-items-center rounded-full bg-destructive px-1 text-[0.65rem] font-semibold leading-none text-white shadow-sm ring-2 ring-background">
             {unread > 9 ? "9+" : unread}
           </span>
         )}

@@ -6,11 +6,13 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { LogoMark } from "@/components/layout/logo";
 import { AuthShowcase } from "@/features/auth/auth-showcase";
 import { APP_NAME } from "@/lib/brand";
+import { CursorEffect } from "@/components/cursor-effect";
 
 export default async function AuthLayout({ children }: { children: React.ReactNode }) {
   const { t } = await getT("landing");
   return (
     <div className="grid min-h-dvh lg:grid-cols-[1.05fr_1fr]">
+      <CursorEffect />
       <aside className="aurora grain hidden flex-col justify-between overflow-hidden p-12 lg:flex">
         <Link href="/" aria-label={APP_NAME}>
           <LogoMark onDark className="text-white" />

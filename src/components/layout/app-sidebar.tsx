@@ -32,7 +32,7 @@ export function AppSidebar({ unread }: { unread: number }) {
   const close = () => isMobile && setOpenMobile(false);
 
   const menu = (items: NavItem[], badges: Record<string, number> = {}) => (
-    <SidebarMenu>
+    <SidebarMenu className="gap-1">
       {items.map(({ href, key, icon: Icon }) => {
         const label = t(`nav.${key}`);
         const badge = badges[href];
@@ -41,7 +41,7 @@ export function AppSidebar({ unread }: { unread: number }) {
             <SidebarMenuButton
               isActive={isActive(href)}
               tooltip={label}
-              className="h-10 data-active:font-semibold [&_svg]:size-[1.1rem] data-active:[&_svg]:text-sidebar-primary"
+              className="h-10 gap-3 px-3 data-active:font-semibold [&_svg]:size-[1.1rem] data-active:[&_svg]:text-sidebar-primary"
               render={<Link href={href} onClick={close} aria-current={isActive(href) ? "page" : undefined} />}
             >
               <Icon aria-hidden="true" />

@@ -6,7 +6,7 @@ import { useEffect, useRef } from "react";
 const SPOT = '[data-spot], [data-slot="card"], .bento';
 
 /**
- * Site-wide pointer effects, mounted once in the root layout: a ring that trails the cursor and grows over anything
+ * Pointer effects for the public pages (home, sign-in/up, Terms, Privacy); the signed-in app and admin do not mount it: a ring that trails the cursor and grows over anything
  * clickable, and a spotlight inside the card under the pointer. Driven by CSS variables, so React never re-renders.
  * Only with a precise pointer (mouse/trackpad) and never when the visitor asked for reduced motion.
  */
@@ -16,6 +16,8 @@ export function CursorEffect() {
   useEffect(() => {
     if (!window.matchMedia("(pointer: fine)").matches || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const el = ring.current;
+    // The spotlight CSS only applies while this is mounted (see globals.css: html[data-cursor]).
+    document.documentElement.dataset.cursor = "on";
     let x = -100, y = -100, rx = x, ry = y, follow = 0, frame = 0;
     let last: { x: number; y: number; target: Element | null } | null = null;
     let lit: HTMLElement | null = null;
@@ -68,6 +70,7 @@ export function CursorEffect() {
     window.addEventListener("pointerdown", onDown);
     window.addEventListener("pointerup", onUp);
     return () => {
+      delete document.documentElement.dataset.cursor;
       window.removeEventListener("pointermove", onMove);
       document.documentElement.removeEventListener("pointerleave", onLeave);
       window.removeEventListener("pointerdown", onDown);

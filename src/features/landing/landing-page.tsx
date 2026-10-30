@@ -34,6 +34,7 @@ import { ScrollHeader } from "./scroll-header";
 import { BrandLogo, type BrandKey } from "@/components/brand-logo";
 import { APP_NAME } from "@/lib/brand";
 import { SectionHashCleaner, SectionLink } from "./section-link";
+import { CursorEffect } from "@/components/cursor-effect";
 
 const HUES = ["var(--hue-emerald)", "var(--hue-gold)", "var(--hue-sky)", "var(--hue-rose)", "var(--hue-violet)", "var(--hue-orange)"] as const;
 const c = (v: string) => ({ "--c": v }) as React.CSSProperties;
@@ -76,6 +77,7 @@ export async function LandingPage() {
 
   return (
     <div className="relative overflow-x-clip">
+      <CursorEffect />
       <LandingEffects />
       <SectionHashCleaner />
       {/* ------------------------------------------------------------ header */}
