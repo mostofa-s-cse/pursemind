@@ -11,13 +11,14 @@ import { Panel } from "./stat-card";
 
 export async function GoalsCard({ goals }: { goals: GoalProgress[] }) {
   const { t, lng } = await getT("finance");
+  const { t: tc } = await getT("common");
   return (
     <Panel
       title={t("dashboard.savingsProgress")}
       className="h-full"
       action={
         <Link href="/goals" className="text-sm font-medium text-primary hover:underline">
-          {t("dashboard.manage")}
+          {tc("actions.viewAll")}
         </Link>
       }
     >

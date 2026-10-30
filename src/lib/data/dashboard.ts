@@ -7,6 +7,9 @@ import { recentTransactions } from "./transactions";
 import { monthEnd, monthStart, shiftMonth, today, type DateRange } from "@/lib/dates";
 import { fromPaisa, percentOf, subMoney, sumMoney, toPaisa } from "@/lib/money";
 
+/** How many recent transactions and savings goals the dashboard lists before "View all". */
+const DASHBOARD_LIST_SIZE = 5;
+
 export type HealthFactor = { key: "savings" | "budget" | "cushion"; score: number; max: number; detail: number | null };
 
 export async function getDashboard(range: DateRange) {
@@ -22,7 +25,7 @@ export async function getDashboard(range: DateRange) {
     getCashflow(trendRange, "month"),
     getBudgetUsage(),
     listGoals(),
-    recentTransactions(8),
+    recentTransactions(DASHBOARD_LIST_SIZE),
     getCashflow(threeMonths, "month"),
   ]);
 
@@ -83,7 +86,11 @@ export async function getDashboard(range: DateRange) {
     budgetTotal,
     budgetSpent,
     budgetRemaining: subMoney(budgetTotal, budgetSpent),
-    goals: goals.filter((g) => !g.is_completed).slice(0, 4),
+    // Newest unfinished goals first; the rest are behind "View all".
+    goals: goals
+      .filter((g) => !g.is_completed)
+      .sort((a, b) => b.created_at.localeCompare(a.created_at))
+      .slice(0, DASHBOARD_LIST_SIZE),
     recent,
     healthScore,
     factors,
