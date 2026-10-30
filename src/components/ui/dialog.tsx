@@ -102,7 +102,7 @@ function DialogFooter({
     <div
       data-slot="dialog-footer"
       className={cn(
-        "sticky bottom-0 z-10 -mx-5 mt-1 flex flex-col-reverse gap-2 border-t bg-popover px-5 py-4 shadow-[0_-12px_24px_-16px_oklch(0.2_0.04_258/0.35)] sm:-mx-6 sm:flex-row sm:items-center sm:justify-end sm:px-6 [&>button]:h-10 [&>button]:max-sm:w-full sm:[&>button]:min-w-28",
+        "sticky bottom-0 z-10 -mx-5 mt-1 flex flex-col-reverse gap-2 border-t bg-popover px-5 py-4 sm:-mx-6 sm:flex-row sm:items-center sm:justify-end sm:px-6 [&>button]:h-10 [&>button]:max-sm:w-full sm:[&>button]:min-w-28",
         className
       )}
       {...props}

@@ -182,7 +182,11 @@ The product is now **PurseMind** (পার্সমাইন্ড); slogan "Ma
 
 ## Profile picture and password fields (2026-10-30)
 
-Settings → Profile has a photo picker: the browser cuts the middle square, scales it to 384 px, re-encodes it (WebP, JPEG fallback; EXIF is dropped) and uploads it straight to the private `avatars` bucket under `<user id>/`; `setAvatar` stores the path on `profiles.avatar_path` (migration 021: pattern and own-folder check, own-folder storage policies, 2 MB, images only) and deletes the old file. The app shows it through a one-hour signed URL (`getAvatarUrl`) in the user menu and Settings; account deletion removes the `avatars` folder too. Every password field (sign in, sign up, reset, Settings) is the shared `PasswordInput` with its own show/hide eye; Settings asks for the new password twice and the server checks they match (`password-schema.ts`). Note: changing the password in Settings does not ask for the current password yet.
+Settings → Profile has a photo picker: the browser cuts the middle square, scales it to 384 px, re-encodes it (WebP, JPEG fallback; EXIF is dropped) and uploads it straight to the private `avatars` bucket under `<user id>/`; `setAvatar` stores the path on `profiles.avatar_path` (migration 021: pattern and own-folder check, own-folder storage policies, 2 MB, images only) and deletes the old file. The app shows it through a one-hour signed URL (`getAvatarUrl`) in the user menu and Settings; account deletion removes the `avatars` folder too. Every password field (sign in, sign up, reset, Settings) is the shared `PasswordInput` with its own show/hide eye; Settings asks for the new password twice and the server checks they match (`password-schema.ts`). Settings also asks for the current password (verified server-side with `verifyPassword`, rate-limited with `authAccount`; the new one must differ).
+
+## Confirm dialogs and cursor (2026-10-30)
+
+Destructive confirmations use the shadcn `AlertDialog` through `ConfirmDialog` (`src/components/shared/confirm-dialog.tsx`; focus starts on Cancel). `ConfirmButton` and the transaction detail delete use it. An unlayered rule at the end of `globals.css` gives every clickable control (links, buttons, menu items, select options, tabs, switches) `cursor: pointer` and disabled ones `not-allowed`.
 
 ## UI redesign (branch `feat/ui-redesign`, 2026-10-30)
 

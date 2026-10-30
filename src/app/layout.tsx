@@ -54,10 +54,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const resources = getResources(i18n);
   const nonce = (await headers()).get("x-nonce") ?? undefined;
 
+  // Extensions (Grammarly, ColorZilla, password managers) add attributes to <body> before React loads; that is not our bug.
   return (
     <I18nProvider language={lng} resources={resources}>
       <html lang={lng} data-scroll-behavior="smooth" suppressHydrationWarning className={`${plex.variable} ${bengali.variable} ${display.variable} ${mono.variable}`}>
-        {/* Extensions (Grammarly, ColorZilla, password managers) add attributes to <body> before React loads; that is not our bug. */}
         <body suppressHydrationWarning>
           <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange nonce={nonce}>
             <TooltipProvider delay={150}>

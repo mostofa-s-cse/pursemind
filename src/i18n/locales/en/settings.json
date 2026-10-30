@@ -22,7 +22,8 @@
     "change": "Change password",
     "changed": "Password updated",
     "confirm": "Confirm new password",
-    "mismatch": "The two passwords do not match."
+    "mismatch": "The two passwords do not match.",
+    "current": "Current password"
   },
   "categories": {
     "title": "Categories",

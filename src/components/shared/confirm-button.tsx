@@ -4,10 +4,9 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { useT } from "next-i18next/client";
-import { Loader2Icon } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import type { ActionResult } from "@/types/domain";
+import { ConfirmDialog } from "./confirm-dialog";
 
 /** Destructive action behind a confirmation dialog. Runs a server action, toasts, optionally redirects. */
 export function ConfirmButton({
@@ -57,23 +56,15 @@ export function ConfirmButton({
         {children}
         {!iconOnly && label}
       </Button>
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>{title ?? t("confirm.title")}</DialogTitle>
-            <DialogDescription>{description ?? t("confirm.deleteBody")}</DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button type="button" variant="outline" size="lg" onClick={() => setOpen(false)}>
-              {t("actions.cancel")}
-            </Button>
-            <Button type="button" variant="destructive" size="lg" disabled={pending} onClick={run}>
-              {pending && <Loader2Icon className="animate-spin" aria-hidden="true" />}
-              {confirmLabel ?? t("actions.delete")}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <ConfirmDialog
+        open={open}
+        onOpenChange={setOpen}
+        title={title ?? t("confirm.title")}
+        description={description ?? t("confirm.deleteBody")}
+        confirmLabel={confirmLabel}
+        pending={pending}
+        onConfirm={run}
+      />
     </>
   );
 }

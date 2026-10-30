@@ -16,7 +16,9 @@
     "endBeforeStart": "শেষের তারিখ শুরুর তারিখের আগে হতে পারে না।",
     "passwordShort": "কমপক্ষে ৮ অক্ষর দিন, যাতে বড় হাতের অক্ষর, ছোট হাতের অক্ষর ও একটি সংখ্যা থাকে।",
     "paymentTooMuch": "এটি বকেয়া পরিমাণের চেয়ে বেশি।",
-    "passwordMismatch": "দুটি পাসওয়ার্ড মিলছে না।"
+    "passwordMismatch": "দুটি পাসওয়ার্ড মিলছে না।",
+    "currentRequired": "বর্তমান পাসওয়ার্ড লিখুন।",
+    "passwordSame": "বর্তমান পাসওয়ার্ড থেকে আলাদা পাসওয়ার্ড বাছুন।"
   },
   "dashboard": {
     "greeting": "হ্যালো, {{name}}",
@@ -151,7 +153,8 @@
     "scanFailed": "রসিদটি পড়া যায়নি। নিজে তথ্য লিখুন।",
     "scanUnavailable": "এআই স্ক্যান এখনো চালু করা হয়নি।",
     "showing_one": "{{formatted}}টি লেনদেন দেখানো হচ্ছে",
-    "showing_other": "{{formatted}}টি লেনদেন দেখানো হচ্ছে"
+    "showing_other": "{{formatted}}টি লেনদেন দেখানো হচ্ছে",
+    "deleteTitle": "এই লেনদেনটি মুছবেন?"
   },
   "transfers": {
     "title": "ট্রান্সফার",

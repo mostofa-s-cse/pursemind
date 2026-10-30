@@ -67,6 +67,7 @@ export function ProfileForm({ name, locale }: { name: string; locale: string }) 
 export function PasswordForm() {
   const { t } = useT("settings");
   const [pending, startTransition] = useTransition();
+  const [current, setCurrent] = useState("");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [errors, setErrors] = useState<Errors>({});
@@ -78,8 +79,9 @@ export function PasswordForm() {
       onSubmit={(e) => {
         e.preventDefault();
         startTransition(async () => {
-          const res = await changePassword({ password, confirm });
+          const res = await changePassword({ current, password, confirm });
           if (res.ok) {
+            setCurrent("");
             setPassword("");
             setConfirm("");
             setErrors({});
@@ -88,13 +90,16 @@ export function PasswordForm() {
         });
       }}
     >
+      <Field id="set-pass-current" label={t("password.current")} error={errors.current}>
+        <PasswordInput id="set-pass-current" autoComplete="current-password" className="h-10" aria-invalid={!!errors.current} value={current} onChange={(e) => setCurrent(e.target.value)} />
+      </Field>
       <Field id="set-pass" label={t("password.new")} error={errors.password} hint={t("password.hint")}>
         <PasswordInput id="set-pass" autoComplete="new-password" className="h-10" aria-invalid={!!errors.password} value={password} onChange={(e) => setPassword(e.target.value)} />
       </Field>
       <Field id="set-pass-confirm" label={t("password.confirm")} error={errors.confirm}>
         <PasswordInput id="set-pass-confirm" autoComplete="new-password" className="h-10" aria-invalid={!!errors.confirm} value={confirm} onChange={(e) => setConfirm(e.target.value)} />
       </Field>
-      <Button type="submit" size="lg" variant="outline" disabled={pending || !password || !confirm}>
+      <Button type="submit" size="lg" variant="outline" disabled={pending || !current || !password || !confirm}>
         {pending && <Loader2Icon className="animate-spin" aria-hidden="true" />}
         {t("password.change")}
       </Button>

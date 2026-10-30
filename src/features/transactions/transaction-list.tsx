@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { useT } from "next-i18next/client";
-import { ArrowLeftRightIcon, EyeIcon, Loader2Icon, PaperclipIcon, PencilIcon, SlidersHorizontalIcon, Trash2Icon } from "lucide-react";
+import { ArrowLeftRightIcon, EyeIcon, PaperclipIcon, PencilIcon, SlidersHorizontalIcon, Trash2Icon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -15,6 +15,7 @@ import { cn } from "@/lib/utils";
 import type { TransactionWithRefs } from "@/types/domain";
 import { deleteTransaction, getReceiptUrl } from "./actions";
 import { useTransactionForm } from "./transaction-form";
+import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 
 const toneOf = (tx: TransactionWithRefs) =>
   tx.type === "income" ? "income" : tx.type === "expense" ? "expense" : tx.is_outflow ? "expense" : "income";
@@ -189,43 +190,37 @@ function DetailDialog({ tx, locale, onClose }: { tx: TransactionWithRefs | null;
               </Button>
             )}
 
-            {confirming ? (
-              <div role="alert" className="space-y-3 rounded-xl bg-destructive/10 p-3 text-sm">
-                <p>{tx.transfer_id ? t("transactions.deleteTransferBody") : tc("confirm.deleteBody")}</p>
-                <div className="flex justify-end gap-2">
-                  <Button variant="outline" size="lg" onClick={() => setConfirming(false)}>
-                    {tc("actions.cancel")}
-                  </Button>
-                  <Button variant="destructive" size="lg" disabled={pending} onClick={remove}>
-                    {pending && <Loader2Icon className="animate-spin" aria-hidden="true" />}
-                    {tc("actions.delete")}
-                  </Button>
-                </div>
-              </div>
-            ) : (
-              <DialogFooter className={cn(tx.transfer_id && "sm:justify-end")}>
-                <Button variant="destructive" size="lg" onClick={() => setConfirming(true)}>
-                  <Trash2Icon aria-hidden="true" />
-                  {tc("actions.delete")}
+            <DialogFooter className={cn(tx.transfer_id && "sm:justify-end")}>
+              <Button variant="destructive" size="lg" onClick={() => setConfirming(true)}>
+                <Trash2Icon aria-hidden="true" />
+                {tc("actions.delete")}
+              </Button>
+              {!tx.transfer_id && (
+                <Button
+                  size="lg"
+                  onClick={() => {
+                    const row = tx;
+                    close();
+                    openEdit(row);
+                  }}
+                >
+                  <PencilIcon aria-hidden="true" />
+                  {tc("actions.edit")}
                 </Button>
-                {!tx.transfer_id && (
-                  <Button
-                    size="lg"
-                    onClick={() => {
-                      const row = tx;
-                      close();
-                      openEdit(row);
-                    }}
-                  >
-                    <PencilIcon aria-hidden="true" />
-                    {tc("actions.edit")}
-                  </Button>
-                )}
-              </DialogFooter>
-            )}
+              )}
+            </DialogFooter>
           </>
         )}
       </DialogContent>
+      <ConfirmDialog
+        open={confirming}
+        onOpenChange={setConfirming}
+        title={tx?.transfer_id ? t("transfers.deleteTitle") : t("transactions.deleteTitle")}
+        description={tx?.transfer_id ? t("transactions.deleteTransferBody") : tc("confirm.deleteBody")}
+        confirmLabel={tc("actions.delete")}
+        pending={pending}
+        onConfirm={remove}
+      />
     </Dialog>
   );
 }

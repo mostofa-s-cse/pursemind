@@ -16,7 +16,9 @@
     "endBeforeStart": "The end date can’t be before the start date.",
     "passwordShort": "Use at least 8 characters with an uppercase letter, a lowercase letter and a number.",
     "paymentTooMuch": "That’s more than what’s still outstanding.",
-    "passwordMismatch": "The two passwords do not match."
+    "passwordMismatch": "The two passwords do not match.",
+    "currentRequired": "Enter your current password.",
+    "passwordSame": "Choose a password different from the current one."
   },
   "dashboard": {
     "greeting": "Hello, {{name}}",
@@ -151,7 +153,8 @@
     "scanFailed": "Couldn’t read that receipt. Enter the details manually.",
     "scanUnavailable": "AI scanning isn’t set up yet.",
     "showing_one": "Showing {{formatted}} transaction",
-    "showing_other": "Showing {{formatted}} transactions"
+    "showing_other": "Showing {{formatted}} transactions",
+    "deleteTitle": "Delete this transaction?"
   },
   "transfers": {
     "title": "Transfers",

@@ -33,7 +33,17 @@ export async function updateProfile(input: unknown): Promise<ActionResult> {
 export async function changePassword(input: unknown): Promise<ActionResult> {
   const parsed = passwordSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: "errors.generic", fieldErrors: fieldErrors(parsed.error) };
-  const { supabase } = await requireUser();
+  const { supabase, user } = await requireUser();
+  if (!user.email) return { ok: false, error: "errors.generic" };
+
+  // A stolen or left-open session must not be enough to take over the account: ask for the current password, with the
+  // same per-account throttle as sign-in because this is a password check too.
+  const limited = await rateLimit("authAccount", createHash("sha256").update(user.id).digest("hex"));
+  if (!limited.ok) return { ok: false, error: "errors.rateLimited" };
+  if (!(await verifyPassword(user.email, parsed.data.current))) {
+    return { ok: false, error: "errors.generic", fieldErrors: { current: "settings:danger.errors.wrongPassword" } };
+  }
+
   const { error } = await supabase.auth.updateUser({ password: parsed.data.password });
   if (error) return { ok: false, error: "errors.generic" };
   await audit("password_changed");
