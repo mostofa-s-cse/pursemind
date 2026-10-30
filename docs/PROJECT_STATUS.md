@@ -189,7 +189,7 @@ Reads run in Server Components. Writes are server actions that re-validate with 
 
 Plan and status in `docs/SECURITY_PLAN.md`. Done: recorded consent (migration 018, `TERMS_VERSION` in `src/lib/legal.ts`, sign-up checkbox, blocking re-accept dialog, `terms.test.sql`); two-step sign-in with an authenticator app (migrations 019-020, `/login/mfa`, Settings card, required for staff down to the database); injection review and `searchTerm()`; `mfa` rate-limit tier. Local test users have no MFA factor: enrol your own app before opening `/admin`. Next: Terms and Privacy drafts for lawyer review, MFA (required for admins), retention jobs, production keys and monitoring.
 
-Landing page: three designs to choose from at `/preview/a` (calm, now also `/`), `/preview/b` (midnight), `/preview/c` (bazaar). `/preview` is temporary and listed in `PUBLIC_PATHS`; delete `src/app/preview`, `landing-variants.tsx` and that entry once one is picked.
+Landing page: the owner kept the original design (dark aurora hero, phone mockup, wallet logos, cursor effects). The calm/midnight/bazaar alternatives were tried and removed; Terms and Privacy keep the shared `PublicHeader`/`PublicFooter` from `public-chrome.tsx`.
 
 ## Suggested next steps
 

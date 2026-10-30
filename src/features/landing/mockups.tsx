@@ -180,7 +180,7 @@ export function BudgetsMock({ t }: Props) {
     { label: t("budgets.shopping"), pct: 100, state: t("budgets.over"), c: "var(--hue-rose)" },
   ];
   return (
-    <div className="space-y-5 p-1">
+    <div className="glass space-y-5 rounded-3xl p-6">
       {bars.map((b, i) => (
         <div key={b.label} className="space-y-2">
           <div className="flex items-center justify-between text-sm">
@@ -190,7 +190,7 @@ export function BudgetsMock({ t }: Props) {
             </span>
           </div>
           <div className="h-3 overflow-hidden rounded-full bg-muted">
-            <div className="grow h-full rounded-full" style={css({ width: `${b.pct}%`, background: b.c, animationDelay: `${0.3 + i * 0.2}s` })} />
+            <div className="grow h-full rounded-full" style={css({ width: `${b.pct}%`, background: `linear-gradient(90deg, color-mix(in oklch, ${b.c} 70%, white), ${b.c})`, animationDelay: `${0.3 + i * 0.2}s` })} />
           </div>
         </div>
       ))}
@@ -200,15 +200,15 @@ export function BudgetsMock({ t }: Props) {
 
 export function AiMock({ t }: Props) {
   return (
-    <div className="space-y-3.5 p-1">
+    <div className="glass space-y-3.5 rounded-3xl p-5 sm:p-6">
       <div className="flex justify-end">
-        <div className="max-w-[85%] rounded-2xl rounded-ee-md bg-primary px-4 py-2.5 text-sm text-primary-foreground">
-          <p className="mb-0.5 text-[0.65rem] font-medium opacity-70">{t("ai.you")}</p>
+        <div className="max-w-[85%] rounded-2xl rounded-ee-md bg-gradient-to-br from-[oklch(0.62_0.15_163)] to-[oklch(0.55_0.15_235)] px-4 py-2.5 text-sm text-white shadow-lg">
+          <p className="mb-0.5 text-[0.65rem] font-medium text-white/70">{t("ai.you")}</p>
           {t("ai.q")}
         </div>
       </div>
       <div className="flex items-start gap-2.5">
-        <span className="mt-1 grid size-8 shrink-0 place-items-center rounded-full bg-primary/12 text-primary">
+        <span className="icon-chip-solid mt-1 size-8 !rounded-full" style={css({ "--c": "var(--hue-violet)" })}>
           <SparklesIcon className="size-4" aria-hidden="true" />
         </span>
         <div className="max-w-[88%] space-y-2 rounded-2xl rounded-es-md bg-muted/70 px-4 py-3 text-sm">
@@ -239,7 +239,7 @@ export function ReportsMock({ t, lng }: Props) {
   let acc = 0;
   const bars = [38, 52, 44, 68, 57, 80, 72];
   return (
-    <div className="grid gap-6 p-1 sm:grid-cols-[auto_1fr] sm:items-center">
+    <div className="glass grid gap-6 rounded-3xl p-6 sm:grid-cols-[auto_1fr] sm:items-center">
       <div className="relative mx-auto size-44">
         <svg viewBox="0 0 120 120" className="pop size-full -rotate-90" aria-hidden="true">
           {segs.map((s) => {
@@ -269,7 +269,7 @@ export function ReportsMock({ t, lng }: Props) {
         </ul>
         <div className="flex h-20 items-end gap-1.5" aria-hidden="true">
           {bars.map((h, i) => (
-            <span key={i} className="grow-y flex-1 rounded-t-md" style={css({ height: `${h}%`, "--d": `${0.3 + i * 0.08}s`, background: i === 5 ? "var(--primary)" : "color-mix(in oklch, var(--primary) 22%, transparent)" })} />
+            <span key={i} className="grow-y flex-1 rounded-t-md" style={css({ height: `${h}%`, "--d": `${0.3 + i * 0.08}s`, background: "linear-gradient(180deg, var(--hue-emerald), color-mix(in oklch, var(--hue-sky) 70%, transparent))" })} />
           ))}
         </div>
       </div>

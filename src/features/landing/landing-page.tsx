@@ -2,265 +2,206 @@ import Link from "next/link";
 import {
   ArrowLeftRightIcon,
   ArrowRightIcon,
-  BanknoteIcon,
-  BusIcon,
   CheckIcon,
+  ChevronDownIcon,
   DownloadIcon,
   FileBarChart2Icon,
   HandCoinsIcon,
   KeyRoundIcon,
-  LandmarkIcon,
   LanguagesIcon,
   LockKeyholeIcon,
   PiggyBankIcon,
-  PlusIcon,
   ReceiptTextIcon,
   RepeatIcon,
   ScrollTextIcon,
   ShieldCheckIcon,
-  ShoppingBasketIcon,
   TargetIcon,
   Trash2Icon,
   WalletCardsIcon,
-  WalletIcon,
-  WifiIcon,
   type LucideIcon,
 } from "lucide-react";
 import { getT } from "@/i18n/server";
-import { BrandLogo, type BrandKey } from "@/components/brand-logo";
-import { formatMoney } from "@/lib/money";
+import { LanguageSwitcher } from "@/components/language-switcher";
+import { ThemeToggle } from "@/components/theme-toggle";
+import { LogoMark } from "@/components/layout/logo";
 import { cn } from "@/lib/utils";
-import { AiMock, BudgetsMock, ReportsMock } from "./mockups";
+import { formatMoney } from "@/lib/money";
+import { AiMock, BudgetsMock, FeatureVisual, FloatingCards, PhoneMockup, ReportsMock, WALLET_COLORS, WalletChip } from "./mockups";
 import { CountUp } from "./count-up";
 import { LandingEffects } from "./landing-effects";
-import { PublicFooter, PublicHeader } from "./public-chrome";
 import { Reveal } from "./reveal";
+import { ScrollHeader } from "./scroll-header";
+import { BrandLogo, type BrandKey } from "@/components/brand-logo";
 
-export const FEATURES: { key: string; icon: LucideIcon }[] = [
-  { key: "wallets", icon: WalletCardsIcon },
-  { key: "transactions", icon: ReceiptTextIcon },
-  { key: "budgets", icon: PiggyBankIcon },
-  { key: "goals", icon: TargetIcon },
-  { key: "debts", icon: HandCoinsIcon },
-  { key: "recurring", icon: RepeatIcon },
-  { key: "reports", icon: FileBarChart2Icon },
-  { key: "transfers", icon: ArrowLeftRightIcon },
+const HUES = ["var(--hue-emerald)", "var(--hue-gold)", "var(--hue-sky)", "var(--hue-rose)", "var(--hue-violet)", "var(--hue-orange)"] as const;
+const c = (v: string) => ({ "--c": v }) as React.CSSProperties;
+const delay = (ms: number) => ({ "--d": `${ms}ms` }) as React.CSSProperties;
+
+/** Bento layout: 6-column grid on desktop; `span` is the column span. */
+const FEATURES: { key: string; icon: LucideIcon; hue: string; span: string }[] = [
+  { key: "wallets", icon: WalletCardsIcon, hue: HUES[0], span: "md:col-span-4" },
+  { key: "goals", icon: TargetIcon, hue: HUES[4], span: "md:col-span-2" },
+  { key: "transactions", icon: ReceiptTextIcon, hue: HUES[2], span: "md:col-span-2" },
+  { key: "budgets", icon: PiggyBankIcon, hue: HUES[1], span: "md:col-span-2" },
+  { key: "debts", icon: HandCoinsIcon, hue: HUES[3], span: "md:col-span-2" },
+  { key: "recurring", icon: RepeatIcon, hue: HUES[5], span: "md:col-span-2" },
+  { key: "reports", icon: FileBarChart2Icon, hue: HUES[2], span: "md:col-span-2" },
+  { key: "transfers", icon: ArrowLeftRightIcon, hue: HUES[0], span: "md:col-span-2" },
 ];
 
-export const SECURITY: { key: string; icon: LucideIcon }[] = [
-  { key: "isolation", icon: LockKeyholeIcon },
-  { key: "noBank", icon: KeyRoundIcon },
-  { key: "bots", icon: ShieldCheckIcon },
-  { key: "log", icon: ScrollTextIcon },
-  { key: "export", icon: DownloadIcon },
-  { key: "delete", icon: Trash2Icon },
+const SECURITY: { key: string; icon: LucideIcon; hue: string }[] = [
+  { key: "isolation", icon: LockKeyholeIcon, hue: HUES[0] },
+  { key: "noBank", icon: KeyRoundIcon, hue: HUES[1] },
+  { key: "bots", icon: ShieldCheckIcon, hue: HUES[2] },
+  { key: "log", icon: ScrollTextIcon, hue: HUES[4] },
+  { key: "export", icon: DownloadIcon, hue: HUES[5] },
+  { key: "delete", icon: Trash2Icon, hue: HUES[3] },
 ];
 
-export const STATS = [
+const STATS = [
   { key: "tools", value: 8 },
   { key: "languages", value: 2 },
   { key: "exports", value: 3 },
   { key: "passwords", value: 0 },
 ] as const;
 
-export const BRANDS: BrandKey[] = ["bkash", "nagad", "rocket", "upay"];
-
-export type T = Awaited<ReturnType<typeof getT>>["t"];
-
-/** Section heading: small label, title, optional lead. Left-aligned by default, like an editorial page. */
-export function SectionHead({ kicker, title, lead, center }: { kicker: string; title: string; lead?: string; center?: boolean }) {
-  return (
-    <Reveal className={cn("max-w-2xl space-y-3", center && "mx-auto text-center")}>
-      <p className="text-sm font-semibold text-primary">{kicker}</p>
-      <h2 className="font-display text-balance text-3xl font-bold tracking-tight sm:text-4xl">{title}</h2>
-      {lead && <p className="text-pretty text-muted-foreground sm:text-lg">{lead}</p>}
-    </Reveal>
-  );
-}
-
-/**
- * The hero's product preview: a plain app window with the dashboard's real building blocks (balance, wallets with
- * their logos, a week of spending, recent rows). Sample data, labelled as such.
- */
-export function ProductPreview({ t, lng }: { t: T; lng: string }) {
-  const wallets: { b: BrandKey | null; name: string; amount: number }[] = [
-    { b: "bkash", name: t("mock.wallets.bkash"), amount: 38200 },
-    { b: "nagad", name: t("mock.wallets.nagad"), amount: 21450 },
-    { b: "rocket", name: t("mock.wallets.rocket"), amount: 9800 },
-    { b: null, name: t("mock.wallets.cash"), amount: 55130 },
-  ];
-  const week = [42, 64, 38, 80, 55, 92, 60];
-  const rows = [
-    { icon: ShoppingBasketIcon, label: t("mock.groceries"), when: t("mock.today"), amount: -1840, tone: "bg-[#16a34a]/12 text-[#16a34a]" },
-    { icon: BanknoteIcon, label: t("mock.salary"), when: t("mock.yesterday"), amount: 45000, tone: "bg-income/12 text-income" },
-    { icon: BusIcon, label: t("mock.transport"), when: t("mock.yesterday"), amount: -120, tone: "bg-[#0ea5e9]/12 text-[#0ea5e9]" },
-    { icon: WifiIcon, label: t("mock.internet"), when: t("mock.yesterday"), amount: -1200, tone: "bg-[#06b6d4]/12 text-[#06b6d4]" },
-  ];
-
-  return (
-    <div className="overflow-hidden rounded-2xl border bg-card shadow-[0_40px_100px_-40px_oklch(0.25_0.06_258/0.45)] ring-1 ring-black/[0.02]">
-      {/* window chrome */}
-      <div className="flex items-center gap-2 border-b bg-muted/50 px-4 py-2.5">
-        <span className="flex gap-1.5" aria-hidden="true">
-          <i className="size-2.5 rounded-full bg-[#ff5f57]" />
-          <i className="size-2.5 rounded-full bg-[#febc2e]" />
-          <i className="size-2.5 rounded-full bg-[#28c840]" />
-        </span>
-        <span className="mx-auto rounded-md bg-background px-3 py-0.5 text-[0.7rem] text-muted-foreground ring-1 ring-border">hisabai.app/dashboard</span>
-        <span className="rounded-full bg-gold/15 px-2 py-0.5 text-[0.65rem] font-medium text-[color-mix(in_oklch,var(--gold)_60%,var(--foreground))]">{t("mock.sample")}</span>
-      </div>
-
-      <div className="grid gap-3 p-4 sm:grid-cols-[1.25fr_1fr] sm:p-5">
-        <div className="space-y-3">
-          <div className="rounded-xl bg-[oklch(0.2_0.035_258)] p-4 text-white">
-            <p className="text-xs text-white/60">{t("mock.total")}</p>
-            <p className="num mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">
-              <CountUp value={124580} locale={lng} prefix="৳ " />
-            </p>
-            <p className="mt-1 inline-flex items-center gap-1 rounded-full bg-white/10 px-2 py-0.5 text-[0.7rem] text-[oklch(0.82_0.14_163)]">{t("mock.growth")}</p>
-          </div>
-          <ul className="grid grid-cols-2 gap-2">
-            {wallets.map((w) => (
-              <li key={w.name} className="flex items-center gap-2.5 rounded-xl border p-2.5">
-                {w.b ? (
-                  <BrandLogo brand={w.b} alt="" className="size-8 !rounded-lg" />
-                ) : (
-                  <span className="grid size-8 place-items-center rounded-lg bg-income/12 text-income">
-                    <WalletIcon className="size-4" aria-hidden="true" />
-                  </span>
-                )}
-                <span className="min-w-0">
-                  <span className="block truncate text-xs text-muted-foreground">{w.name}</span>
-                  <span className="num block text-sm font-semibold">{formatMoney(w.amount, lng, { compact: true })}</span>
-                </span>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div className="space-y-3">
-          <div className="rounded-xl border p-3">
-            <p className="text-xs font-medium text-muted-foreground">{t("reports.expense")}</p>
-            <div className="mt-2 flex h-20 items-end gap-1.5" aria-hidden="true">
-              {week.map((h, i) => (
-                <span key={i} className={cn("grow-y flex-1 rounded-t-[4px]", i === 5 ? "bg-primary" : "bg-primary/20")} style={{ height: `${h}%`, ["--d" as string]: `${0.4 + i * 0.06}s` }} />
-              ))}
-            </div>
-          </div>
-          <ul className="divide-y rounded-xl border">
-            {rows.map((r) => (
-              <li key={r.label} className="flex items-center gap-2.5 px-3 py-2">
-                <span className={cn("grid size-7 shrink-0 place-items-center rounded-lg", r.tone)}>
-                  <r.icon className="size-3.5" aria-hidden="true" />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-xs font-medium">{r.label}</span>
-                  <span className="block text-[0.65rem] text-muted-foreground">{r.when}</span>
-                </span>
-                <span className={cn("num text-xs font-semibold", r.amount > 0 ? "text-income" : "text-expense")}>{formatMoney(r.amount, lng, { sign: true })}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 export async function LandingPage() {
   const { t, lng } = await getT("landing");
-  const n = (v: number) => new Intl.NumberFormat(lng === "bn" ? "bn-BD" : "en").format(v);
+  const year = new Date().getFullYear();
+  const ghost = "text-white hover:bg-white/10 hover:text-white";
 
   return (
-    <div className="relative overflow-x-clip bg-background">
+    <div className="relative overflow-x-clip">
       <LandingEffects />
-      <PublicHeader />
+      {/* ------------------------------------------------------------ header */}
+      <ScrollHeader className="sticky top-0 z-40 border-b border-transparent bg-transparent text-white transition-[background-color,border-color,backdrop-filter] duration-300 data-[scrolled]:border-white/10 data-[scrolled]:bg-[oklch(0.14_0.03_262/0.92)] data-[scrolled]:shadow-[0_8px_30px_-12px_oklch(0.1_0.03_262/0.5)] data-[scrolled]:backdrop-blur-xl">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
+          <Link href="/" aria-label="Hisabai">
+            <LogoMark className="text-white" />
+          </Link>
+          <nav className="hidden items-center gap-1 text-sm font-medium text-white/70 lg:flex" aria-label="Sections">
+            {(["features", "ai", "security", "faq"] as const).map((id) => (
+              <a key={id} href={`#${id}`} className="rounded-lg px-3 py-2 transition hover:bg-white/10 hover:text-white">
+                {t(`nav.${id}`)}
+              </a>
+            ))}
+          </nav>
+          <div className="flex items-center sm:gap-1">
+            <LanguageSwitcher className={ghost} />
+            <ThemeToggle className={ghost} />
+            <Link href="/login" className="hidden h-9 items-center rounded-lg px-3 text-sm font-medium text-white transition hover:bg-white/10 sm:inline-flex">
+              {t("nav.login")}
+            </Link>
+            <Link href="/signup" className="btn-light ms-0.5 inline-flex h-9 items-center whitespace-nowrap rounded-lg px-3 text-sm font-semibold sm:ms-1 sm:px-4">
+              {t("nav.signup")}
+            </Link>
+          </div>
+        </div>
+      </ScrollHeader>
 
       <main>
         {/* ------------------------------------------------------------ hero */}
-        <section className="relative isolate">
-          {/* Faint grid that fades out: texture without colour noise. */}
-          <div className="grid-dots absolute inset-0 -z-10 opacity-60 [mask-image:radial-gradient(70%_60%_at_50%_0%,black,transparent)]" aria-hidden="true" />
-          <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 pb-20 pt-12 sm:px-6 lg:grid-cols-[1fr_1.05fr] lg:gap-14 lg:pb-28 lg:pt-20">
+        <section data-glow className="aurora grain -mt-16 overflow-hidden pt-16 pb-28 lg:pb-36">
+          <div className="cursor-glow" aria-hidden="true" />
+          <div className="blob aurora-drift start-[-6rem] top-24 size-72 bg-[var(--hue-emerald)] opacity-30" aria-hidden="true" />
+          <div className="blob end-[-4rem] top-64 size-80 bg-[var(--hue-violet)] opacity-30" style={{ animationDelay: "-6s" }} aria-hidden="true" />
+
+          <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 pt-14 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:pt-24">
             <div className="space-y-7 text-center lg:text-start">
-              <span className="rise inline-flex items-center gap-2 rounded-full border bg-card px-3 py-1 text-xs font-medium text-muted-foreground shadow-sm sm:text-sm">
-                <span className="size-1.5 rounded-full bg-primary" aria-hidden="true" />
+              <span className="rise gborder-dark inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-medium text-white/85 sm:text-sm" style={c(HUES[0])}>
+                <span className="relative flex size-2">
+                  <span className="absolute inline-flex size-full animate-ping rounded-full bg-[var(--hue-emerald)] opacity-70" />
+                  <span className="relative inline-flex size-2 rounded-full bg-[var(--hue-emerald)]" />
+                </span>
                 {t("hero.badge")}
               </span>
-              <h1 className="rise font-display text-balance text-[2.6rem]/[1.05] font-bold tracking-tight sm:text-6xl/[1.04]" style={{ ["--d" as string]: "80ms" }}>
-                {t("hero.title1")} <span className="text-primary">{t("hero.title2")}</span>
+              <h1 className="rise font-display text-balance text-[2.7rem]/[1.06] font-extrabold sm:text-6xl/[1.04] xl:text-7xl/[1.02]" style={delay(80)}>
+                {t("hero.title1")} <span className="gradient-text">{t("hero.title2")}</span>
               </h1>
-              <p className="rise mx-auto max-w-xl text-pretty text-base text-muted-foreground sm:text-lg lg:mx-0" style={{ ["--d" as string]: "160ms" }}>
+              <p className="rise mx-auto max-w-xl text-pretty text-base text-white/70 sm:text-lg lg:mx-0" style={delay(160)}>
                 {t("hero.sub")}
               </p>
-              <div className="rise flex flex-col items-center gap-3 sm:flex-row sm:justify-center lg:justify-start" style={{ ["--d" as string]: "240ms" }}>
-                <Link href="/signup" className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-6 text-base font-semibold text-primary-foreground shadow-[0_10px_24px_-12px_var(--primary)] transition-colors hover:bg-primary/90 sm:w-auto">
+              <div className="rise flex flex-col items-center gap-3 sm:flex-row sm:justify-center lg:justify-start" style={delay(240)}>
+                <Link href="/signup" className="btn-light btn-shine inline-flex h-12 items-center justify-center gap-2 rounded-xl px-7 text-base font-semibold">
                   {t("hero.ctaPrimary")}
                   <ArrowRightIcon className="size-5 rtl:rotate-180" aria-hidden="true" />
                 </Link>
-                <Link href="/login" className="inline-flex h-12 w-full items-center justify-center rounded-xl border bg-card px-6 text-base font-medium transition-colors hover:bg-muted sm:w-auto">
+                <Link href="/login" className="btn-ghost-dark inline-flex h-12 items-center justify-center rounded-xl px-7 text-base font-medium">
                   {t("hero.ctaSecondary")}
                 </Link>
               </div>
-              <p className="rise flex items-center justify-center gap-2 text-sm text-muted-foreground lg:justify-start" style={{ ["--d" as string]: "320ms" }}>
-                <ShieldCheckIcon className="size-4 text-primary" aria-hidden="true" />
+              <p className="rise flex items-center justify-center gap-2 text-sm text-white/60 lg:justify-start" style={delay(320)}>
+                <ShieldCheckIcon className="size-4 text-[var(--hue-emerald)]" aria-hidden="true" />
                 {t("hero.note")}
               </p>
             </div>
 
-            <Reveal delay={150}>
-              <div data-tilt>
-                <ProductPreview t={t} lng={lng} />
+            <Reveal className="relative mx-auto h-[33rem] w-full max-w-[34rem] sm:h-[36rem]" delay={150}>
+              <div data-tilt className="relative size-full">
+                <PhoneMockup t={t} lng={lng} />
+                <FloatingCards t={t} lng={lng} />
               </div>
             </Reveal>
           </div>
         </section>
 
-        {/* ------------------------------------------------------------ wallets + stats */}
-        <section className="border-y bg-muted/30">
-          <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-            <div className="flex flex-col items-center gap-5 lg:flex-row lg:justify-between">
-              <p className="text-sm font-medium text-muted-foreground">{t("strip.title")}</p>
-              <ul className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
-                {BRANDS.map((b) => (
-                  <li key={b} className="flex items-center gap-2 text-sm font-semibold">
-                    <BrandLogo brand={b} alt="" className="size-8 !rounded-lg" />
-                    {b === "upay" ? "Upay" : t(`mock.wallets.${b}`)}
-                  </li>
-                ))}
-                <li className="flex items-center gap-2 text-sm font-semibold">
-                  <span className="grid size-8 place-items-center rounded-lg border bg-card text-muted-foreground">
-                    <LandmarkIcon className="size-4" aria-hidden="true" />
-                  </span>
-                  {t("strip.bank")}
-                </li>
-              </ul>
-            </div>
-            <dl className="mt-10 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border bg-border md:grid-cols-4">
-              {STATS.map((s) => (
-                <div key={s.key} className="bg-card px-5 py-6">
-                  <dt className="text-sm text-muted-foreground">{t(`stats.${s.key}`)}</dt>
-                  <dd className="num mt-1 text-3xl font-bold tracking-tight">
+        {/* ------------------------------------------------------------ stats (overlaps the hero) */}
+        <section className="relative z-10 mx-auto -mt-16 max-w-5xl px-4 sm:px-6 lg:-mt-20">
+          <Reveal className="gborder grid grid-cols-2 gap-px overflow-hidden rounded-3xl bg-border/60 shadow-2xl md:grid-cols-4">
+            {STATS.map((s, i) => (
+              <div key={s.key} className="bg-card px-5 py-6 text-center">
+                <p className="font-display text-4xl font-extrabold sm:text-5xl">
+                  <span className="gradient-text" style={{ animationDelay: `${-i * 1.5}s` }}>
                     <CountUp value={s.value} locale={lng} />
-                  </dd>
+                  </span>
+                </p>
+                <p className="mx-auto mt-1.5 max-w-[11rem] text-xs text-muted-foreground sm:text-sm">{t(`stats.${s.key}`)}</p>
+              </div>
+            ))}
+          </Reveal>
+        </section>
+
+        {/* ------------------------------------------------------------ wallets strip */}
+        <section className="py-14" aria-label={t("strip.title")}>
+          <p className="mb-5 text-center text-sm font-medium text-muted-foreground">{t("strip.title")}</p>
+          <div className="marquee relative overflow-hidden [mask-image:linear-gradient(90deg,transparent,black_12%,black_88%,transparent)]">
+            <div className="marquee-track gap-4">
+              {[0, 1].map((copy) => (
+                <div key={copy} className="flex gap-4 pe-4" aria-hidden={copy === 1}>
+                  <WalletChip name={t("mock.wallets.bkash")} color={WALLET_COLORS.bkash} brand="bkash" />
+                  <WalletChip name={t("mock.wallets.nagad")} color={WALLET_COLORS.nagad} brand="nagad" />
+                  <WalletChip name={t("mock.wallets.rocket")} color={WALLET_COLORS.rocket} brand="rocket" />
+                  <WalletChip name="Upay" color={WALLET_COLORS.upay} brand="upay" />
+                  <WalletChip name={t("strip.bank")} color="#0e7490" />
+                  <WalletChip name={t("mock.wallets.cash")} color="#059669" />
+                  <WalletChip name={t("strip.savings")} color="#b45309" />
                 </div>
               ))}
-            </dl>
+            </div>
           </div>
         </section>
 
-        {/* ------------------------------------------------------------ features */}
-        <section id="features" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-24 sm:px-6 lg:py-28">
-          <SectionHead kicker={t("features.kicker")} title={t("features.title")} lead={t("features.subtitle")} />
-          <ul className="mt-12 grid gap-px overflow-hidden rounded-2xl border bg-border sm:grid-cols-2 lg:grid-cols-4">
+        {/* ------------------------------------------------------------ features (bento) */}
+        <section id="features" className="mx-auto max-w-7xl scroll-mt-20 px-4 pb-24 pt-6 sm:px-6 lg:pb-32">
+          <Reveal className="mx-auto max-w-2xl space-y-4 text-center">
+            <span className="eyebrow" style={c(HUES[0])}>{t("features.kicker")}</span>
+            <h2 className="font-display text-balance text-3xl font-extrabold sm:text-5xl">{t("features.title")}</h2>
+            <p className="text-muted-foreground sm:text-lg">{t("features.subtitle")}</p>
+          </Reveal>
+          <ul className="mt-14 grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-6">
             {FEATURES.map((f, i) => (
-              <Reveal as="li" key={f.key} delay={(i % 4) * 70} className="bg-card">
-                <article className="bento group relative h-full p-6 transition-colors hover:bg-muted/40" style={{ ["--c" as string]: "var(--primary)" }}>
-                  <span className="relative grid size-10 place-items-center rounded-xl border bg-background text-primary transition-colors group-hover:border-primary/40">
-                    <f.icon className="size-5" aria-hidden="true" />
-                  </span>
-                  <h3 className="relative mt-5 font-semibold">{t(`features.items.${f.key}.title`)}</h3>
-                  <p className="relative mt-1.5 text-sm leading-relaxed text-muted-foreground">{t(`features.items.${f.key}.body`)}</p>
+              <Reveal as="li" key={f.key} delay={(i % 3) * 90} className={cn("min-w-0", f.span)}>
+                <article className="gborder glow-corner bento group flex h-full min-w-0 flex-col rounded-3xl p-6" style={c(f.hue)}>
+                  <div className="relative flex items-center gap-3">
+                    <span className="icon-chip-solid size-11 transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110">
+                      <f.icon className="size-5" aria-hidden="true" />
+                    </span>
+                    <h3 className="font-display text-lg font-bold">{t(`features.items.${f.key}.title`)}</h3>
+                  </div>
+                  <p className="relative mt-3 text-sm leading-relaxed text-muted-foreground">{t(`features.items.${f.key}.body`)}</p>
+                  <div className="relative mt-auto">
+                    <FeatureVisual k={f.key} t={t} lng={lng} />
+                  </div>
                 </article>
               </Reveal>
             ))}
@@ -268,77 +209,98 @@ export async function LandingPage() {
         </section>
 
         {/* ------------------------------------------------------------ spotlights */}
-        <section className="border-t bg-muted/30">
-          <div className="mx-auto max-w-6xl space-y-24 px-4 py-24 sm:px-6 lg:space-y-32 lg:py-28">
-            <Spotlight kicker={t("budgets.kicker")} title={t("budgets.title")} body={t("budgets.body")} points={t("budgets.points", { returnObjects: true }) as string[]}>
-              <BudgetsMock t={t} lng={lng} />
-            </Spotlight>
-            <div id="ai" className="scroll-mt-24">
-              <Spotlight flip kicker={t("ai.kicker")} title={t("ai.title")} body={t("ai.body")} points={t("ai.points", { returnObjects: true }) as string[]}>
-                <AiMock t={t} lng={lng} />
-              </Spotlight>
-            </div>
-            <Spotlight kicker={t("reports.kicker")} title={t("reports.title")} body={t("reports.body")} points={[]}>
-              <ReportsMock t={t} lng={lng} />
+        <section className="mx-auto max-w-7xl space-y-24 px-4 pb-24 sm:px-6 lg:space-y-36">
+          <Spotlight kicker={t("budgets.kicker")} hue={HUES[1]} title={t("budgets.title")} body={t("budgets.body")} points={t("budgets.points", { returnObjects: true }) as string[]}>
+            <BudgetsMock t={t} lng={lng} />
+          </Spotlight>
+          <div id="ai" className="scroll-mt-24">
+            <Spotlight flip kicker={t("ai.kicker")} hue={HUES[4]} title={t("ai.title")} body={t("ai.body")} points={t("ai.points", { returnObjects: true }) as string[]}>
+              <AiMock t={t} lng={lng} />
             </Spotlight>
           </div>
+          <Spotlight kicker={t("reports.kicker")} hue={HUES[2]} title={t("reports.title")} body={t("reports.body")} points={[]}>
+            <ReportsMock t={t} lng={lng} />
+          </Spotlight>
         </section>
 
-        {/* ------------------------------------------------------------ how it works + language */}
-        <section className="mx-auto max-w-6xl px-4 py-24 sm:px-6 lg:py-28">
-          <SectionHead kicker={t("how.kicker")} title={t("how.title")} center />
-          <ol className="mt-14 grid gap-8 md:grid-cols-3 md:gap-6">
-            {(["one", "two", "three"] as const).map((k, i) => (
-              <Reveal as="li" key={k} delay={i * 110} className="relative text-center md:text-start">
-                {/* connector between the steps on wide screens */}
-                {i < 2 && <span className="absolute start-14 top-5 hidden h-px w-[calc(100%-2.5rem)] bg-border md:block" aria-hidden="true" />}
-                <span className="relative mx-auto grid size-10 place-items-center rounded-full bg-primary text-sm font-bold text-primary-foreground ring-8 ring-background md:mx-0">{n(i + 1)}</span>
-                <h3 className="mt-5 font-semibold">{t(`how.steps.${k}.title`)}</h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{t(`how.steps.${k}.body`)}</p>
-              </Reveal>
-            ))}
-          </ol>
-
-          <Reveal className="mt-20 grid items-center gap-8 rounded-2xl border bg-card p-6 sm:p-10 lg:grid-cols-[1fr_auto]">
-            <div className="space-y-3 text-center lg:text-start">
-              <p className="inline-flex items-center gap-2 text-sm font-semibold text-primary">
-                <LanguagesIcon className="size-4" aria-hidden="true" />
-                {t("bn.kicker")}
-              </p>
-              <h2 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">{t("bn.title")}</h2>
-              <p className="mx-auto max-w-xl text-muted-foreground lg:mx-0">{t("bn.body")}</p>
-            </div>
-            {/* Both languages side by side on purpose: this card demonstrates the switch, so its labels are fixed. */}
-            <div className="grid grid-cols-2 gap-3">
-              {[
-                { lang: "en", label: "Total balance", value: formatMoney(124580, "en") },
-                { lang: "bn", label: "মোট ব্যালেন্স", value: formatMoney(124580, "bn") },
-              ].map((c) => (
-                <div key={c.lang} lang={c.lang} className="rounded-xl border bg-background px-4 py-3">
-                  <p className="text-xs text-muted-foreground">{c.label}</p>
-                  <p className="num mt-0.5 text-xl font-semibold">{c.value}</p>
-                </div>
-              ))}
+        {/* ------------------------------------------------------------ language */}
+        <section className="mx-auto max-w-7xl px-4 pb-24 sm:px-6">
+          <Reveal className="aurora grain overflow-hidden rounded-[2rem] px-6 py-12 sm:px-12 sm:py-16">
+            <div className="grid items-center gap-10 lg:grid-cols-2">
+              <div className="space-y-4 text-center lg:text-start">
+                <span className="eyebrow" style={c(HUES[1])}>
+                  <LanguagesIcon className="size-4" aria-hidden="true" />
+                  {t("bn.kicker")}
+                </span>
+                <h2 className="font-display text-3xl font-extrabold sm:text-5xl">{t("bn.title")}</h2>
+                <p className="mx-auto max-w-lg text-white/70 sm:text-lg lg:mx-0">{t("bn.body")}</p>
+              </div>
+              {/* Both languages side by side on purpose: this card demonstrates the switch, so its labels are fixed. */}
+              <div className="grid gap-4 sm:grid-cols-2">
+                {[
+                  { lang: "en", label: "Total balance", value: formatMoney(124580, "en"), hue: HUES[0] },
+                  { lang: "bn", label: "মোট ব্যালেন্স", value: formatMoney(124580, "bn"), hue: HUES[4] },
+                ].map((card, i) => (
+                  <div key={card.lang} lang={card.lang} className={cn("gborder-dark float rounded-2xl p-5", i === 1 && "sm:translate-y-6")} style={{ ...c(card.hue), "--t": `${7 + i}s`, "--d": `${-i * 2}s` } as React.CSSProperties}>
+                    <p className="text-xs text-white/60">{card.label}</p>
+                    <p className="gradient-text mt-1 text-3xl font-bold">{card.value}</p>
+                  </div>
+                ))}
+              </div>
             </div>
           </Reveal>
         </section>
 
-        {/* ------------------------------------------------------------ security (solid ink, no glow) */}
-        <section id="security" className="scroll-mt-16 bg-[oklch(0.18_0.035_258)] text-white">
-          <div className="mx-auto grid max-w-6xl gap-12 px-4 py-24 sm:px-6 lg:grid-cols-[0.9fr_1.1fr] lg:py-28">
-            <Reveal className="space-y-4">
-              <p className="text-sm font-semibold text-[oklch(0.8_0.14_163)]">{t("security.kicker")}</p>
-              <h2 className="font-display text-balance text-3xl font-bold tracking-tight sm:text-4xl">{t("security.title")}</h2>
-              <p className="text-white/65 sm:text-lg">{t("security.body")}</p>
+        {/* ------------------------------------------------------------ how it works */}
+        <section className="relative isolate overflow-hidden py-20 lg:py-28">
+          <div className="mesh absolute inset-0 -z-10 opacity-60" aria-hidden="true" />
+          <div className="mx-auto max-w-6xl px-4 sm:px-6">
+            <Reveal className="space-y-4 text-center">
+              <span className="eyebrow" style={c(HUES[2])}>{t("how.kicker")}</span>
+              <h2 className="font-display text-balance text-3xl font-extrabold sm:text-5xl">{t("how.title")}</h2>
             </Reveal>
-            <ul className="grid gap-px overflow-hidden rounded-2xl bg-white/10 sm:grid-cols-2">
+            <ol className="relative mt-14 grid gap-5 md:grid-cols-3">
+              {(["one", "two", "three"] as const).map((k, i) => (
+                <Reveal as="li" key={k} delay={i * 130}>
+                  <div className="gborder glow-corner bento relative h-full overflow-hidden rounded-3xl p-7" style={c(HUES[[0, 2, 4][i]])}>
+                    <span className="font-display pointer-events-none absolute -end-2 -top-6 text-[9rem] font-extrabold leading-none opacity-[0.07]" aria-hidden="true">
+                      {new Intl.NumberFormat(lng === "bn" ? "bn-BD" : "en").format(i + 1)}
+                    </span>
+                    <span className="icon-chip-solid relative size-12 text-lg font-bold">{new Intl.NumberFormat(lng === "bn" ? "bn-BD" : "en").format(i + 1)}</span>
+                    <h3 className="font-display relative mt-5 text-xl font-bold">{t(`how.steps.${k}.title`)}</h3>
+                    <p className="relative mt-2 text-sm leading-relaxed text-muted-foreground">{t(`how.steps.${k}.body`)}</p>
+                  </div>
+                </Reveal>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        {/* ------------------------------------------------------------ security */}
+        <section id="security" data-glow className="aurora grain scroll-mt-16 overflow-hidden py-20 lg:py-28">
+          <div className="cursor-glow" aria-hidden="true" />
+          <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-[0.8fr_1.2fr]">
+            <Reveal className="space-y-5 text-center lg:text-start">
+              <div className="relative mx-auto grid size-28 place-items-center lg:mx-0">
+                <span className="absolute inset-0 rounded-[2rem]" style={{ animation: "ring-pulse 2.4s ease-out infinite", ["--pulse" as string]: "oklch(0.72 0.17 163 / 0.45)" }} aria-hidden="true" />
+                <span className="icon-chip-solid size-24 !rounded-[1.75rem]" style={c(HUES[0])}>
+                  <ShieldCheckIcon className="size-12" aria-hidden="true" />
+                </span>
+              </div>
+              <span className="eyebrow" style={c(HUES[0])}>{t("security.kicker")}</span>
+              <h2 className="font-display text-balance text-3xl font-extrabold sm:text-5xl">{t("security.title")}</h2>
+              <p className="text-white/70 sm:text-lg">{t("security.body")}</p>
+            </Reveal>
+            <ul className="grid gap-4 sm:grid-cols-2">
               {SECURITY.map((s, i) => (
-                <Reveal as="li" key={s.key} delay={(i % 2) * 80} className="bg-[oklch(0.18_0.035_258)]">
-                  <div className="flex h-full gap-4 p-5">
-                    <s.icon className="mt-0.5 size-5 shrink-0 text-[oklch(0.8_0.14_163)]" aria-hidden="true" />
-                    <div>
-                      <h3 className="font-semibold">{t(`security.items.${s.key}.title`)}</h3>
-                      <p className="mt-1 text-sm leading-relaxed text-white/60">{t(`security.items.${s.key}.body`)}</p>
+                <Reveal as="li" key={s.key} delay={(i % 2) * 100 + Math.floor(i / 2) * 80}>
+                  <div className="gborder-dark glow-corner bento flex h-full gap-4 rounded-2xl p-5" style={c(s.hue)}>
+                    <span className="icon-chip-solid relative size-11">
+                      <s.icon className="size-5" aria-hidden="true" />
+                    </span>
+                    <div className="relative">
+                      <h3 className="font-display font-bold">{t(`security.items.${s.key}.title`)}</h3>
+                      <p className="mt-1 text-sm text-white/65">{t(`security.items.${s.key}.body`)}</p>
                     </div>
                   </div>
                 </Reveal>
@@ -348,39 +310,56 @@ export async function LandingPage() {
         </section>
 
         {/* ------------------------------------------------------------ faq */}
-        <section id="faq" className="mx-auto grid max-w-6xl scroll-mt-20 gap-10 px-4 py-24 sm:px-6 lg:grid-cols-[0.8fr_1.2fr] lg:py-28">
-          <SectionHead kicker={t("faq.kicker")} title={t("faq.title")} />
-          <div className="divide-y rounded-2xl border bg-card">
-            {(["bank", "wallets", "ai", "export", "delete"] as const).map((k) => (
-              <details key={k} className="group px-5 py-1">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 font-medium outline-none focus-visible:text-primary [&::-webkit-details-marker]:hidden">
-                  {t(`faq.items.${k}.q`)}
-                  <PlusIcon className="size-4 shrink-0 text-muted-foreground transition-transform duration-200 group-open:rotate-45" aria-hidden="true" />
-                </summary>
-                <p className="pb-4 text-sm leading-relaxed text-muted-foreground">{t(`faq.items.${k}.a`)}</p>
-              </details>
+        <section id="faq" className="mx-auto max-w-3xl scroll-mt-20 px-4 py-20 sm:px-6 lg:py-28">
+          <Reveal className="mb-10 space-y-4 text-center">
+            <span className="eyebrow" style={c(HUES[4])}>{t("faq.kicker")}</span>
+            <h2 className="font-display text-3xl font-extrabold sm:text-5xl">{t("faq.title")}</h2>
+          </Reveal>
+          <div className="space-y-3">
+            {(["bank", "wallets", "ai", "export", "delete"] as const).map((k, i) => (
+              <Reveal key={k} delay={i * 60}>
+                <details className="gborder group rounded-2xl px-5 py-4 transition-shadow open:shadow-xl" style={c(HUES[i % HUES.length])}>
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold [&::-webkit-details-marker]:hidden">
+                    {t(`faq.items.${k}.q`)}
+                    <span className="icon-chip size-8 !rounded-full transition-transform duration-300 group-open:rotate-180">
+                      <ChevronDownIcon className="size-4" aria-hidden="true" />
+                    </span>
+                  </summary>
+                  <p className="pt-3 text-sm leading-relaxed text-muted-foreground">{t(`faq.items.${k}.a`)}</p>
+                </details>
+              </Reveal>
             ))}
           </div>
         </section>
 
         {/* ------------------------------------------------------------ final CTA */}
-        <section className="mx-auto max-w-6xl px-4 pb-24 sm:px-6">
-          <Reveal className="relative overflow-hidden rounded-3xl bg-primary px-6 py-14 text-center text-primary-foreground sm:px-12 sm:py-16">
-            <div className="grid-dots absolute inset-0 opacity-20 [mask-image:radial-gradient(60%_80%_at_50%_50%,black,transparent)]" aria-hidden="true" />
-            <div className="relative space-y-6">
-              <div className="flex justify-center -space-x-2" aria-hidden="true">
-                {BRANDS.map((b) => (
-                  <BrandLogo key={b} brand={b} alt="" className="size-10 !rounded-xl ring-2 ring-primary" />
-                ))}
+        <section className="mx-auto max-w-7xl px-4 pb-24 sm:px-6">
+          <Reveal className="aurora grain relative overflow-hidden rounded-[2rem] px-6 py-16 text-center sm:px-12 sm:py-20">
+            <div className="blob aurora-drift -end-10 -top-16 size-64 bg-[var(--hue-gold)] opacity-40" aria-hidden="true" />
+            <div className="blob -bottom-20 -start-10 size-64 bg-[var(--hue-rose)] opacity-35" style={{ animationDelay: "-8s" }} aria-hidden="true" />
+            {(
+              [
+                ["bkash", "start-[7%] top-[16%]", "-10deg", "8s", "0s"],
+                ["nagad", "end-[8%] top-[20%]", "8deg", "9s", "-3s"],
+                ["rocket", "bottom-[14%] start-[13%]", "6deg", "7s", "-5s"],
+                ["upay", "bottom-[18%] end-[14%]", "-6deg", "8.5s", "-2s"],
+              ] as [BrandKey, string, string, string, string][]
+            ).map(([b, pos, r, dur, d]) => (
+              <div key={b} className={`float absolute hidden ${pos} lg:block`} style={{ "--r": r, "--t": dur, "--d": d, transform: `rotate(${r})` } as React.CSSProperties} aria-hidden="true">
+                <span className="block rounded-[1.35rem] bg-white/10 p-1.5 shadow-[0_20px_40px_-18px_rgb(0_0_0/0.6)] ring-1 ring-white/20 backdrop-blur-md">
+                  <BrandLogo brand={b} alt="" className="size-14 !rounded-2xl" />
+                </span>
               </div>
-              <h2 className="font-display mx-auto max-w-2xl text-balance text-3xl font-bold tracking-tight sm:text-4xl">{t("cta.title")}</h2>
-              <p className="mx-auto max-w-lg opacity-85 sm:text-lg">{t("cta.body")}</p>
-              <div className="flex flex-col items-center justify-center gap-3 pt-1 sm:flex-row">
-                <Link href="/signup" className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-white px-6 text-base font-semibold text-[oklch(0.25_0.05_165)] shadow-sm transition-colors hover:bg-white/90 sm:w-auto">
+            ))}
+            <div className="relative space-y-6">
+              <h2 className="font-display mx-auto max-w-2xl text-balance text-3xl font-extrabold sm:text-5xl">{t("cta.title")}</h2>
+              <p className="mx-auto max-w-lg text-white/70 sm:text-lg">{t("cta.body")}</p>
+              <div className="flex flex-col items-center justify-center gap-3 pt-2 sm:flex-row">
+                <Link href="/signup" className="btn-light btn-shine inline-flex h-12 items-center justify-center gap-2 rounded-xl px-7 text-base font-semibold">
                   {t("cta.button")}
                   <ArrowRightIcon className="size-5 rtl:rotate-180" aria-hidden="true" />
                 </Link>
-                <Link href="/login" className="inline-flex h-12 w-full items-center justify-center rounded-xl border border-white/30 px-6 text-base font-medium transition-colors hover:bg-white/10 sm:w-auto">
+                <Link href="/login" className="btn-ghost-dark inline-flex h-12 items-center justify-center rounded-xl px-7 text-base font-medium">
                   {t("cta.secondary")}
                 </Link>
               </div>
@@ -389,33 +368,83 @@ export async function LandingPage() {
         </section>
       </main>
 
-      <PublicFooter />
+      {/* ------------------------------------------------------------ footer */}
+      <footer className="border-t border-border/60">
+        <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-[1.5fr_1fr_1fr_1fr]">
+          <div className="space-y-3">
+            <LogoMark />
+            <p className="max-w-xs text-sm text-muted-foreground">{t("footer.tagline")}</p>
+          </div>
+          <FooterColumn title={t("footer.product")}>
+            <a href="#features">{t("nav.features")}</a>
+            <a href="#ai">{t("nav.ai")}</a>
+            <a href="#security">{t("nav.security")}</a>
+            <a href="#faq">{t("nav.faq")}</a>
+          </FooterColumn>
+          <FooterColumn title={t("footer.account")}>
+            <Link href="/signup">{t("nav.signup")}</Link>
+            <Link href="/login">{t("nav.login")}</Link>
+          </FooterColumn>
+          <FooterColumn title={t("footer.legal")}>
+            <Link href="/terms">{t("footer.terms")}</Link>
+            <Link href="/privacy">{t("footer.privacy")}</Link>
+          </FooterColumn>
+        </div>
+        <div className="border-t border-border/60 py-5 text-center text-xs text-muted-foreground">{t("footer.rights", { year })}</div>
+      </footer>
     </div>
   );
 }
 
-function Spotlight({ kicker, title, body, points, flip, children }: { kicker: string; title: string; body: string; points: string[]; flip?: boolean; children: React.ReactNode }) {
+function FooterColumn({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <nav className="space-y-3 text-sm" aria-label={title}>
+      <p className="font-semibold">{title}</p>
+      <div className="flex flex-col gap-2 text-muted-foreground [&>a]:w-fit [&>a:hover]:text-foreground">{children}</div>
+    </nav>
+  );
+}
+
+function Spotlight({
+  kicker,
+  title,
+  body,
+  points,
+  hue,
+  flip,
+  children,
+}: {
+  kicker: string;
+  title: string;
+  body: string;
+  points: string[];
+  hue: string;
+  flip?: boolean;
+  children: React.ReactNode;
+}) {
   return (
     <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
-      <Reveal className={cn("space-y-4", flip && "lg:order-2")}>
-        <p className="text-sm font-semibold text-primary">{kicker}</p>
-        <h2 className="font-display text-balance text-3xl font-bold tracking-tight sm:text-4xl">{title}</h2>
-        <p className="text-pretty text-muted-foreground sm:text-lg">{body}</p>
+      <Reveal className={cn("space-y-5", flip && "lg:order-2")}>
+        <span className="eyebrow" style={c(hue)}>{kicker}</span>
+        <h2 className="font-display text-balance text-3xl font-extrabold sm:text-5xl">{title}</h2>
+        <p className="text-muted-foreground sm:text-lg">{body}</p>
         {points.length > 0 && (
-          <ul className="space-y-2.5 pt-2">
+          <ul className="space-y-3 pt-1">
             {points.map((p) => (
-              <li key={p} className="flex items-start gap-3 text-sm sm:text-base">
-                <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-primary/12 text-primary">
-                  <CheckIcon className="size-3" aria-hidden="true" />
+              <li key={p} className="flex items-start gap-3">
+                <span className="icon-chip-solid mt-0.5 size-6 !rounded-full" style={c(hue)}>
+                  <CheckIcon className="size-3.5" aria-hidden="true" />
                 </span>
-                {p}
+                <span>{p}</span>
               </li>
             ))}
           </ul>
         )}
       </Reveal>
       <Reveal delay={120}>
-        <div className="rounded-2xl border bg-background p-4 shadow-[0_30px_80px_-50px_oklch(0.25_0.06_258/0.5)] sm:p-6">{children}</div>
+        <div className="stage" style={c(hue)}>
+          <div className={flip ? "tilt-rev" : "tilt"}>{children}</div>
+        </div>
       </Reveal>
     </div>
   );
