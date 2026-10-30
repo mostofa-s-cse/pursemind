@@ -10,7 +10,12 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: { absolute: `${APP_NAME} · ${t("hero.title1")} ${t("hero.title2")}` }, description: t("hero.sub") };
 }
 
-export default async function Home() {
+export default async function Home({ searchParams }: { searchParams: Promise<{ code?: string | string[] }> }) {
+  // An email link can land here (with ?code=) when the auth server falls back to the site address, for example when
+  // the redirect address was not on its allow list. Send it where it belongs instead of showing the landing page.
+  const code = (await searchParams).code;
+  if (typeof code === "string" && code) redirect(`/auth/confirmed?code=${encodeURIComponent(code)}`);
+
   // The proxy already sends signed-in visitors to /dashboard; this guards direct renders.
   const supabase = await createClient();
   const {

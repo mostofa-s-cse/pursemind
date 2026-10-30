@@ -34,7 +34,7 @@ export const calendarSearchSchema = z.object({ month: opt(monthSchema), day: opt
 export const REPORT_VIEWS = ["daily", "weekly", "monthly", "yearly", "categories", "accounts", "savings", "networth"] as const;
 export const reportsSearchSchema = periodSearchSchema.extend({ view: z.enum(REPORT_VIEWS).catch("monthly") });
 
-export const loginSearchSchema = z.object({ next: opt(safePathSchema), link: opt(z.enum(["invalid"])), deleted: opt(z.enum(["1"])) });
+export const loginSearchSchema = z.object({ next: opt(safePathSchema), link: opt(z.enum(["invalid"])), deleted: opt(z.enum(["1"])), confirmed: opt(z.enum(["1"])) });
 
 /** Next gives string | string[] per key; take the first value and validate. */
 export function parseSearch<S extends z.ZodType>(schema: S, raw: Record<string, string | string[] | undefined>): z.output<S> {

@@ -57,7 +57,7 @@ export async function signUp(input: unknown, turnstileToken?: string): Promise<A
     options: {
       // The sign-up trigger copies terms_version to the profile with the server time (migration 018).
       data: { full_name: parsed.data.fullName, terms_version: TERMS_VERSION },
-      emailRedirectTo: `${env().NEXT_PUBLIC_SITE_URL}/auth/callback`,
+      emailRedirectTo: `${env().NEXT_PUBLIC_SITE_URL}/auth/confirmed`,
     },
   });
 
