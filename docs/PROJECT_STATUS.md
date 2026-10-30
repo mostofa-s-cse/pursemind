@@ -178,7 +178,7 @@ Reads run in Server Components. Writes are server actions that re-validate with 
 
 ## Name and logo (2026-10-30)
 
-The product is now **PurseMind** (পার্সমাইন্ড); slogan "Manage your money with intelligence." / "বুদ্ধিমত্তার সঙ্গে টাকার হিসাব ও পরিচালনা।" The name lives in `src/lib/brand.ts` (`APP_NAME`, `APP_NAME_BN`, `APP_SLUG`); translations say "PurseMind". Logo: a purse with an AI sparkle, `LogoIcon`/`LogoMark` in `src/components/layout/logo.tsx`, favicon `src/app/icon.svg`, `src/app/apple-icon.png`. Backups now carry `app: "pursemind"`; restore still accepts `"hisabai"` files. Repository, package, database and cookie names stay `hisabai` (internal only). pursemind.com/.app/.ai were unregistered on 2026-10-30 but not yet bought.
+The product is now **PurseMind** (পার্সমাইন্ড); slogan "Manage your money with intelligence." / "বুদ্ধিমত্তার সঙ্গে টাকার হিসাব ও পরিচালনা।" The name lives in `src/lib/brand.ts` (`APP_NAME`, `APP_NAME_BN`, `APP_SLUG`); translations say "PurseMind". Logo: a wallet with a card in it and an AI sparkle, `LogoIcon`/`LogoMark` in `src/components/layout/logo.tsx`, favicon `src/app/icon.svg`, `src/app/apple-icon.png`. Backups now carry `app: "pursemind"`; restore still accepts `"hisabai"` files. Repository, package, database and cookie names stay `hisabai` (internal only). pursemind.com/.app/.ai were unregistered on 2026-10-30 but not yet bought.
 
 ## UI redesign (branch `feat/ui-redesign`, 2026-10-30)
 
