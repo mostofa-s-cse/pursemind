@@ -7,6 +7,16 @@ import { mkdirSync, writeFileSync } from "node:fs";
 const BRAND = "PurseMind";
 const FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,'Noto Sans Bengali','Hind Siliguri',sans-serif";
 
+/**
+ * The wallet mark, built from nested table cells so it shows in every mail app without loading an image (many
+ * clients block remote images, and the site URL may not be live yet): white tile, emerald wallet, white clasp.
+ */
+const LOGO = `<table role="presentation" width="44" height="44" cellpadding="0" cellspacing="0" border="0" bgcolor="#ffffff" style="width:44px;height:44px;background:#ffffff;border-radius:12px"><tr><td align="center" valign="middle" height="44">
+  <table role="presentation" width="26" height="19" cellpadding="0" cellspacing="0" border="0" bgcolor="#0F7A5A" style="width:26px;height:19px;background:#0F7A5A;border-radius:6px"><tr><td align="right" valign="middle" height="19" style="padding-right:3px">
+    <table role="presentation" width="9" height="7" cellpadding="0" cellspacing="0" border="0" bgcolor="#ffffff" style="width:9px;height:7px;background:#ffffff;border-radius:3px"><tr><td height="7" style="font-size:0;line-height:0">&nbsp;</td></tr></table>
+  </td></tr></table>
+</td></tr></table>`;
+
 /** Shared layout. `button` is { label, url }; `code` shows a big one-time code instead of a button. */
 function layout({ preheader, eyebrow, title, lead, button, code, details, note, bn }) {
   const cta = button
@@ -65,7 +75,7 @@ function layout({ preheader, eyebrow, title, lead, button, code, details, note, 
       <!-- hero -->
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td class="hero" bgcolor="#0B5D45" style="background:#0B5D45;background:radial-gradient(120% 140% at 100% 0%,#1AA37A 0%,rgba(26,163,122,0) 55%),radial-gradient(90% 120% at 0% 100%,rgba(240,200,90,0.32) 0%,rgba(240,200,90,0) 60%),linear-gradient(135deg,#0F7A5A 0%,#083F31 100%);padding:40px 40px 36px;border-radius:26px 26px 0 0">
         <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
-          <td style="vertical-align:middle"><img src="{{ .SiteURL }}/apple-icon.png" width="44" height="44" alt="" style="display:block;border-radius:12px;border:0;background:#ffffff"></td>
+          <td style="vertical-align:middle">${LOGO}</td>
           <td style="vertical-align:middle;padding-left:12px;font-family:${FONT};font-size:21px;font-weight:800;letter-spacing:0.2px;color:#ffffff">Purse<span style="color:#F2CF6B">Mind</span></td>
         </tr></table>
         <div style="margin-top:30px;font-family:${FONT};font-size:12px;font-weight:700;letter-spacing:2.4px;text-transform:uppercase;color:#F2CF6B">${eyebrow}</div>
