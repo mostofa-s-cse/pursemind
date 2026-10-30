@@ -3,10 +3,11 @@ import { redirect } from "next/navigation";
 import { LandingPage } from "@/features/landing/landing-page";
 import { getT } from "@/i18n/server";
 import { createClient } from "@/lib/supabase/server";
+import { APP_NAME } from "@/lib/brand";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getT("landing");
-  return { title: { absolute: `Hisabai · ${t("hero.title1")} ${t("hero.title2")}` }, description: t("hero.sub") };
+  return { title: { absolute: `${APP_NAME} · ${t("hero.title1")} ${t("hero.title2")}` }, description: t("hero.sub") };
 }
 
 export default async function Home() {

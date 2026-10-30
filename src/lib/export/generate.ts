@@ -1,4 +1,5 @@
 import type { ExportRow } from "@/lib/data/report-data";
+import { APP_NAME } from "@/lib/brand";
 
 export type ExportFormat = "csv" | "xlsx" | "pdf";
 export type GeneratedFile = { buffer: Buffer; contentType: string; ext: ExportFormat };
@@ -54,7 +55,7 @@ export async function generateExport(format: ExportFormat, rows: ExportRow[], ra
   const income = cents("income");
   const expense = cents("expense");
   doc.setFontSize(16);
-  doc.text("Hisabai - Transactions report", 14, 16);
+  doc.text(`${APP_NAME} - Transactions report`, 14, 16);
   doc.setFontSize(10);
   doc.text(`${range.from} to ${range.to}   |   Income: ${income.toFixed(2)}   Expenses: ${expense.toFixed(2)}   Net: ${(income - expense).toFixed(2)} (BDT)`, 14, 23);
   autoTable(doc, {

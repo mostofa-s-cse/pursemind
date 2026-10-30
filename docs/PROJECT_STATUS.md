@@ -176,6 +176,10 @@ Reads run in Server Components. Writes are server actions that re-validate with 
 37. Triggers on `auth.users` run as `supabase_auth_admin`, which may not execute our functions: they must be `SECURITY DEFINER` (migrations 011 and 016). Migration 015's sign-up guard was not, and every sign-up failed with "Database error saving new user" until 016. SQL tests run as `postgres` and cannot see this class of bug; `admin-settings.test.sql` now checks `prosecdef`.
 38. Newer Supabase images (CLI 2.122) grant `anon` and `service_role` full DML on new public tables by default. Migration 017 revokes them explicitly; never rely on the image's defaults. CI pins CLI 2.109.1, which did not grant them, so CI alone would not have caught it.
 
+## Name and logo (2026-10-30)
+
+The product is now **PurseMind** (পার্সমাইন্ড); slogan "Manage your money with intelligence." / "বুদ্ধিমত্তার সঙ্গে টাকার হিসাব ও পরিচালনা।" The name lives in `src/lib/brand.ts` (`APP_NAME`, `APP_NAME_BN`, `APP_SLUG`); translations say "PurseMind". Logo: a purse with an AI sparkle, `LogoIcon`/`LogoMark` in `src/components/layout/logo.tsx`, favicon `src/app/icon.svg`, `src/app/apple-icon.png`. Backups now carry `app: "pursemind"`; restore still accepts `"hisabai"` files. Repository, package, database and cookie names stay `hisabai` (internal only). pursemind.com/.app/.ai were unregistered on 2026-10-30 but not yet bought.
+
 ## UI redesign (branch `feat/ui-redesign`, 2026-10-30)
 
 - Shell: shadcn `Sidebar` (collapses to icons, Ctrl/Cmd+B, cookie `sidebar_state`; sheet on phones) for the app and admin; content is `@container/main`, so grids switch on the content width, not the window. Desktop-only sticky footer with version (`NEXT_PUBLIC_APP_VERSION`/`_COMMIT`/`_BUILD_DATE` from `next.config.ts`).

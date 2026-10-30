@@ -2,6 +2,7 @@ import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
 import { env } from "@/lib/env";
 import { getSettings } from "@/lib/settings";
+import { APP_NAME } from "@/lib/brand";
 
 /** The admin-set model (Settings > AI) wins over the ANTHROPIC_MODEL environment default. */
 export async function currentModel(): Promise<string> {
@@ -73,7 +74,7 @@ export async function askClaude({ system, messages, maxTokens = 4000, effort = "
 }
 
 /** Shared guardrails: the model may only reason over the numbers we hand it. */
-export const FINANCE_SYSTEM = (locale: string) => `You are Hisabai's personal finance assistant for a user in Bangladesh. All money is in Bangladeshi Taka (BDT, ৳).
+export const FINANCE_SYSTEM = (locale: string) => `You are ${APP_NAME}'s personal finance assistant for a user in Bangladesh. All money is in Bangladeshi Taka (BDT, ৳).
 
 Rules:
 - Use ONLY the numbers in the <financial_data> block. Never invent transactions, balances, prices, interest rates or income. If something needed isn't in the data, say you don't have it.

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { today } from "@/lib/dates";
 import { audit } from "@/lib/security/audit";
+import { APP_SLUG } from "@/lib/brand";
 
 export const runtime = "nodejs";
 
@@ -18,7 +19,7 @@ export async function GET() {
   } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
 
-  const out: Record<string, unknown> = { app: "hisabai", version: 1, exportedAt: new Date().toISOString() };
+  const out: Record<string, unknown> = { app: APP_SLUG, version: 1, exportedAt: new Date().toISOString() };
   for (const table of TABLES) {
     const { data, error } = await supabase.from(table).select("*").limit(100000);
     if (error) return NextResponse.json({ error: "export_failed" }, { status: 500 });
@@ -33,7 +34,7 @@ export async function GET() {
   return new NextResponse(JSON.stringify(out), {
     headers: {
       "Content-Type": "application/json",
-      "Content-Disposition": `attachment; filename="hisabai-backup-${today()}.json"`,
+      "Content-Disposition": `attachment; filename="${APP_SLUG}-backup-${today()}.json"`,
       "Cache-Control": "private, no-store",
     },
   });

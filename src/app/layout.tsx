@@ -8,6 +8,7 @@ import { SiteBanner } from "@/components/layout/site-banner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { getResources, getT } from "@/i18n/server";
 import "./globals.css";
+import { APP_NAME } from "@/lib/brand";
 
 const plex = IBM_Plex_Sans({
   variable: "--font-plex",
@@ -35,8 +36,8 @@ const display = Plus_Jakarta_Sans({
 const mono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: { default: "Hisabai", template: "%s · Hisabai" },
-  description: "Personal finance and wallet management for Bangladesh.",
+  title: { default: APP_NAME, template: `%s · ${APP_NAME}` },
+  description: `${APP_NAME}: manage your money with intelligence. Personal finance and wallet management for Bangladesh.`,
 };
 
 export const viewport: Viewport = {

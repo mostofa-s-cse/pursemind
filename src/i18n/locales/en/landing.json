@@ -89,7 +89,7 @@
   "budgets": {
     "kicker": "Budgets",
     "title": "Know before you overspend",
-    "body": "Set a monthly budget for each category. Hisabai shows progress at a glance and nudges you at 80%, so month-end is never a surprise.",
+    "body": "Set a monthly budget for each category. PurseMind shows progress at a glance and nudges you at 80%, so month-end is never a surprise.",
     "points": [
       "Warnings before you hit the limit",
       "Copy last month’s budgets in one tap",
@@ -115,7 +115,7 @@
     "a1": "Food was your biggest spend at ৳12,400, followed by rent and transport.",
     "a2": "You can reach your Eid goal by setting aside ৳4,200 a month.",
     "you": "You",
-    "bot": "Hisabai AI"
+    "bot": "PurseMind AI"
   },
   "reports": {
     "kicker": "Reports",
@@ -158,7 +158,7 @@
   },
   "security": {
     "title": "Built to keep your money private",
-    "body": "Your records are yours alone. We built Hisabai so that you stay in control.",
+    "body": "Your records are yours alone. We built PurseMind so that you stay in control.",
     "items": {
       "isolation": {
         "title": "Private by design",
@@ -191,7 +191,7 @@
     "title": "Questions, answered",
     "items": {
       "bank": {
-        "q": "Does Hisabai connect to my bank or wallet?",
+        "q": "Does PurseMind connect to my bank or wallet?",
         "a": "No. You add your own transactions, so nothing can touch your real money and we never need your bank login."
       },
       "wallets": {
@@ -220,13 +220,14 @@
     "secondary": "I already have an account"
   },
   "footer": {
-    "tagline": "Personal finance for Bangladesh.",
-    "rights": "© {{year}} Hisabai",
+    "tagline": "Manage your money with intelligence.",
+    "rights": "© {{year}} PurseMind",
     "terms": "Terms",
     "privacy": "Privacy",
     "product": "Product",
     "account": "Account",
-    "legal": "Legal"
+    "legal": "Legal",
+    "meaning": "Purse (where your money lives) + Mind (intelligence)."
   },
   "stats": {
     "tools": "Money tools in one app",

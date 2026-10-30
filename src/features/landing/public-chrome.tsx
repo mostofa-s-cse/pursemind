@@ -5,6 +5,7 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { LogoMark } from "@/components/layout/logo";
 import { cn } from "@/lib/utils";
 import { ScrollHeader } from "./scroll-header";
+import { APP_NAME } from "@/lib/brand";
 
 /**
  * Header and footer shared by every public page (landing, terms, privacy), so they read as one site. The header is
@@ -15,7 +16,7 @@ export async function PublicHeader({ sections = true }: { sections?: boolean }) 
   return (
     <ScrollHeader className="sticky top-0 z-40 border-b border-transparent transition-[background-color,border-color] duration-300 data-[scrolled]:border-border data-[scrolled]:bg-background/85 data-[scrolled]:backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
-        <Link href="/" aria-label="Hisabai" className="rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
+        <Link href="/" aria-label={APP_NAME} className="rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
           <LogoMark />
         </Link>
         {sections && (
@@ -61,7 +62,8 @@ export async function PublicFooter({ className }: { className?: string }) {
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.6fr_1fr_1fr_1fr]">
         <div className="space-y-3">
           <LogoMark />
-          <p className="max-w-xs text-sm leading-relaxed text-muted-foreground">{t("footer.tagline")}</p>
+          <p className="max-w-xs text-sm font-medium leading-relaxed">{t("footer.tagline")}</p>
+          <p className="max-w-xs text-xs text-muted-foreground">{t("footer.meaning")}</p>
           <p className="text-xs text-muted-foreground">{t("hero.note")}</p>
         </div>
         <FooterColumn title={t("footer.product")}>

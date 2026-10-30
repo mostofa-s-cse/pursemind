@@ -4,6 +4,8 @@ import { formatMoney } from "@/lib/money";
 import { CountUp } from "@/features/landing/count-up";
 import { Reveal } from "@/features/landing/reveal";
 import { BrandLogo } from "@/components/brand-logo";
+import { LogoIcon } from "@/components/layout/logo";
+import { APP_NAME } from "@/lib/brand";
 
 const c = (v: string) => ({ "--c": v }) as React.CSSProperties;
 
@@ -30,8 +32,8 @@ export async function AuthShowcase() {
           <div className="pay-card float absolute inset-x-0 top-3 h-[14rem] p-6" style={{ "--t": "9s" } as React.CSSProperties}>
             <div className="flex items-start justify-between">
               <span className="inline-flex items-center gap-2 text-sm font-bold tracking-tight">
-                <span className="grid size-7 place-items-center rounded-lg bg-white/20 text-sm">৳</span>
-                Hisabai
+                <LogoIcon className="size-7" />
+                {APP_NAME}
               </span>
               <WifiIcon className="size-6 rotate-90 text-white/70" aria-hidden="true" />
             </div>

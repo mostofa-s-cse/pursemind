@@ -12,6 +12,7 @@ import { LogoMark } from "./logo";
 import { AppFooter } from "./app-footer";
 import { MobileNav } from "./mobile-nav";
 import { UserMenu } from "./user-menu";
+import { APP_NAME } from "@/lib/brand";
 
 export async function AppShell({
   name,
@@ -47,7 +48,7 @@ export async function AppShell({
           <div className="flex min-w-0 items-center gap-2">
             <SidebarTrigger className="-ms-1.5 size-9 max-md:hidden" />
             <Separator orientation="vertical" className="me-1 data-vertical:h-5 data-vertical:self-center max-md:hidden" />
-            <Link href="/dashboard" aria-label="Hisabai" className="md:hidden">
+            <Link href="/dashboard" aria-label={APP_NAME} className="md:hidden">
               <LogoMark />
             </Link>
           </div>

@@ -33,7 +33,11 @@ describe("auth callback and upload", () => {
 });
 
 describe("backup file", () => {
-  const minimal = { app: "hisabai", version: 1 };
+  const minimal = { app: "pursemind", version: 1 };
+  it("restores backups made before the rename (hisabai) as well as new ones", () => {
+    assert.equal(backupSchema.safeParse({ app: "hisabai", version: 1 }).success, true);
+    assert.equal(backupSchema.safeParse({ app: "pursemind", version: 1 }).success, true);
+  });
   it("accepts an empty backup and fills defaults", () => {
     const r = backupSchema.parse(minimal);
     assert.deepEqual(r.accounts, []);
@@ -51,7 +55,7 @@ describe("backup file", () => {
   });
   it("rejects wrong app/version, bad ids, bad dates, bad enums, wrong money type", () => {
     assert.equal(backupSchema.safeParse({ app: "other", version: 1 }).success, false);
-    assert.equal(backupSchema.safeParse({ app: "hisabai", version: 2 }).success, false);
+    assert.equal(backupSchema.safeParse({ app: "pursemind", version: 2 }).success, false);
     assert.equal(backupSchema.safeParse({ ...minimal, accounts: [{ id: "x", name: "a", type: "bank", opening_balance: 1 }] }).success, false);
     assert.equal(backupSchema.safeParse({ ...minimal, accounts: [{ id: U(1), name: "a", type: "crypto", opening_balance: 1 }] }).success, false);
     assert.equal(backupSchema.safeParse({ ...minimal, transactions: [{ account_id: U(1), type: "expense", amount: 1, transaction_date: "2026-02-30" }] }).success, false);

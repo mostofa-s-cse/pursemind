@@ -19,6 +19,7 @@ import {
 import { LogoMark } from "./logo";
 import { PRIMARY_NAV, SECONDARY_NAV, type NavItem } from "./nav";
 import { useIsActive } from "./nav-links";
+import { APP_NAME } from "@/lib/brand";
 
 /**
  * The app's main navigation on shadcn's Sidebar: full width on desktop, collapses to icons (Ctrl/Cmd+B or the
@@ -56,8 +57,8 @@ export function AppSidebar({ unread }: { unread: number }) {
   return (
     <Sidebar collapsible="icon" aria-label={t("nav.main")}>
       <SidebarHeader className="h-16 justify-center">
-        <Link href="/dashboard" aria-label="Hisabai" onClick={close} className="flex items-center px-1.5 group-data-[collapsible=icon]:px-0">
-          <LogoMark className="text-sidebar-accent-foreground group-data-[collapsible=icon]:[&>span:first-child]:size-8 group-data-[collapsible=icon]:[&>span:last-child]:hidden" />
+        <Link href="/dashboard" aria-label={APP_NAME} onClick={close} className="flex items-center px-1.5 group-data-[collapsible=icon]:px-0">
+          <LogoMark className="text-sidebar-accent-foreground group-data-[collapsible=icon]:[&>svg]:size-8 group-data-[collapsible=icon]:[&>span:last-child]:hidden" />
         </Link>
       </SidebarHeader>
       <SidebarContent>

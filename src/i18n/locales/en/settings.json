@@ -34,7 +34,7 @@
     "restore": "Replace my data",
     "restored_one": "Restored {{count}} transaction",
     "restored_other": "Restored {{count}} transactions",
-    "invalid": "That doesn’t look like a Hisabai backup.",
+    "invalid": "That doesn’t look like a PurseMind backup.",
     "failed": "Restore failed. Your existing data is unchanged.",
     "rateLimited": "Too many restores. Try again later.",
     "restoring": "Restoring your data…",
@@ -85,7 +85,7 @@
   },
   "mfa": {
     "title": "Two-step sign-in",
-    "subtitle": "Open your authenticator app and enter the 6-digit code for Hisabai.",
+    "subtitle": "Open your authenticator app and enter the 6-digit code for PurseMind.",
     "code": "6-digit code",
     "submit": "Verify",
     "signOut": "Use a different account",

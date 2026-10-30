@@ -9,6 +9,7 @@ import { rateLimit } from "@/lib/security/rate-limit";
 import { idSchema } from "@/lib/schemas/common";
 import type { ActionResult } from "@/types/domain";
 import type { AuthResult } from "./schemas";
+import { APP_NAME } from "@/lib/brand";
 
 const codeSchema = z.string().trim().regex(/^\d{6}$/);
 const safeNext = (next: string | undefined) => (next && next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/login") ? next : "/dashboard");
@@ -54,7 +55,7 @@ export async function startMfaEnrollment(): Promise<ActionResult<{ factorId: str
   for (const f of factors?.all ?? []) if (f.status === "unverified") await supabase.auth.mfa.unenroll({ factorId: f.id });
   if (factors?.totp.some((f) => f.status === "verified")) return { ok: false, error: "mfa.alreadyOn" };
 
-  const { data, error } = await supabase.auth.mfa.enroll({ factorType: "totp", friendlyName: "Authenticator app", issuer: "Hisabai" });
+  const { data, error } = await supabase.auth.mfa.enroll({ factorType: "totp", friendlyName: "Authenticator app", issuer: APP_NAME });
   if (error || !data) return { ok: false, error: "errors.generic" };
   return { ok: true, data: { factorId: data.id, qr: data.totp.qr_code, secret: data.totp.secret } };
 }

@@ -5,17 +5,18 @@ import { LanguageSwitcher } from "@/components/language-switcher";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { LogoMark } from "@/components/layout/logo";
 import { AuthShowcase } from "@/features/auth/auth-showcase";
+import { APP_NAME } from "@/lib/brand";
 
 export default async function AuthLayout({ children }: { children: React.ReactNode }) {
   const { t } = await getT("landing");
   return (
     <div className="grid min-h-dvh lg:grid-cols-[1.05fr_1fr]">
       <aside className="aurora grain hidden flex-col justify-between overflow-hidden p-12 lg:flex">
-        <Link href="/" aria-label="Hisabai">
+        <Link href="/" aria-label={APP_NAME}>
           <LogoMark className="text-white" />
         </Link>
         <AuthShowcase />
-        <p className="relative text-xs text-white/50">৳ BDT · হিসাবাই</p>
+        <p className="relative text-sm text-white/60">{t("footer.tagline")}</p>
       </aside>
 
       <main className="relative isolate flex flex-col overflow-hidden bg-background px-5 py-6 sm:px-10">
@@ -23,7 +24,7 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
         <div className="grid-dots absolute inset-0 -z-10 opacity-50 [mask-image:radial-gradient(70%_60%_at_50%_45%,black,transparent)]" aria-hidden="true" />
         <div className="absolute start-1/2 top-[38%] -z-10 size-[34rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[oklch(0.76_0.15_163/0.12)] blur-3xl dark:bg-[oklch(0.76_0.15_163/0.08)]" aria-hidden="true" />
         <div className="flex items-center justify-between">
-          <Link href="/" aria-label="Hisabai">
+          <Link href="/" aria-label={APP_NAME}>
             <LogoMark className="lg:invisible" />
           </Link>
           <div className="flex items-center gap-1">

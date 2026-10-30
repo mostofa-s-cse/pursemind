@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowLeftIcon, LayoutDashboardIcon, ScrollTextIcon, SettingsIcon, UsersIcon, type LucideIcon } from "lucide-react";
 import { LogoMark } from "@/components/layout/logo";
+import { APP_NAME } from "@/lib/brand";
 import {
   Sidebar,
   SidebarContent,
@@ -38,8 +39,8 @@ export function AdminSidebar({ isAdmin }: { isAdmin: boolean }) {
   return (
     <Sidebar collapsible="icon" aria-label="Admin">
       <SidebarHeader className="h-16 justify-center">
-        <Link href="/admin" aria-label="Hisabai admin" onClick={close} className="flex items-center px-1.5 group-data-[collapsible=icon]:px-0">
-          <LogoMark className="text-sidebar-accent-foreground group-data-[collapsible=icon]:[&>span:first-child]:size-8 group-data-[collapsible=icon]:[&>span:last-child]:hidden" />
+        <Link href="/admin" aria-label={`${APP_NAME} admin`} onClick={close} className="flex items-center px-1.5 group-data-[collapsible=icon]:px-0">
+          <LogoMark className="text-sidebar-accent-foreground group-data-[collapsible=icon]:[&>svg]:size-8 group-data-[collapsible=icon]:[&>span:last-child]:hidden" />
         </Link>
       </SidebarHeader>
       <SidebarContent>

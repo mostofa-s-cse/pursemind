@@ -21,6 +21,8 @@ import { cn } from "@/lib/utils";
 import type { getT } from "@/i18n/server";
 import { CountUp } from "./count-up";
 import { Reveal } from "./reveal";
+import { LogoIcon } from "@/components/layout/logo";
+import { APP_NAME } from "@/lib/brand";
 
 type T = Awaited<ReturnType<typeof getT>>["t"];
 type Props = { t: T; lng: string };
@@ -55,8 +57,8 @@ export function PhoneMockup({ t, lng }: Props) {
           <div className="space-y-3.5 px-4 pb-5 pt-10">
             <div className="flex items-center justify-between">
               <span className="inline-flex items-center gap-1.5 text-xs font-semibold">
-                <span className="grid size-6 place-items-center rounded-lg bg-gradient-to-br from-[oklch(0.78_0.15_163)] to-[oklch(0.5_0.11_165)] text-[0.7rem] font-bold text-[oklch(0.15_0.03_258)]">৳</span>
-                Hisabai
+                <LogoIcon className="size-6" />
+                {APP_NAME}
               </span>
               <span className="flex items-center gap-2">
                 <span className="rounded-full bg-accent px-2 py-0.5 text-[0.6rem] font-medium text-accent-foreground">{t("mock.sample")}</span>

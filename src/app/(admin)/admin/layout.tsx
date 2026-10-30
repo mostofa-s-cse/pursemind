@@ -10,9 +10,10 @@ import { Separator } from "@/components/ui/separator";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AdminSidebar } from "@/features/admin/admin-nav";
 import { requireSupport } from "@/lib/admin/guard";
+import { APP_NAME } from "@/lib/brand";
 
 export const metadata: Metadata = {
-  title: { default: "Admin", template: "%s · Admin · Hisabai" },
+  title: { default: "Admin", template: `%s · Admin · ${APP_NAME}` },
   robots: { index: false, follow: false },
 };
 
@@ -37,7 +38,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           <div className="flex min-w-0 items-center gap-2">
             <SidebarTrigger className="-ms-1.5 size-9" />
             <Separator orientation="vertical" className="me-1 data-vertical:h-5 data-vertical:self-center" />
-            <Link href="/admin" aria-label="Hisabai admin" className="md:hidden">
+            <Link href="/admin" aria-label={`${APP_NAME} admin`} className="md:hidden">
               <LogoMark showName={false} />
             </Link>
             <Badge variant="secondary" className="gap-1">
@@ -56,7 +57,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         </div>
 
         <footer className="sticky bottom-0 z-10 hidden border-t bg-background/85 backdrop-blur-lg lg:block">
-          <p className="mx-auto w-full max-w-7xl px-4 py-3 text-[0.7rem] text-muted-foreground sm:px-6">Hisabai admin · every action here is written to the audit log.</p>
+          <p className="mx-auto w-full max-w-7xl px-4 py-3 text-[0.7rem] text-muted-foreground sm:px-6">{APP_NAME} admin · every action here is written to the audit log.</p>
         </footer>
       </SidebarInset>
     </SidebarProvider>

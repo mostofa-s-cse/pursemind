@@ -5,6 +5,7 @@ import { generateExport } from "../../src/lib/export/generate";
 import { jobPayloadSchemas } from "../../src/lib/jobs/schemas";
 import { exportResultSchema } from "../../src/lib/schemas/jobs-results";
 import { defineHandler } from "./types";
+import { APP_SLUG } from "@/lib/brand";
 
 /** Builds the user's CSV/Excel/PDF and stores it in their private folder of the `exports` bucket (deleted after 24 h). */
 export const exportReport = defineHandler({
@@ -21,6 +22,6 @@ export const exportReport = defineHandler({
     if (error) throw new Error(`upload failed: ${error.message}`); // retryable
 
     await supabase.rpc("write_audit", { p_event: "export", p_meta: { format, rows: rows.length } });
-    return { path, filename: `hisabai-${from}_to_${to}.${file.ext}`, bytes: file.buffer.length, rows: rows.length };
+    return { path, filename: `${APP_SLUG}-${from}_to_${to}.${file.ext}`, bytes: file.buffer.length, rows: rows.length };
   },
 });

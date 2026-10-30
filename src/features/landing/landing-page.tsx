@@ -32,6 +32,7 @@ import { LandingEffects } from "./landing-effects";
 import { Reveal } from "./reveal";
 import { ScrollHeader } from "./scroll-header";
 import { BrandLogo, type BrandKey } from "@/components/brand-logo";
+import { APP_NAME } from "@/lib/brand";
 
 const HUES = ["var(--hue-emerald)", "var(--hue-gold)", "var(--hue-sky)", "var(--hue-rose)", "var(--hue-violet)", "var(--hue-orange)"] as const;
 const c = (v: string) => ({ "--c": v }) as React.CSSProperties;
@@ -76,7 +77,7 @@ export async function LandingPage() {
       {/* ------------------------------------------------------------ header */}
       <ScrollHeader className="sticky top-0 z-40 border-b border-transparent bg-transparent text-white transition-[background-color,border-color,backdrop-filter] duration-300 data-[scrolled]:border-white/10 data-[scrolled]:bg-[oklch(0.14_0.03_262/0.92)] data-[scrolled]:shadow-[0_8px_30px_-12px_oklch(0.1_0.03_262/0.5)] data-[scrolled]:backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
-          <Link href="/" aria-label="Hisabai">
+          <Link href="/" aria-label={APP_NAME}>
             <LogoMark className="text-white" />
           </Link>
           <nav className="hidden items-center gap-1 text-sm font-medium text-white/70 lg:flex" aria-label="Sections">
@@ -373,7 +374,8 @@ export async function LandingPage() {
         <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-[1.5fr_1fr_1fr_1fr]">
           <div className="space-y-3">
             <LogoMark />
-            <p className="max-w-xs text-sm text-muted-foreground">{t("footer.tagline")}</p>
+            <p className="max-w-xs text-sm font-medium">{t("footer.tagline")}</p>
+            <p className="max-w-xs text-xs text-muted-foreground">{t("footer.meaning")}</p>
           </div>
           <FooterColumn title={t("footer.product")}>
             <a href="#features">{t("nav.features")}</a>

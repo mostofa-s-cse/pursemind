@@ -37,7 +37,8 @@ const MAX_ROWS = 100_000;
 const rows = <T extends z.ZodType>(row: T) => z.array(row).max(MAX_ROWS).default([]);
 
 export const backupSchema = z.object({
-  app: z.literal("hisabai"),
+  // "hisabai" is the name before the rename; old backups must still restore.
+  app: z.enum(["pursemind", "hisabai"]),
   version: z.literal(1),
   exportedAt: z.string().max(40).optional(),
   accounts: rows(z.object({
