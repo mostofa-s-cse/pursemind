@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { aiLimitsSchema, bannerFor, DEFAULT_SETTINGS, isDomain, isEmailAddress, isMaintenanceExempt, parseList, parsePublicSettings } from "./schema";
+import { aiLimitsSchema, rateLimitsSchema, bannerFor, DEFAULT_SETTINGS, isDomain, isEmailAddress, isMaintenanceExempt, parseList, parsePublicSettings } from "./schema";
 
 describe("settings", () => {
   it("defaults when nothing is stored", () => {
@@ -54,5 +54,11 @@ describe("settings", () => {
   it("maintenance keeps sign-in, auth links, health and admin reachable", () => {
     for (const p of ["/login", "/auth/callback", "/api/health", "/admin", "/admin/users/x", "/signup"]) assert.equal(isMaintenanceExempt(p), true, p);
     for (const p of ["/transactions", "/api/export", "/dashboard", "/administrator", "/loginx"]) assert.equal(isMaintenanceExempt(p), false, p);
+  });
+  it("rate limits default to nothing set; a bad stored value falls back to the built-in limits", () => {
+    assert.deepEqual(DEFAULT_SETTINGS.rate_limits, {});
+    assert.deepEqual(parsePublicSettings({ rate_limits: { write_per_min: 200 } }).rate_limits, { write_per_min: 200 });
+    assert.deepEqual(parsePublicSettings({ rate_limits: { write_per_min: 0 } }).rate_limits, {});
+    assert.equal(rateLimitsSchema.safeParse({ auth: 1000 }).success && "auth" in (rateLimitsSchema.parse({ auth: 1000 }) as object), false, "unknown tiers are dropped");
   });
 });

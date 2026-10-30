@@ -53,6 +53,18 @@ select pg_temp.check('sign-up policy validation',
   and pg_temp.denied($$select public.admin_set_setting('signup_policy', '{"mode": "domains", "domains": ["Corp.Test"]}')$$)
   and pg_temp.denied($$select public.admin_set_setting('signup_policy', '{"mode": "domains", "domains": "corp.test"}')$$)
   and pg_temp.denied($$select public.admin_set_setting('signup_policy', '{"mode": "domains", "domains": [1]}')$$));
+select public.admin_set_setting('rate_limits', '{"write_per_min": 200, "export_per_hour": 5}');
+-- Separate statement: a stable function (public_settings) would not see the write made in the same statement.
+select pg_temp.check('rate limits: in-range whole numbers are accepted and read back through public_settings',
+  (select (public.public_settings() -> 'rate_limits' ->> 'write_per_min') = '200' and (public.public_settings() -> 'rate_limits' ->> 'export_per_hour') = '5'));
+select pg_temp.check('rate limits: out of range, fractional, non-numeric, and unknown (sign-in, MFA) tiers are rejected',
+  pg_temp.denied($$select public.admin_set_setting('rate_limits', '{"write_per_min": 0}')$$)
+  and pg_temp.denied($$select public.admin_set_setting('rate_limits', '{"write_per_min": 100000}')$$)
+  and pg_temp.denied($$select public.admin_set_setting('rate_limits', '{"export_per_hour": 1.5}')$$)
+  and pg_temp.denied($$select public.admin_set_setting('rate_limits', '{"export_per_hour": "5"}')$$)
+  and pg_temp.denied($$select public.admin_set_setting('rate_limits', '{"restore_per_hour": 51}')$$)
+  and pg_temp.denied($$select public.admin_set_setting('rate_limits', '{"auth": 1000}')$$)
+  and pg_temp.denied($$select public.admin_set_setting('rate_limits', '{"mfa": 600}')$$));
 select pg_temp.check('blocklist validation',
   pg_temp.denied($$select public.admin_set_setting('blocklist', '{"emails": ["Bad@X.test"]}')$$) and pg_temp.denied($$select public.admin_set_setting('blocklist', '{"emails": "x"}')$$));
 

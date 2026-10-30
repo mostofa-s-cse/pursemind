@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { announcementSchema, featuresSchema, isDomain, isEmailAddress, maintenanceSchema, parseList, SIGNUP_MODES } from "@/lib/settings/schema";
+import { announcementSchema, featuresSchema, isDomain, isEmailAddress, maintenanceSchema, parseList, RATE_LIMIT_FIELDS, SIGNUP_MODES, type RateLimitField } from "@/lib/settings/schema";
 
 /**
  * Admin form input for platform settings. Pure (no server imports) so it can be unit-tested. The form sends plain
@@ -76,7 +76,33 @@ export const aiLimitsForm = z
     return out;
   });
 
-export const SETTING_KEYS = ["signup_policy", "blocklist", "features", "ai_limits", "maintenance", "announcement"] as const;
+/** A whole number within one field's bounds; blank means "use the built-in default". */
+const rateBox = (f: RateLimitField) =>
+  z
+    .string()
+    .trim()
+    .max(6)
+    .transform((s, ctx) => {
+      if (s === "") return undefined;
+      const { min, max } = RATE_LIMIT_FIELDS[f];
+      const n = Number(s);
+      if (!Number.isInteger(n) || n < min || n > max) {
+        ctx.addIssue({ code: "custom", message: `Use a whole number from ${min} to ${max}, or leave blank for the default` });
+        return z.NEVER;
+      }
+      return n;
+    });
+
+export const rateLimitsForm = z
+  .object({
+    write_per_min: rateBox("write_per_min"),
+    global_per_min: rateBox("global_per_min"),
+    export_per_hour: rateBox("export_per_hour"),
+    restore_per_hour: rateBox("restore_per_hour"),
+  })
+  .transform((v) => Object.fromEntries(Object.entries(v).filter(([, n]) => n !== undefined)) as Record<string, number>);
+
+export const SETTING_KEYS = ["signup_policy", "blocklist", "features", "ai_limits", "rate_limits", "maintenance", "announcement"] as const;
 export type SettingKey = (typeof SETTING_KEYS)[number];
 
 export const saveSettingSchema = z.discriminatedUnion("key", [
@@ -84,6 +110,7 @@ export const saveSettingSchema = z.discriminatedUnion("key", [
   z.object({ key: z.literal("blocklist"), value: blocklistForm, password }),
   z.object({ key: z.literal("features"), value: featuresForm, password }),
   z.object({ key: z.literal("ai_limits"), value: aiLimitsForm, password }),
+  z.object({ key: z.literal("rate_limits"), value: rateLimitsForm, password }),
   z.object({ key: z.literal("maintenance"), value: maintenanceForm, password }),
   z.object({ key: z.literal("announcement"), value: announcementForm, password }),
 ]);

@@ -57,4 +57,13 @@ describe("settings form schemas", () => {
   it("features are plain switches", () => {
     assert.deepEqual(save("features", { ai: false, export: true, restore: true, receipt_scan: false }).data?.value, { ai: false, export: true, restore: true, receipt_scan: false });
   });
+
+  it("rate limits: blank keeps the default, numbers stay inside each field's bounds", () => {
+    const blank = { write_per_min: "", global_per_min: "", export_per_hour: "", restore_per_hour: "" };
+    assert.deepEqual(save("rate_limits", blank).data?.value, {});
+    assert.deepEqual(save("rate_limits", { ...blank, write_per_min: " 200 ", export_per_hour: "5" }).data?.value, { write_per_min: 200, export_per_hour: 5 });
+    for (const [field, bad] of [["write_per_min", "9"], ["write_per_min", "601"], ["global_per_min", "59"], ["export_per_hour", "0"], ["restore_per_hour", "51"], ["export_per_hour", "1.5"], ["export_per_hour", "abc"]]) {
+      assert.equal(save("rate_limits", { ...blank, [field]: bad }).success, false, `${field}=${bad}`);
+    }
+  });
 });

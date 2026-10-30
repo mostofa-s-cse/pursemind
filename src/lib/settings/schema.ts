@@ -36,6 +36,27 @@ export const aiLimitsSchema = z.object({
   receipt_per_hour: perHour.optional(),
 });
 
+/**
+ * Capacity-tuning rate limits an admin may change. The sign-in, MFA and password-reset tiers are deliberately not
+ * here: they stop guessing attacks, and loosening them (by mistake or from a hijacked admin account) would remove that.
+ * The bounds are repeated in `admin_set_setting` (migration 022).
+ */
+export const RATE_LIMIT_FIELDS = {
+  write_per_min: { tier: "write", label: "Changes per user", unit: "minute", min: 10, max: 600 },
+  global_per_min: { tier: "global", label: "Requests per visitor (IP)", unit: "minute", min: 60, max: 3000 },
+  export_per_hour: { tier: "export", label: "Exports per user", unit: "hour", min: 1, max: 200 },
+  restore_per_hour: { tier: "restore", label: "Restores per user", unit: "hour", min: 1, max: 50 },
+} as const;
+export type RateLimitField = keyof typeof RATE_LIMIT_FIELDS;
+
+const rateField = (f: RateLimitField) => z.number().int().min(RATE_LIMIT_FIELDS[f].min).max(RATE_LIMIT_FIELDS[f].max).optional();
+export const rateLimitsSchema = z.object({
+  write_per_min: rateField("write_per_min"),
+  global_per_min: rateField("global_per_min"),
+  export_per_hour: rateField("export_per_hour"),
+  restore_per_hour: rateField("restore_per_hour"),
+});
+
 export const SIGNUP_MODES = ["open", "closed", "domains"] as const;
 export const signupPolicySchema = z.object({ mode: z.enum(SIGNUP_MODES).default("open"), domains: z.array(z.string()).default([]) });
 export const blocklistSchema = z.object({ emails: z.array(z.string()).default([]), domains: z.array(z.string()).default([]) });
@@ -44,12 +65,14 @@ export type Features = z.output<typeof featuresSchema>;
 export type Maintenance = z.output<typeof maintenanceSchema>;
 export type Announcement = z.output<typeof announcementSchema>;
 export type AiLimits = z.output<typeof aiLimitsSchema>;
+export type RateLimits = z.output<typeof rateLimitsSchema>;
 
 export type PublicSettings = {
   signup_mode: (typeof SIGNUP_MODES)[number];
   maintenance: Maintenance;
   features: Features;
   ai_limits: AiLimits;
+  rate_limits: RateLimits;
   announcement: Announcement;
 };
 
@@ -63,6 +86,7 @@ export const DEFAULT_SETTINGS: PublicSettings = {
   maintenance: maintenanceSchema.parse({}),
   features: featuresSchema.parse({}),
   ai_limits: aiLimitsSchema.parse({}),
+  rate_limits: rateLimitsSchema.parse({}),
   announcement: announcementSchema.parse({}),
 };
 
@@ -75,6 +99,7 @@ export function parsePublicSettings(raw: unknown): PublicSettings {
     maintenance: orDefault(maintenanceSchema, r.maintenance),
     features: orDefault(featuresSchema, r.features),
     ai_limits: orDefault(aiLimitsSchema, r.ai_limits),
+    rate_limits: orDefault(rateLimitsSchema, r.rate_limits),
     announcement: orDefault(announcementSchema, r.announcement),
   };
 }

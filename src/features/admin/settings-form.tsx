@@ -13,6 +13,7 @@ import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { saveSetting } from "./actions";
 import type { SettingKey } from "./settings-schemas";
+import { RATE_LIMIT_FIELDS, type RateLimitField } from "@/lib/settings/schema";
 import { AppSelect } from "@/components/shared/app-select";
 
 /** What the page hands each card: the current values as the form edits them (strings and booleans), plus who changed it last. */
@@ -21,6 +22,7 @@ export type SettingsFormState = {
   blocklist: { emails: string; domains: string };
   features: { ai: boolean; export: boolean; restore: boolean; receipt_scan: boolean };
   ai_limits: { model: string; insights_per_hour: string; chat_per_hour: string; receipt_per_hour: string };
+  rate_limits: Record<RateLimitField, string>;
   maintenance: { enabled: boolean; message_en: string; message_bn: string };
   announcement: { enabled: boolean; level: "info" | "warning"; text_en: string; text_bn: string };
 };
@@ -158,9 +160,10 @@ export function SettingsForm({ initial, meta }: { initial: SettingsFormState; me
   const [block, setBlock] = useState(initial.blocklist);
   const [features, setFeatures] = useState(initial.features);
   const [ai, setAi] = useState(initial.ai_limits);
+  const [rate, setRate] = useState(initial.rate_limits);
   const [maint, setMaint] = useState(initial.maintenance);
   const [ann, setAnn] = useState(initial.announcement);
-  const [e, setE] = useState<Record<SettingKey, Record<string, string>>>({ signup_policy: {}, blocklist: {}, features: {}, ai_limits: {}, maintenance: {}, announcement: {} });
+  const [e, setE] = useState<Record<SettingKey, Record<string, string>>>({ signup_policy: {}, blocklist: {}, features: {}, ai_limits: {}, rate_limits: {}, maintenance: {}, announcement: {} });
   const errorsFor = (k: SettingKey) => ({ errors: e[k], setErrors: (v: Record<string, string>) => setE((s) => ({ ...s, [k]: v })) });
 
   return (
@@ -224,6 +227,24 @@ export function SettingsForm({ initial, meta }: { initial: SettingsFormState; me
           ).map(([k, label]) => (
             <Field key={k} id={`ai-${k}`} label={`${label} per hour`} error={e.ai_limits[`value.${k}`]}>
               <Input id={`ai-${k}`} inputMode="numeric" className="h-10" value={ai[k]} onChange={(ev) => setAi({ ...ai, [k]: ev.target.value })} aria-invalid={!!e.ai_limits[`value.${k}`]} />
+            </Field>
+          ))}
+        </div>
+      </SettingCard>
+
+      <SettingCard
+        settingKey="rate_limits"
+        title="Rate limits"
+        description="How much one person can do before they are slowed down. Leave a box blank to use the built-in default."
+        meta={meta.rate_limits}
+        value={rate}
+        warning="Sign-in, two-step code and password-reset limits are fixed on purpose and cannot be changed here. Each number is limited to a safe range."
+        {...errorsFor("rate_limits")}
+      >
+        <div className="grid gap-3 sm:grid-cols-2">
+          {(Object.keys(RATE_LIMIT_FIELDS) as RateLimitField[]).map((k) => (
+            <Field key={k} id={`rl-${k}`} label={`${RATE_LIMIT_FIELDS[k].label} per ${RATE_LIMIT_FIELDS[k].unit}`} hint={`${RATE_LIMIT_FIELDS[k].min} to ${RATE_LIMIT_FIELDS[k].max}`} error={e.rate_limits[`value.${k}`]}>
+              <Input id={`rl-${k}`} inputMode="numeric" className="h-10" value={rate[k]} onChange={(ev) => setRate({ ...rate, [k]: ev.target.value })} aria-invalid={!!e.rate_limits[`value.${k}`]} />
             </Field>
           ))}
         </div>

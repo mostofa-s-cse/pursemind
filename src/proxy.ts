@@ -15,7 +15,8 @@ export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const isWrite = request.method !== "GET" && request.method !== "HEAD" && request.method !== "OPTIONS";
 
-  const global = await rateLimit("global", ip);
+  const { rate_limits } = await getSettings();
+  const global = await rateLimit("global", ip, rate_limits.global_per_min);
   if (!global.ok) return tooManyRequests(global.retryAfter);
 
   if (isWrite && AUTH_PATHS.includes(pathname)) {
@@ -40,7 +41,7 @@ export async function proxy(request: NextRequest) {
 
   // Per-user write limit covers server actions and mutating API routes in one place.
   if (isWrite && user) {
-    const write = await rateLimit("write", user.id);
+    const write = await rateLimit("write", user.id, rate_limits.write_per_min);
     if (!write.ok) return tooManyRequests(write.retryAfter);
   }
 

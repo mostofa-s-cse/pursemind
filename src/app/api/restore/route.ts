@@ -17,7 +17,8 @@ const MAX_BYTES = 25 * 1024 * 1024;
 export async function POST(request: NextRequest) {
   const csrf = assertSameOrigin(request);
   if (csrf) return csrf;
-  if (!(await getSettings()).features.restore) return NextResponse.json({ error: "feature_disabled" }, { status: 503 });
+  const settings = await getSettings();
+  if (!settings.features.restore) return NextResponse.json({ error: "feature_disabled" }, { status: 503 });
 
   const supabase = await createClient();
   const {
@@ -25,7 +26,7 @@ export async function POST(request: NextRequest) {
   } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
 
-  const limited = await rateLimit("restore", user.id);
+  const limited = await rateLimit("restore", user.id, settings.rate_limits.restore_per_hour);
   if (!limited.ok) return tooManyRequests(limited.retryAfter);
 
   const text = await request.text();

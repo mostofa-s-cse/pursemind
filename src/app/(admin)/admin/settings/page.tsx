@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { SettingsForm, type SettingsFormState, type SettingsMeta } from "@/features/admin/settings-form";
 import { SETTING_KEYS } from "@/features/admin/settings-schemas";
 import { requireAdmin } from "@/lib/admin/guard";
-import { announcementSchema, featuresSchema, maintenanceSchema, aiLimitsSchema } from "@/lib/settings/schema";
+import { announcementSchema, featuresSchema, maintenanceSchema, aiLimitsSchema, rateLimitsSchema } from "@/lib/settings/schema";
 
 export const metadata: Metadata = { title: "Settings" };
 
@@ -20,6 +20,8 @@ export default async function AdminSettingsPage() {
 
   const ai = aiLimitsSchema.safeParse(v("ai_limits"));
   const aiv = ai.success ? ai.data : {};
+  const rate = rateLimitsSchema.safeParse(v("rate_limits"));
+  const ratev = rate.success ? rate.data : {};
   const mode = v("signup_policy").mode;
 
   const initial: SettingsFormState = {
@@ -27,6 +29,7 @@ export default async function AdminSettingsPage() {
     blocklist: { emails: list(v("blocklist").emails), domains: list(v("blocklist").domains) },
     features: featuresSchema.catch(featuresSchema.parse({})).parse(v("features")),
     ai_limits: { model: aiv.model ?? "", insights_per_hour: num(aiv.insights_per_hour), chat_per_hour: num(aiv.chat_per_hour), receipt_per_hour: num(aiv.receipt_per_hour) },
+    rate_limits: { write_per_min: num(ratev.write_per_min), global_per_min: num(ratev.global_per_min), export_per_hour: num(ratev.export_per_hour), restore_per_hour: num(ratev.restore_per_hour) },
     maintenance: maintenanceSchema.catch(maintenanceSchema.parse({})).parse(v("maintenance")),
     announcement: announcementSchema.catch(announcementSchema.parse({})).parse(v("announcement")),
   };
