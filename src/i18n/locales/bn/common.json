@@ -54,7 +54,8 @@
     "deleted": "মুছে ফেলা হয়েছে",
     "undo": "ফিরিয়ে আনুন",
     "required": "আবশ্যক",
-    "optional": "ঐচ্ছিক"
+    "optional": "ঐচ্ছিক",
+    "signingOut": "সাইন আউট হচ্ছে…"
   },
   "period": {
     "today": "আজ",

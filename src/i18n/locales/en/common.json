@@ -54,7 +54,8 @@
     "deleted": "Deleted",
     "undo": "Undo",
     "required": "Required",
-    "optional": "Optional"
+    "optional": "Optional",
+    "signingOut": "Signing you out…"
   },
   "period": {
     "today": "Today",

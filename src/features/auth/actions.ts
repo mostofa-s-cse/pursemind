@@ -18,12 +18,13 @@ const safeNext = (next: string | undefined) =>
 export async function signIn(input: unknown, next?: string, turnstileToken?: string): Promise<AuthResult> {
   const parsed = signInSchema.safeParse(input);
   if (!parsed.success) return { error: "errors.invalidCredentials" };
-  if (!(await verifyTurnstile(turnstileToken, clientIp(await headers())))) return { error: "errors.botCheck" };
+  const ip = clientIp(await headers());
 
-  // Throttle per account as well as per IP, so a botnet can't spread guesses over many addresses.
+  // Throttle per account as well as per IP, so a botnet can't spread guesses over many addresses. The bot check and both
+  // limits are independent network calls, so they run together instead of one after another (each is a round trip).
   const emailKey = createHash("sha256").update(parsed.data.email.toLowerCase()).digest("hex");
-  const byAccount = await rateLimit("authAccount", emailKey);
-  const byIp = await rateLimit("auth", clientIp(await headers()));
+  const [human, byAccount, byIp] = await Promise.all([verifyTurnstile(turnstileToken, ip), rateLimit("authAccount", emailKey), rateLimit("auth", ip)]);
+  if (!human) return { error: "errors.botCheck" };
   if (!byAccount.ok || !byIp.ok) return { error: "errors.rateLimited" };
 
   const supabase = await createClient();

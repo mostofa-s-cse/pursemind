@@ -1,6 +1,8 @@
 "use client";
 
+import { useTransition } from "react";
 import Link from "next/link";
+import { toast } from "sonner";
 import { useT } from "next-i18next/client";
 import { LogOutIcon, SettingsIcon, ShieldCheckIcon } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -8,13 +10,23 @@ import {
   DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel,
   DropdownMenuSeparator, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { BusyOverlay } from "@/components/shared/busy-overlay";
 import { signOut } from "@/features/auth/actions";
+import { guard, isNetFailure } from "@/lib/net/guard";
 
 export function UserMenu({ name, email, avatarUrl, showAdmin = false }: { name: string; email: string; avatarUrl?: string | null; showAdmin?: boolean }) {
   const { t } = useT("common");
+  const [signingOut, startTransition] = useTransition();
   const initials = name.split(" ").map((p) => p[0]).slice(0, 2).join("").toUpperCase() || "H";
 
+  const out = () =>
+    startTransition(async () => {
+      const res = await guard(() => signOut());
+      if (isNetFailure(res)) toast.error(t(res.error));
+    });
+
   return (
+    <>
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label={name}
@@ -50,11 +62,13 @@ export function UserMenu({ name, email, avatarUrl, showAdmin = false }: { name: 
           </DropdownMenuItem>
         )}
         <DropdownMenuSeparator />
-        <DropdownMenuItem variant="destructive" onClick={() => signOut()}>
+        <DropdownMenuItem variant="destructive" onClick={out}>
           <LogOutIcon aria-hidden="true" />
           {t("actions.signOut")}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
+    {signingOut && <BusyOverlay label={t("state.signingOut")} />}
+    </>
   );
 }

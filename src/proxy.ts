@@ -7,22 +7,13 @@ import { getSettings, isMaintenanceExempt } from "@/lib/settings";
 const AUTH_PATHS = ["/login", "/signup"];
 
 /**
- * Edge of the app, in this order: global per-IP limit, stricter limit on auth submissions,
- * session refresh + route gate, maintenance (read-only) mode, per-user write limit, CSP nonce + security headers.
+ * Edge of the app: global per-IP limit, stricter limit on auth submissions and the session refresh + route gate (all
+ * started together), then maintenance (read-only) mode and the per-user write limit, CSP nonce + security headers.
  */
 export async function proxy(request: NextRequest) {
   const ip = clientIp(request.headers);
   const { pathname } = request.nextUrl;
   const isWrite = request.method !== "GET" && request.method !== "HEAD" && request.method !== "OPTIONS";
-
-  const { rate_limits } = await getSettings();
-  const global = await rateLimit("global", ip, rate_limits.global_per_min);
-  if (!global.ok) return tooManyRequests(global.retryAfter);
-
-  if (isWrite && AUTH_PATHS.includes(pathname)) {
-    const auth = await rateLimit("auth", ip);
-    if (!auth.ok) return tooManyRequests(auth.retryAfter);
-  }
 
   const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
   const csp = buildCsp(nonce);
@@ -30,18 +21,28 @@ export async function proxy(request: NextRequest) {
   requestHeaders.set("x-nonce", nonce);
   requestHeaders.set("Content-Security-Policy", csp);
 
-  const { response, user, supabase } = await updateSession(request, requestHeaders);
+  // Everything below that talks to the network starts at once: the settings (cached for 30 s), the per-IP limits and
+  // the session refresh do not depend on each other, so a page view costs one round trip of waiting, not three.
+  const settingsP = getSettings();
+  const [{ rate_limits }, global, auth, { response, user, supabase }] = await Promise.all([
+    settingsP,
+    settingsP.then((s) => rateLimit("global", ip, s.rate_limits.global_per_min)),
+    isWrite && AUTH_PATHS.includes(pathname) ? rateLimit("auth", ip) : null,
+    updateSession(request, requestHeaders),
+  ]);
+  if (!global.ok) return tooManyRequests(global.retryAfter);
+  if (auth && !auth.ok) return tooManyRequests(auth.retryAfter);
 
-  // Maintenance mode: signed-in users can look but not change anything, except support and admin (so they can switch
-  // it off again). Sign-in, auth links, health checks and the admin area stay reachable. Costs nothing when it is off.
-  if (isWrite && user && !isMaintenanceExempt(pathname) && (await getSettings()).maintenance.enabled) {
-    const { data: staff } = await supabase.rpc("is_support");
-    if (!staff) return Response.json({ error: "maintenance" }, { status: 503, headers: { "Retry-After": "60", "Cache-Control": "no-store" } });
-  }
-
-  // Per-user write limit covers server actions and mutating API routes in one place.
   if (isWrite && user) {
-    const write = await rateLimit("write", user.id, rate_limits.write_per_min);
+    // Maintenance mode: signed-in users can look but not change anything, except support and admin (so they can switch
+    // it off again). Sign-in, auth links, health checks and the admin area stay reachable. Costs nothing when it is off.
+    const checkMaintenance = !isMaintenanceExempt(pathname) && (await settingsP).maintenance.enabled;
+    // Per-user write limit covers server actions and mutating API routes in one place; it runs alongside the role check.
+    const [write, staff] = await Promise.all([
+      rateLimit("write", user.id, rate_limits.write_per_min),
+      checkMaintenance ? supabase.rpc("is_support").then((r) => r.data) : true,
+    ]);
+    if (!staff) return Response.json({ error: "maintenance" }, { status: 503, headers: { "Retry-After": "60", "Cache-Control": "no-store" } });
     if (!write.ok) return tooManyRequests(write.retryAfter);
   }
 
