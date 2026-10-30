@@ -36,7 +36,7 @@ A hand-off of the working session so a new one can continue without the chat.
 
 ## UI redesign (2026-10-30)
 
-Work is on branch `feat/ui-redesign` (pushed, not merged). See "UI redesign" in `docs/PROJECT_STATUS.md`. To finish: review it in the browser, open a PR into `dev`, then sync `main`. Admin users list still uses keyset "older users" paging (its RPC has no total count).
+Branch `feat/ui-redesign` was fast-forwarded into `dev` and `main` on 2026-10-30 (`d21aeaf`, CI green). See "UI redesign" and "Security and legal readiness" in `docs/PROJECT_STATUS.md`, and `docs/SECURITY_PLAN.md` for what is left (lawyer review, retention jobs, production keys and monitoring, pen test). The owner is considering a new product name: `hisabai.com` is taken. Admin users list still uses keyset "older users" paging (its RPC has no total count).
 
 ## Next steps, in order
 
