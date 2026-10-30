@@ -45,6 +45,8 @@ export async function guard<T>(call: () => Promise<T>): Promise<T | NetFailure> 
     console.warn("[action failed]", error instanceof Error ? error.message : error);
     if (await sessionExpired(error)) {
       // Give the message a moment to be read, then go to sign-in and come back here afterwards.
+      // A full page load on purpose: it drops all client state that belonged to the dead session.
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
       setTimeout(() => window.location.assign(`/login?next=${encodeURIComponent(window.location.pathname)}`), 1800);
       return { ok: false, error: "common:errors.sessionExpired" };
     }
