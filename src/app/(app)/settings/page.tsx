@@ -11,13 +11,15 @@ import { MfaSettings } from "@/features/auth/mfa-forms";
 import { isSupport } from "@/lib/admin/roles";
 import { AvatarUpload } from "@/features/settings/avatar-upload";
 import { getAvatarUrl } from "@/lib/data/avatar";
+import { SettingsTabs } from "@/features/settings/settings-tabs";
+import { parseSettingsTab } from "@/features/settings/tabs";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getT("common");
   return { title: t("nav.settings") };
 }
 
-export default async function SettingsPage({ searchParams }: { searchParams: Promise<{ mfa?: string }> }) {
+export default async function SettingsPage({ searchParams }: { searchParams: Promise<{ mfa?: string; tab?: string }> }) {
   const { t, lng } = await getT("settings");
   const { user, supabase } = await requireUser();
   const [profile, categories, { data: trail }, { data: factors }] = await Promise.all([
@@ -28,11 +30,18 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
   ]);
   const factorId = factors?.totp.find((f) => f.status === "verified")?.id ?? null;
   const staff = isSupport(profile);
-  const mfaRequired = staff || (await searchParams).mfa === "required";
+  const query = await searchParams;
+  const mfaRequired = staff || query.mfa === "required";
+  const initial = query.mfa === "required" ? "security" : parseSettingsTab(query.tab);
 
   return (
     <div className="space-y-6">
       <PageHeader title={t("title")} description={t("subtitle")} />
+      <SettingsTabs
+        initial={initial}
+        labels={{ profile: t("profile.title"), security: t("security.title"), categories: t("categories.title"), backup: t("backup.title"), danger: t("danger.title") }}
+        panels={{
+          profile: (
       <div className="grid gap-4 @4xl/main:grid-cols-2">
         <Panel title={t("profile.title")}>
           <AvatarUpload name={profile?.full_name ?? user.email ?? ""} userId={user.id} url={await getAvatarUrl()} />
@@ -43,6 +52,8 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
           <PasswordForm />
         </Panel>
       </div>
+          ),
+          security: (
       <Panel title={t("security.title")}>
         <div className="space-y-5">
           <MfaSettings factorId={factorId} required={mfaRequired} isStaff={staff} />
@@ -70,15 +81,24 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
           </div>
         </div>
       </Panel>
+          ),
+          categories: (
       <Panel title={t("categories.title")}>
         <CategoryManager categories={categories} locale={lng} />
       </Panel>
+          ),
+          backup: (
       <Panel title={t("backup.title")}>
         <DataBackup />
       </Panel>
+          ),
+          danger: (
       <Panel title={t("danger.title")} className="border-destructive/30">
         <DeleteAccount />
       </Panel>
+          ),
+        }}
+      />
     </div>
   );
 }
