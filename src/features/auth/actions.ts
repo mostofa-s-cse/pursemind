@@ -11,6 +11,7 @@ import { createClient } from "@/lib/supabase/server";
 import { forgotPasswordSchema, resetPasswordSchema, signInSchema, signUpSchema, type AuthResult } from "./schemas";
 import { TERMS_VERSION } from "@/lib/legal";
 import { mfaState } from "./mfa";
+import { signUpErrorKey } from "./signup-error";
 
 const safeNext = (next: string | undefined) =>
   next && next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard";
@@ -61,8 +62,9 @@ export async function signUp(input: unknown, turnstileToken?: string): Promise<A
   });
 
   if (error) {
-    if (/database error|not allowed/i.test(error.message)) return { error: "errors.signupNotAllowed" };
-    return { error: /registered|exists/i.test(error.message) ? "errors.emailTaken" : "errors.invalidEmail" };
+    // Say what really went wrong (name the cause in the log, never the address) instead of blaming the email.
+    console.error("[signup] failed:", error.code ?? error.status ?? "unknown", error.message);
+    return { error: signUpErrorKey(error) };
   }
   // With email confirmation on there is no session yet.
   if (!data.session) return { confirmEmail: true };
