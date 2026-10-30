@@ -13,7 +13,7 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
     <div className="grid min-h-dvh lg:grid-cols-[1.05fr_1fr]">
       <aside className="aurora grain hidden flex-col justify-between overflow-hidden p-12 lg:flex">
         <Link href="/" aria-label={APP_NAME}>
-          <LogoMark className="text-white" />
+          <LogoMark onDark className="text-white" />
         </Link>
         <AuthShowcase />
         <p className="relative text-sm text-white/60">{t("footer.tagline")}</p>

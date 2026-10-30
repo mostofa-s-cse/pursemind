@@ -25,13 +25,14 @@ export function LogoIcon({ className }: { className?: string }) {
   );
 }
 
-export function LogoMark({ className, showName = true }: { className?: string; showName?: boolean }) {
+/** `onDark` keeps "Mind" bright on dark surfaces (sidebar, dark panels); over the landing header it follows the tone. */
+export function LogoMark({ className, showName = true, onDark = false }: { className?: string; showName?: boolean; onDark?: boolean }) {
   return (
     <span className={cn("inline-flex items-center gap-2.5 font-semibold tracking-tight", className)}>
       <LogoIcon />
       {showName && (
         <span className="text-lg font-bold">
-          Purse<span className="text-[#059669] dark:text-[#34d399]">Mind</span>
+          Purse<span className={cn(onDark ? "text-[#34d399]" : "text-[#059669] dark:text-[#34d399] group-data-[tone=dark]/header:text-[#34d399]")}>Mind</span>
         </span>
       )}
     </span>

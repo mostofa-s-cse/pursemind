@@ -58,7 +58,7 @@ export function AppSidebar({ unread }: { unread: number }) {
     <Sidebar collapsible="icon" aria-label={t("nav.main")}>
       <SidebarHeader className="h-16 justify-center">
         <Link href="/dashboard" aria-label={APP_NAME} onClick={close} className="flex items-center px-1.5 group-data-[collapsible=icon]:px-0">
-          <LogoMark className="text-sidebar-accent-foreground group-data-[collapsible=icon]:[&>svg]:size-8 group-data-[collapsible=icon]:[&>span:last-child]:hidden" />
+          <LogoMark onDark className="text-sidebar-accent-foreground group-data-[collapsible=icon]:[&>svg]:size-8 group-data-[collapsible=icon]:[&>span:last-child]:hidden" />
         </Link>
       </SidebarHeader>
       <SidebarContent>

@@ -40,7 +40,7 @@ export function AdminSidebar({ isAdmin }: { isAdmin: boolean }) {
     <Sidebar collapsible="icon" aria-label="Admin">
       <SidebarHeader className="h-16 justify-center">
         <Link href="/admin" aria-label={`${APP_NAME} admin`} onClick={close} className="flex items-center px-1.5 group-data-[collapsible=icon]:px-0">
-          <LogoMark className="text-sidebar-accent-foreground group-data-[collapsible=icon]:[&>svg]:size-8 group-data-[collapsible=icon]:[&>span:last-child]:hidden" />
+          <LogoMark onDark className="text-sidebar-accent-foreground group-data-[collapsible=icon]:[&>svg]:size-8 group-data-[collapsible=icon]:[&>span:last-child]:hidden" />
         </Link>
       </SidebarHeader>
       <SidebarContent>

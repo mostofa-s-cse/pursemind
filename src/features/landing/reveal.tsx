@@ -9,11 +9,14 @@ export function Reveal({
   className,
   delay = 0,
   as: Tag = "div",
+  tone,
 }: {
   children: ReactNode;
   className?: string;
   delay?: number;
   as?: "div" | "li" | "section";
+  /** Marks a dark block so the landing header switches to its dark look over it. */
+  tone?: "dark";
 }) {
   const ref = useRef<HTMLElement>(null);
   const [shown, setShown] = useState(false);
@@ -42,6 +45,7 @@ export function Reveal({
     <Tag
       ref={ref as never}
       data-in={shown}
+      data-tone={tone}
       className={cn("reveal", className)}
       style={{ "--d": `${delay}ms` } as CSSProperties}
     >

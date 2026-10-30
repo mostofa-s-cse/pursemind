@@ -70,21 +70,23 @@ const STATS = [
 export async function LandingPage() {
   const { t, lng } = await getT("landing");
   const year = new Date().getFullYear();
-  const ghost = "text-white hover:bg-white/10 hover:text-white";
+  // Header controls follow the tone of the section under the header (see ScrollHeader).
+  const ghost =
+    "group-data-[tone=dark]/header:text-white group-data-[tone=dark]/header:hover:bg-white/10 group-data-[tone=dark]/header:hover:text-white group-data-[tone=light]/header:text-foreground group-data-[tone=light]/header:hover:bg-muted";
 
   return (
     <div className="relative overflow-x-clip">
       <LandingEffects />
       <SectionHashCleaner />
       {/* ------------------------------------------------------------ header */}
-      <ScrollHeader className="sticky top-0 z-40 border-b border-transparent bg-transparent text-white transition-[background-color,border-color,backdrop-filter] duration-300 data-[scrolled]:border-white/10 data-[scrolled]:bg-[oklch(0.14_0.03_262/0.92)] data-[scrolled]:shadow-[0_8px_30px_-12px_oklch(0.1_0.03_262/0.5)] data-[scrolled]:backdrop-blur-xl">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
+      <ScrollHeader className="group/header sticky top-0 z-40 border-b border-transparent bg-transparent transition-[background-color,border-color,color,box-shadow] duration-300 data-[tone=dark]:text-white data-[tone=light]:text-foreground data-[scrolled]:shadow-[0_10px_30px_-18px_oklch(0.1_0.03_262/0.45)] data-[scrolled]:backdrop-blur-xl data-[scrolled]:backdrop-saturate-150 data-[scrolled]:data-[tone=dark]:border-white/10 data-[scrolled]:data-[tone=dark]:bg-[oklch(0.14_0.03_262/0.55)] data-[scrolled]:data-[tone=light]:border-border/70 data-[scrolled]:data-[tone=light]:bg-background/70">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 transition-[height] duration-300 group-data-[scrolled]/header:h-14 sm:px-6">
           <Link href="/" aria-label={APP_NAME}>
-            <LogoMark className="text-white" />
+            <LogoMark />
           </Link>
-          <nav className="hidden items-center gap-1 text-sm font-medium text-white/70 lg:flex" aria-label="Sections">
+          <nav className="hidden items-center gap-1 text-sm font-medium group-data-[tone=dark]/header:text-white/70 group-data-[tone=light]/header:text-muted-foreground lg:flex" aria-label="Sections">
             {(["features", "ai", "security", "faq"] as const).map((id) => (
-              <SectionLink key={id} section={id} className="rounded-lg px-3 py-2 transition hover:bg-white/10 hover:text-white">
+              <SectionLink key={id} section={id} className="rounded-lg px-3 py-2 transition group-data-[tone=dark]/header:hover:bg-white/10 group-data-[tone=dark]/header:hover:text-white group-data-[tone=light]/header:hover:bg-muted group-data-[tone=light]/header:hover:text-foreground">
                 {t(`nav.${id}`)}
               </SectionLink>
             ))}
@@ -92,10 +94,10 @@ export async function LandingPage() {
           <div className="flex items-center sm:gap-1">
             <LanguageSwitcher className={ghost} />
             <ThemeToggle className={ghost} />
-            <Link href="/login" className="hidden h-9 items-center rounded-lg px-3 text-sm font-medium text-white transition hover:bg-white/10 sm:inline-flex">
+            <Link href="/login" className={`hidden h-9 items-center rounded-lg px-3 text-sm font-medium transition sm:inline-flex ${ghost}`}>
               {t("nav.login")}
             </Link>
-            <Link href="/signup" className="btn-light ms-0.5 inline-flex h-9 items-center whitespace-nowrap rounded-lg px-3 text-sm font-semibold sm:ms-1 sm:px-4">
+            <Link href="/signup" className="btn-light ms-0.5 inline-flex h-9 items-center whitespace-nowrap rounded-lg px-3 text-sm font-semibold group-data-[tone=light]/header:bg-primary group-data-[tone=light]/header:text-primary-foreground group-data-[tone=light]/header:shadow-none sm:ms-1 sm:px-4">
               {t("nav.signup")}
             </Link>
           </div>
@@ -104,7 +106,7 @@ export async function LandingPage() {
 
       <main>
         {/* ------------------------------------------------------------ hero */}
-        <section data-glow className="aurora grain -mt-16 overflow-hidden pt-16 pb-28 lg:pb-36">
+        <section data-glow data-tone="dark" className="aurora grain -mt-16 overflow-hidden pt-16 pb-28 lg:pb-36">
           <div className="cursor-glow" aria-hidden="true" />
           <div className="blob aurora-drift start-[-6rem] top-24 size-72 bg-[var(--hue-emerald)] opacity-30" aria-hidden="true" />
           <div className="blob end-[-4rem] top-64 size-80 bg-[var(--hue-violet)] opacity-30" style={{ animationDelay: "-6s" }} aria-hidden="true" />
@@ -228,7 +230,7 @@ export async function LandingPage() {
 
         {/* ------------------------------------------------------------ language */}
         <section className="mx-auto max-w-7xl px-4 pb-24 sm:px-6">
-          <Reveal className="aurora grain overflow-hidden rounded-[2rem] px-6 py-12 sm:px-12 sm:py-16">
+          <Reveal tone="dark" className="aurora grain overflow-hidden rounded-[2rem] px-6 py-12 sm:px-12 sm:py-16">
             <div className="grid items-center gap-10 lg:grid-cols-2">
               <div className="space-y-4 text-center lg:text-start">
                 <span className="eyebrow" style={c(HUES[1])}>
@@ -280,7 +282,7 @@ export async function LandingPage() {
         </section>
 
         {/* ------------------------------------------------------------ security */}
-        <section id="security" data-glow className="aurora grain scroll-mt-16 overflow-hidden py-20 lg:py-28">
+        <section id="security" data-glow data-tone="dark" className="aurora grain scroll-mt-16 overflow-hidden py-20 lg:py-28">
           <div className="cursor-glow" aria-hidden="true" />
           <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-[0.8fr_1.2fr]">
             <Reveal className="space-y-5 text-center lg:text-start">
@@ -337,7 +339,7 @@ export async function LandingPage() {
 
         {/* ------------------------------------------------------------ final CTA */}
         <section className="mx-auto max-w-7xl px-4 pb-24 sm:px-6">
-          <Reveal className="aurora grain relative overflow-hidden rounded-[2rem] px-6 py-16 text-center sm:px-12 sm:py-20">
+          <Reveal tone="dark" className="aurora grain relative overflow-hidden rounded-[2rem] px-6 py-16 text-center sm:px-12 sm:py-20">
             <div className="blob aurora-drift -end-10 -top-16 size-64 bg-[var(--hue-gold)] opacity-40" aria-hidden="true" />
             <div className="blob -bottom-20 -start-10 size-64 bg-[var(--hue-rose)] opacity-35" style={{ animationDelay: "-8s" }} aria-hidden="true" />
             {(
