@@ -111,5 +111,13 @@
     "previous": "Previous page",
     "next": "Next page",
     "last": "Last page"
+  },
+  "termsGate": {
+    "title": "Please review our updated terms",
+    "body": "To keep using Hisabai, read and accept the current Terms of Service and Privacy Policy. Your data stays as it is.",
+    "terms": "Terms of Service",
+    "privacy": "Privacy Policy",
+    "agree": "I have read and agree to the Terms of Service and Privacy Policy.",
+    "accept": "Accept and continue"
   }
 }

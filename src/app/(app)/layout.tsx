@@ -6,6 +6,8 @@ import { listCategories } from "@/lib/data/categories";
 import { getProfile, requireUser } from "@/lib/data/session";
 import { enqueueJob } from "@/lib/jobs/enqueue";
 import { isSupport } from "@/lib/admin/roles";
+import { TERMS_VERSION } from "@/lib/legal";
+import { TermsGate } from "@/features/legal/terms-gate";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const { supabase, user } = await requireUser();
@@ -26,6 +28,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     <TransactionFormProvider accounts={accounts} categories={categories} locale={lng} userId={user.id}>
       <AppShell name={profile?.full_name ?? user.email ?? ""} email={user.email ?? ""} unread={unread.count ?? 0} showAdmin={isSupport(profile)}>
         {children}
+        {profile && profile.terms_version !== TERMS_VERSION && <TermsGate />}
       </AppShell>
     </TransactionFormProvider>
   );

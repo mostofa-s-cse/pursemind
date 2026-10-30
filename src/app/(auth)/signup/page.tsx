@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { getT } from "@/i18n/server";
 import { AuthForm } from "@/features/auth/auth-form";
 
@@ -17,23 +16,6 @@ export default async function SignupPage() {
         <p className="text-sm text-muted-foreground">{t("signup.subtitle")}</p>
       </header>
       <AuthForm mode="signup" />
-      <p className="text-xs text-muted-foreground">
-        {t("signup.consent")
-          .split(/(\[terms\]|\[privacy\])/)
-          .map((part, i) =>
-            part === "[terms]" ? (
-              <Link key={i} href="/terms" className="font-medium text-foreground underline underline-offset-2">
-                {t("signup.termsLink")}
-              </Link>
-            ) : part === "[privacy]" ? (
-              <Link key={i} href="/privacy" className="font-medium text-foreground underline underline-offset-2">
-                {t("signup.privacyLink")}
-              </Link>
-            ) : (
-              part
-            ),
-          )}
-      </p>
     </div>
   );
 }

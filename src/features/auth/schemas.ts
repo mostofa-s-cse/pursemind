@@ -20,6 +20,8 @@ export const strongPassword = z
 export const signUpSchema = signInSchema.extend({
   password: strongPassword,
   fullName: z.string().trim().min(1, "errors.nameRequired").max(80),
+  // Must be ticked; the server re-checks it, so a crafted request cannot skip consent.
+  acceptTerms: z.boolean().refine((v) => v, "errors.acceptTerms"),
 });
 
 export const forgotPasswordSchema = z.object({ email: emailSchema });

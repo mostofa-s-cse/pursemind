@@ -2,11 +2,12 @@
 
 import { useCallback, useState, useTransition } from "react";
 import Link from "next/link";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useT } from "next-i18next/client";
 import { EyeIcon, EyeOffIcon, Loader2Icon, LockKeyholeIcon, MailIcon, UserRoundIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { signIn, signUp } from "./actions";
@@ -14,7 +15,7 @@ import { IconField } from "./icon-field";
 import { TurnstileWidget } from "./turnstile-widget";
 import { signInSchema, signUpSchema } from "./schemas";
 
-type Values = { email: string; password: string; fullName?: string };
+type Values = { email: string; password: string; fullName?: string; acceptTerms?: boolean };
 
 export function AuthForm({ mode, next }: { mode: "login" | "signup"; next?: string }) {
   const { t } = useT("auth");
@@ -29,11 +30,12 @@ export function AuthForm({ mode, next }: { mode: "login" | "signup"; next?: stri
 
   const {
     register,
+    control,
     handleSubmit,
     formState: { errors },
   } = useForm<Values>({
     resolver: zodResolver(isSignup ? signUpSchema : signInSchema) as never,
-    defaultValues: { email: "", password: "", fullName: "" },
+    defaultValues: { email: "", password: "", fullName: "", acceptTerms: false },
   });
 
   const onSubmit = (values: Values) => {
@@ -133,6 +135,49 @@ export function AuthForm({ mode, next }: { mode: "login" | "signup"; next?: stri
           {errors.password ? fieldError(errors.password.message) : isSignup ? t("fields.passwordHint") : null}
         </p>
       </div>
+
+      {isSignup && (
+        <div className="space-y-1.5">
+          <div className="flex items-start gap-2.5">
+            <Controller
+              control={control}
+              name="acceptTerms"
+              render={({ field }) => (
+                <Checkbox
+                  id="acceptTerms"
+                  checked={!!field.value}
+                  onCheckedChange={(v) => field.onChange(v === true)}
+                  aria-invalid={!!errors.acceptTerms}
+                  aria-describedby={errors.acceptTerms ? "acceptTerms-error" : undefined}
+                  className="mt-0.5"
+                />
+              )}
+            />
+            <Label htmlFor="acceptTerms" className="block text-sm font-normal leading-snug text-muted-foreground">
+              {t("signup.consentCheck")
+                .split(/(\[terms\]|\[privacy\])/)
+                .map((part, i) =>
+                  part === "[terms]" ? (
+                    <Link key={i} href="/terms" target="_blank" className="font-medium text-foreground underline underline-offset-2">
+                      {t("signup.termsLink")}
+                    </Link>
+                  ) : part === "[privacy]" ? (
+                    <Link key={i} href="/privacy" target="_blank" className="font-medium text-foreground underline underline-offset-2">
+                      {t("signup.privacyLink")}
+                    </Link>
+                  ) : (
+                    part
+                  ),
+                )}
+            </Label>
+          </div>
+          {errors.acceptTerms && (
+            <p id="acceptTerms-error" role="alert" className="text-xs text-destructive">
+              {fieldError(errors.acceptTerms.message)}
+            </p>
+          )}
+        </div>
+      )}
 
       <TurnstileWidget onToken={onToken} resetKey={challenge} />
 

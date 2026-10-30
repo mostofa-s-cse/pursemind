@@ -185,6 +185,12 @@ Reads run in Server Components. Writes are server actions that re-validate with 
 - Landing/auth/dashboard: official wallet logos in `public/brands` (from the providers' app-store icons; trademarks, keep for identifying the user's own accounts only), card-style account tiles, cursor effects on the landing page (off for touch and reduced motion), app-coloured toasts and dialogs; custom categories pick from 51 icons.
 - Verified in the browser at 360-1440 px, light and dark: no horizontal overflow on any page; the flows above were clicked through.
 
+## Security and legal readiness
+
+Plan and status in `docs/SECURITY_PLAN.md`. Done: recorded consent (migration 018, `TERMS_VERSION` in `src/lib/legal.ts`, sign-up checkbox, blocking re-accept dialog, `terms.test.sql`). Next: Terms and Privacy drafts for lawyer review, MFA (required for admins), retention jobs, production keys and monitoring.
+
+Landing page: three designs to choose from at `/preview/a` (calm, now also `/`), `/preview/b` (midnight), `/preview/c` (bazaar). `/preview` is temporary and listed in `PUBLIC_PATHS`; delete `src/app/preview`, `landing-variants.tsx` and that entry once one is picked.
+
 ## Suggested next steps
 
 0a. **Admin role (resume here)**: phases 1-2 done. Phase 3 is built (migration 015, settings reader, enforcement, `/admin/settings` screen and `saveSetting`) and tested at unit/SQL level, but nothing has been checked in a browser yet. Follow "Resume here (phase 3)" in `docs/ADMIN_PLAN.md`. After that: the token_hash email flow for admin-sent reset emails, see `docs/ADMIN_PLAN.md` and tick its checkboxes as pieces ship. Need the first production admin's email.

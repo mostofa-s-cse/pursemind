@@ -62,8 +62,12 @@ describe("feature schemas", () => {
   it("sign-in only checks length; sign-up enforces strength", () => {
     assert.equal(signInSchema.safeParse({ email: "a@b.com", password: "password123" }).success, true);
     assert.equal(signInSchema.safeParse({ email: "not-an-email", password: "password123" }).success, false);
-    assert.equal(signUpSchema.safeParse({ email: "a@b.com", password: "password123", fullName: "A" }).success, false);
-    assert.equal(signUpSchema.safeParse({ email: "a@b.com", password: "Password123", fullName: "A" }).success, true);
-    assert.equal(signUpSchema.safeParse({ email: "a@b.com", password: "Pass1", fullName: "A" }).success, false);
+    const ok = { email: "a@b.com", fullName: "A", acceptTerms: true };
+    assert.equal(signUpSchema.safeParse({ ...ok, password: "password123" }).success, false);
+    assert.equal(signUpSchema.safeParse({ ...ok, password: "Password123" }).success, true);
+    assert.equal(signUpSchema.safeParse({ ...ok, password: "Pass1" }).success, false);
+    // Consent is required, not optional: missing or unticked fails.
+    assert.equal(signUpSchema.safeParse({ ...ok, password: "Password123", acceptTerms: false }).success, false);
+    assert.equal(signUpSchema.safeParse({ email: "a@b.com", fullName: "A", password: "Password123" }).success, false);
   });
 });

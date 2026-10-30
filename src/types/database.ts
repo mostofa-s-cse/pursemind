@@ -573,6 +573,8 @@ export type Database = {
           role: string
           suspended_at: string | null
           suspended_reason: string | null
+          terms_accepted_at: string | null
+          terms_version: string | null
           updated_at: string
         }
         Insert: {
@@ -585,6 +587,8 @@ export type Database = {
           role?: string
           suspended_at?: string | null
           suspended_reason?: string | null
+          terms_accepted_at?: string | null
+          terms_version?: string | null
           updated_at?: string
         }
         Update: {
@@ -597,6 +601,8 @@ export type Database = {
           role?: string
           suspended_at?: string | null
           suspended_reason?: string | null
+          terms_accepted_at?: string | null
+          terms_version?: string | null
           updated_at?: string
         }
         Relationships: []
@@ -956,6 +962,7 @@ export type Database = {
         Args: { p_ip?: string; p_role: string; p_user: string }
         Returns: undefined
       }
+      accept_terms: { Args: { p_version: string }; Returns: undefined }
       admin_set_setting: {
         Args: { p_ip?: string; p_key: string; p_value: Json }
         Returns: undefined

@@ -9,6 +9,7 @@ import { verifyTurnstile } from "@/lib/security/turnstile";
 import { clientIp, rateLimit } from "@/lib/security/rate-limit";
 import { createClient } from "@/lib/supabase/server";
 import { forgotPasswordSchema, resetPasswordSchema, signInSchema, signUpSchema, type AuthResult } from "./schemas";
+import { TERMS_VERSION } from "@/lib/legal";
 
 const safeNext = (next: string | undefined) =>
   next && next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard";
@@ -49,7 +50,8 @@ export async function signUp(input: unknown, turnstileToken?: string): Promise<A
     email: parsed.data.email,
     password: parsed.data.password,
     options: {
-      data: { full_name: parsed.data.fullName },
+      // The sign-up trigger copies terms_version to the profile with the server time (migration 018).
+      data: { full_name: parsed.data.fullName, terms_version: TERMS_VERSION },
       emailRedirectTo: `${env().NEXT_PUBLIC_SITE_URL}/auth/callback`,
     },
   });
