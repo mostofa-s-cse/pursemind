@@ -26,17 +26,21 @@ Update the checkboxes as pieces ship and mirror the summary in `docs/PROJECT_STA
          by the sign-up trigger from user metadata, never editable by the user afterwards
    - [x] When the Terms version changes, signed-in users are asked to accept the new version before continuing
    - [x] SQL test `terms.test.sql` (9 checks): version stored at sign-up, malformed ignored, user cannot write it, `accept_terms()` audited, anon refused. Browser-checked: gate cannot be dismissed, sign-up refuses an unticked box. The version lives in `src/lib/legal.ts` (`TERMS_VERSION`); raise it whenever the Terms or Privacy text changes
-2. **Terms of Service draft** (lawyer review required before launch)
-   - [ ] Hisabai is a record-keeping tool: not a bank, wallet, payment service or financial adviser; it holds and moves no money
-   - [ ] User is responsible for the accuracy of what they enter and for keeping their password safe
-   - [ ] AI output is information only, not financial, tax or legal advice, and can be wrong
-   - [ ] Service provided "as is", no uptime guarantee; limitation of liability to the extent the law allows
-   - [ ] Acceptable use, suspension and termination; governing law and venue (Bangladesh, to confirm); how changes are announced
-   - [ ] Minimum age; trademarks of wallet providers belong to their owners
-3. **Privacy Policy draft** (lawyer review required)
-   - [ ] What is collected and why; processors (Supabase, Vercel, Anthropic only when AI is used, email provider)
-   - [ ] Where data is stored and that it may leave Bangladesh; admins cannot see financial records
-   - [ ] Retention periods; user rights (see, export, correct, delete); breach notification; contact; cookies used
+2. **Terms of Service draft** (draft written 2026-10-30, en + bn; lawyer review required before launch)
+   - [x] Drafted in `src/i18n/locales/{en,bn}/legal.json` (15 sections): record-keeping tool not a bank/MFS/adviser; age 18+;
+         account security and MFA; user responsible for accuracy; acceptable use; AI is not advice; wallet trademarks;
+         "as is"; free today; liability exclusions and cap (amount paid in 12 months, zero while free, never for fraud,
+         gross negligence or wilful misconduct); indemnity; suspension; changes via in-app acceptance; Bangladesh law,
+         Dhaka courts; contact. Pages show a "draft, under legal review" note while `LEGAL_DRAFT` in `src/lib/legal.ts` is true
+   - [ ] Lawyer review: confirm age limit, liability cap and indemnity wording, governing law and venue, and name the operator
+         (person or company) in the intro; then set `LEGAL_DRAFT = false` and raise `TERMS_VERSION` if the text changed
+3. **Privacy Policy draft** (draft written 2026-10-30, en + bn; lawyer review required)
+   - [x] Drafted (15 sections): what is and is never collected; use; AI only on request (summary to Anthropic); what staff can
+         and cannot see; processors (Supabase, Vercel, Anthropic, Upstash, Cloudflare Turnstile, email provider); storage
+         outside Bangladesh; essential cookies only; security measures; retention (exports and backups about 1 day, job
+         records 7 days, account deletion removes everything except the admin audit trail); rights; breach notice; 18+
+   - [ ] Lawyer review: check against the Bangladesh data-protection law in force at launch, name the email provider and
+         the data region once production is set up, and confirm the 30-day reply promise
 4. **Multi-factor authentication** (done 2026-10-30)
    - [x] TOTP (authenticator app) turned on in `supabase/config.toml` (`[auth.mfa.totp]`; must also be enabled in the
          production project's Auth settings). Enrol from Settings → Security (QR + manual key, confirmed by the first code);

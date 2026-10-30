@@ -6,7 +6,7 @@ export default async function LegalLayout({ children }: { children: React.ReactN
     <div className="flex min-h-dvh flex-col bg-background">
       <PublicHeader sections={false} />
       <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-12 sm:px-6 lg:py-16">
-        <article className="rounded-2xl border bg-card p-6 shadow-sm sm:p-10">{children}</article>
+        <div className="rounded-2xl border bg-card p-6 shadow-sm sm:p-10">{children}</div>
       </main>
       <PublicFooter />
     </div>
