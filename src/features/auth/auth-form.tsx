@@ -1,5 +1,6 @@
 "use client";
 
+import { guard } from "@/lib/net/guard";
 import { useCallback, useState, useTransition } from "react";
 import Link from "next/link";
 import { Controller, useForm } from "react-hook-form";
@@ -13,7 +14,7 @@ import { Label } from "@/components/ui/label";
 import { signIn, signUp } from "./actions";
 import { IconField } from "./icon-field";
 import { TurnstileWidget } from "./turnstile-widget";
-import { signInSchema, signUpSchema } from "./schemas";
+import { signInSchema, signUpSchema, type AuthResult } from "./schemas";
 import { PasswordInput } from "@/components/shared/password-input";
 
 type Values = { email: string; password: string; fullName?: string; acceptTerms?: boolean };
@@ -41,7 +42,7 @@ export function AuthForm({ mode, next }: { mode: "login" | "signup"; next?: stri
   const onSubmit = (values: Values) => {
     setFormError(null);
     startTransition(async () => {
-      const result = isSignup ? await signUp(values, token) : await signIn(values, next, token);
+      const result: AuthResult = isSignup ? await guard(() => signUp(values, token)) : await guard(() => signIn(values, next, token));
       setChallenge((c) => c + 1); // tokens are single use
       setToken("");
       if (result?.error) setFormError(result.error);

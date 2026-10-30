@@ -51,7 +51,11 @@ for (const file of walk(join(ROOT, "src")).filter((f) => !f.includes("/i18n/loca
     }
   }
   for (const [name, nsSet] of Object.entries(bindings)) {
-    const missingIn = (l, key) => ![...nsSet].some((ns) => has(l, ns, key));
+    // "ns:key" names its namespace explicitly; otherwise the key may live in any namespace the variable is bound to
+    const missingIn = (l, key) => {
+      const explicit = key.match(/^(\w+):(.+)$/);
+      return explicit ? !has(l, explicit[1], explicit[2]) : ![...nsSet].some((ns) => has(l, ns, key));
+    };
     const label = [...nsSet].join("|");
     const re = new RegExp(`\\b${name}\\(\\s*(["\`])([^"\`$]+?)\\1`, "g");
     for (const m of src.matchAll(re)) {

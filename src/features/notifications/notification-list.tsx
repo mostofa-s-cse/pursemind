@@ -1,5 +1,7 @@
 "use client";
 
+import { toast } from "sonner";
+import { guard } from "@/lib/net/guard";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -70,7 +72,7 @@ export function NotificationList({
       busy.current = true;
       setLoading(true);
       setFailed(false);
-      const res = await listNotifications({ cursor, unreadOnly });
+      const res = await guard(() => listNotifications({ cursor, unreadOnly }));
       busy.current = false;
       setLoading(false);
       if (!res.ok) return setFailed(true);
@@ -117,7 +119,8 @@ export function NotificationList({
     if (!n.is_read) {
       setRead(n.id);
       startTransition(async () => {
-        await markRead(n.id);
+        const r = await guard(() => markRead(n.id));
+        if (!r.ok) toast.error(t(r.error));
         router.refresh();
       });
     }
@@ -126,7 +129,8 @@ export function NotificationList({
   const dismiss = (id: string) => {
     setRows((r) => r.filter((n) => n.id !== id));
     startTransition(async () => {
-      await deleteNotification(id);
+      const r = await guard(() => deleteNotification(id));
+      if (!r.ok) toast.error(t(r.error));
       router.refresh();
     });
   };

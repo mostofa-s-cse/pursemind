@@ -1,0 +1,37 @@
+/**
+ * Calling a server action over a bad connection or while the server is failing makes the call throw instead of
+ * returning `{ ok: false }`. In a transition that would replace the whole page with the error screen, so every
+ * client-side call goes through `guard`, which turns the throw into the usual failure result with a translatable key.
+ */
+
+export type NetFailure = { ok: false; error: "common:errors.offline" | "common:errors.server"; fieldErrors?: undefined; data?: undefined };
+
+const NETWORK_MESSAGE = /failed to fetch|fetch failed|load failed|networkerror|network request failed|network error|err_internet|err_network|aborted/i;
+
+/** True when the browser is offline, or the error looks like the request never reached the server. */
+export function isNetworkError(error: unknown): boolean {
+  if (typeof navigator !== "undefined" && navigator.onLine === false) return true;
+  const message = error instanceof Error ? `${error.name} ${error.message}` : String(error);
+  return NETWORK_MESSAGE.test(message);
+}
+
+/** Redirects and not-found signals are control flow, not failures: let the framework handle them. */
+const isControlFlow = (error: unknown) => typeof (error as { digest?: unknown })?.digest === "string" && /^NEXT_(REDIRECT|NOT_FOUND|HTTP_ERROR_FALLBACK)/.test((error as { digest: string }).digest);
+
+export const netFailure = (error: unknown): NetFailure => ({ ok: false, error: isNetworkError(error) ? "common:errors.offline" : "common:errors.server" });
+
+/** True when `guard` produced the failure (the call threw), as opposed to the action returning one. */
+export const isNetFailure = (res: unknown): res is NetFailure => (res as NetFailure | undefined)?.ok === false && typeof (res as NetFailure).error === "string" && (res as NetFailure).error.startsWith("common:errors.");
+
+export async function guard<T>(call: () => Promise<T>): Promise<T | NetFailure> {
+  try {
+    return await call();
+  } catch (error) {
+    if (isControlFlow(error)) throw error;
+    console.warn("[action failed]", error instanceof Error ? error.message : error);
+    return netFailure(error);
+  }
+}
+
+/** Job/fetch failure codes that mean "no connection" or "server problem"; the UI shows the shared `common:errors.*` text for them. */
+export const NET_CODES: ReadonlySet<string> = new Set(["offline", "server"]);

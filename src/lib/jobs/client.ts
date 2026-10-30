@@ -1,3 +1,4 @@
+import { isNetworkError } from "@/lib/net/guard";
 export type PollOutcome = { ok: true; result: unknown } | { ok: false; code: string };
 
 /**
@@ -10,9 +11,14 @@ export async function pollJob(jobId: string, timeoutMs = 180_000): Promise<PollO
   while (Date.now() < deadline) {
     await new Promise((r) => setTimeout(r, delay));
     delay = Math.min(delay * 1.3, 3000);
-    const res = await fetch(`/api/jobs/${jobId}`, { cache: "no-store" });
-    if (!res.ok) return { ok: false, code: "generic" };
-    const job = (await res.json()) as { status: string; result?: unknown; errorCode?: string };
+    let job: { status: string; result?: unknown; errorCode?: string };
+    try {
+      const res = await fetch(`/api/jobs/${jobId}`, { cache: "no-store" });
+      if (!res.ok) return { ok: false, code: res.status >= 500 ? "server" : "generic" };
+      job = await res.json();
+    } catch (error) {
+      return { ok: false, code: isNetworkError(error) ? "offline" : "server" };
+    }
     if (job.status === "succeeded") return { ok: true, result: job.result };
     if (job.status === "failed") return { ok: false, code: job.errorCode ?? "generic" };
   }

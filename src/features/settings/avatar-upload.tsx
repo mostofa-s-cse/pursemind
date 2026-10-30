@@ -1,5 +1,6 @@
 "use client";
 
+import { guard, isNetFailure, isNetworkError } from "@/lib/net/guard";
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useT } from "next-i18next/client";
@@ -47,13 +48,13 @@ export function AvatarUpload({ name, userId, url }: { name: string; userId: stri
         const path = `${userId}/avatar-${crypto.randomUUID()}.${avatarExtension(blob.type)}`;
         const { error } = await createClient().storage.from("avatars").upload(path, blob, { contentType: blob.type, cacheControl: "3600" });
         if (error) throw error;
-        const res = await setAvatar(path);
-        if (!res.ok) throw new Error(res.error);
+        const res = await guard(() => setAvatar(path));
+        if (!res.ok) throw isNetFailure(res) ? new TypeError("Failed to fetch") : new Error(res.error);
         setPreview(URL.createObjectURL(blob));
         toast.success(t("profile.photoSaved"));
         router.refresh();
-      } catch {
-        toast.error(t("profile.photoFailed"));
+      } catch (error) {
+        toast.error(isNetworkError(error) ? t("common:errors.offline") : t("profile.photoFailed"));
       } finally {
         if (input.current) input.current.value = "";
       }
@@ -62,8 +63,8 @@ export function AvatarUpload({ name, userId, url }: { name: string; userId: stri
 
   const remove = () =>
     startTransition(async () => {
-      const res = await removeAvatar();
-      if (!res.ok) return void toast.error(t("profile.photoFailed"));
+      const res = await guard(() => removeAvatar());
+      if (!res.ok) return void toast.error(isNetFailure(res) ? t(res.error) : t("profile.photoFailed"));
       setPreview(null);
       toast.success(t("profile.photoRemoved"));
       router.refresh();

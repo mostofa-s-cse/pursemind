@@ -1,5 +1,7 @@
 "use client";
 
+import { toast } from "sonner";
+import { guard } from "@/lib/net/guard";
 import { useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useT } from "next-i18next/client";
@@ -13,7 +15,7 @@ export function MarkAllReadButton({ disabled }: { disabled: boolean }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   return (
-    <Button variant="ghost" size="sm" className="h-8 gap-1.5 text-xs" disabled={disabled || pending} onClick={() => startTransition(async () => { await markAllRead(); window.dispatchEvent(new Event(ALL_READ_EVENT)); router.refresh(); })}>
+    <Button variant="ghost" size="sm" className="h-8 gap-1.5 text-xs" disabled={disabled || pending} onClick={() => startTransition(async () => { const r = await guard(() => markAllRead()); if (!r.ok) return void toast.error(t(r.error)); window.dispatchEvent(new Event(ALL_READ_EVENT)); router.refresh(); })}>
       <CheckCheckIcon aria-hidden="true" />
       {t("notifications.markAll")}
     </Button>

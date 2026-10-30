@@ -1,5 +1,6 @@
 "use client";
 
+import { guard } from "@/lib/net/guard";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -57,7 +58,7 @@ export function UserActions({ target, isAdmin, isSelf }: { target: Target; isAdm
     startTransition(async () => {
       setErrors({});
       setFormError(null);
-      const res = await call();
+      const res = await guard(() => call());
       if (!res.ok) {
         if (res.fieldErrors) setErrors(res.fieldErrors);
         setFormError(res.fieldErrors ? null : res.error);

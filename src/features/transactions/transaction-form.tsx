@@ -1,5 +1,6 @@
 "use client";
 
+import { guard, isNetworkError } from "@/lib/net/guard";
 import { createContext, useCallback, useContext, useMemo, useState, useTransition } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -198,8 +199,8 @@ function TransactionForm({
         setValue("categoryId", match.id);
       }
       toast.success(t("transactions.scanDone"));
-    } catch {
-      toast.error(t("transactions.scanFailed"));
+    } catch (error) {
+      toast.error(isNetworkError(error) ? t("common:errors.offline") : t("transactions.scanFailed"));
     } finally {
       setScanning(false);
     }
@@ -207,7 +208,7 @@ function TransactionForm({
 
   const submit = () =>
     startTransition(async () => {
-      const res = await saveTransaction(editing?.id ?? null, getValues());
+      const res = await guard(() => saveTransaction(editing?.id ?? null, getValues()));
       if (res.ok) {
         toast.success(tc("state.saved"));
         onDone();

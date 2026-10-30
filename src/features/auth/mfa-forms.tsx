@@ -1,5 +1,6 @@
 "use client";
 
+import { guard } from "@/lib/net/guard";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useT } from "next-i18next/client";
@@ -42,7 +43,7 @@ export function MfaCodeForm({ next }: { next?: string }) {
     e.preventDefault();
     setError(null);
     startTransition(async () => {
-      const res = await verifyMfaCode(code, next);
+      const res = await guard(() => verifyMfaCode(code, next));
       if (res?.error) {
         setError(res.error);
         setCode("");
@@ -87,7 +88,7 @@ export function MfaSettings({ factorId, required, isStaff }: { factorId: string 
   const begin = () =>
     startTransition(async () => {
       setError(null);
-      const res = await startMfaEnrollment();
+      const res = await guard(() => startMfaEnrollment());
       if (!res.ok) return void toast.error(t(res.error));
       setSetup(res.data!);
       setCode("");
@@ -97,7 +98,7 @@ export function MfaSettings({ factorId, required, isStaff }: { factorId: string 
     e.preventDefault();
     if (!setup) return;
     startTransition(async () => {
-      const res = await confirmMfaEnrollment({ factorId: setup.factorId, code });
+      const res = await guard(() => confirmMfaEnrollment({ factorId: setup.factorId, code }));
       if (!res.ok) {
         setError(res.error);
         setCode("");
@@ -112,7 +113,7 @@ export function MfaSettings({ factorId, required, isStaff }: { factorId: string 
   const remove = () =>
     startTransition(async () => {
       if (!factorId) return;
-      const res = await removeMfa(factorId);
+      const res = await guard(() => removeMfa(factorId));
       if (!res.ok) return void toast.error(t(res.error));
       toast.success(t("mfa.disabled"));
       router.refresh();

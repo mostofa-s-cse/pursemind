@@ -1,5 +1,7 @@
 "use client";
 
+import { toast } from "sonner";
+import { guard } from "@/lib/net/guard";
 import { useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -25,7 +27,8 @@ export function NotificationBell({ unread }: { unread: number }) {
 
   const readAll = () =>
     startTransition(async () => {
-      await markAllRead();
+      const res = await guard(() => markAllRead());
+      if (!res.ok) return void toast.error(tc(res.error));
       window.dispatchEvent(new Event(ALL_READ_EVENT));
       setVersion((v) => v + 1);
       router.refresh();

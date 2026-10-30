@@ -1,5 +1,6 @@
 "use client";
 
+import { guard } from "@/lib/net/guard";
 import { useCallback, useState, useTransition } from "react";
 import Link from "next/link";
 import { useForm } from "react-hook-form";
@@ -11,7 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { requestPasswordReset, updatePassword } from "./actions";
 import { IconField } from "./icon-field";
-import { forgotPasswordSchema, resetPasswordSchema } from "./schemas";
+import { forgotPasswordSchema, resetPasswordSchema, type AuthResult } from "./schemas";
 import { TurnstileWidget } from "./turnstile-widget";
 import { PasswordInput } from "@/components/shared/password-input";
 
@@ -58,7 +59,7 @@ export function ForgotPasswordForm() {
       onSubmit={handleSubmit((values) => {
         setFormError(null);
         startTransition(async () => {
-          const res = await requestPasswordReset(values, token);
+          const res: AuthResult = await guard(() => requestPasswordReset(values, token));
           setChallenge((c) => c + 1);
           setToken("");
           if (res.sent) setSent(true);
@@ -109,7 +110,7 @@ export function ResetPasswordForm() {
       onSubmit={handleSubmit((values) => {
         setFormError(null);
         startTransition(async () => {
-          const res = await updatePassword(values);
+          const res = await guard(() => updatePassword(values));
           if (res?.error) setFormError(res.error);
         });
       })}

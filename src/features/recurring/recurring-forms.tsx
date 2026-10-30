@@ -1,5 +1,6 @@
 "use client";
 
+import { guard } from "@/lib/net/guard";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Controller, useForm } from "react-hook-form";
@@ -58,7 +59,7 @@ function RecurringForm({ accounts, categories, locale, rule, onDone }: { account
 
   const submit = () =>
     startTransition(async () => {
-      const res = await saveRecurring(rule?.id ?? null, getValues());
+      const res = await guard(() => saveRecurring(rule?.id ?? null, getValues()));
       if (res.ok) {
         toast.success(tc("state.saved"));
         onDone();
@@ -143,7 +144,7 @@ export function ToggleActiveButton({ id, active }: { id: string; active: boolean
       size="icon-sm"
       disabled={pending}
       aria-label={active ? t("recurring.pause") : t("recurring.resume")}
-      onClick={() => startTransition(async () => { const r = await setRecurringActive(id, !active); if (r.ok) router.refresh(); })}
+      onClick={() => startTransition(async () => { const r = await guard(() => setRecurringActive(id, !active)); if (r.ok) router.refresh(); else toast.error(t(r.error)); })}
     >
       {active ? <PauseIcon /> : <PlayIcon />}
     </Button>

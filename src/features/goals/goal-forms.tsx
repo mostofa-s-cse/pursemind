@@ -1,5 +1,6 @@
 "use client";
 
+import { guard } from "@/lib/net/guard";
 import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -63,7 +64,7 @@ function GoalForm({ goal, onDone }: { goal?: SavingsGoal; onDone: () => void }) 
 
   const submit = () =>
     startTransition(async () => {
-      const res = await saveGoal(goal?.id ?? null, getValues());
+      const res = await guard(() => saveGoal(goal?.id ?? null, getValues()));
       if (res.ok) {
         toast.success(tc("state.saved"));
         onDone();
@@ -163,7 +164,7 @@ function ContributionForm({ goalId, goalName, kind, onDone }: { goalId: string; 
 
   const submit = () =>
     startTransition(async () => {
-      const res = await addContribution(getValues());
+      const res = await guard(() => addContribution(getValues()));
       if (res.ok) {
         toast.success(tc("state.saved"));
         onDone();

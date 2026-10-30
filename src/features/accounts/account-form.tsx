@@ -1,5 +1,6 @@
 "use client";
 
+import { guard } from "@/lib/net/guard";
 import { useState, useTransition } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -72,7 +73,7 @@ function AccountForm({ account, onDone }: { account?: Account; onDone: () => voi
 
   const submit = () =>
     startTransition(async () => {
-      const res = await saveAccount(account?.id ?? null, getValues());
+      const res = await guard(() => saveAccount(account?.id ?? null, getValues()));
       if (res.ok) {
         toast.success(tc("state.saved"));
         onDone();

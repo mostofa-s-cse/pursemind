@@ -1,5 +1,6 @@
 "use client";
 
+import { guard } from "@/lib/net/guard";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -84,7 +85,7 @@ function SettingCard<K extends SettingKey>({
     startTransition(async () => {
       setErrors({});
       setFormError(null);
-      const res = await saveSetting({ key: settingKey, value, password });
+      const res = await guard(() => saveSetting({ key: settingKey, value, password }));
       if (!res.ok) {
         if (res.fieldErrors) setErrors(res.fieldErrors);
         setFormError(res.fieldErrors ? null : res.error);

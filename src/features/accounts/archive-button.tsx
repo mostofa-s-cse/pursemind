@@ -1,5 +1,6 @@
 "use client";
 
+import { guard } from "@/lib/net/guard";
 import { useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -20,7 +21,7 @@ export function ArchiveButton({ id, active }: { id: string; active: boolean }) {
       disabled={pending}
       onClick={() =>
         startTransition(async () => {
-          const res = await setAccountActive(id, !active);
+          const res = await guard(() => setAccountActive(id, !active));
           if (res.ok) {
             toast.success(t("state.saved"));
             router.refresh();

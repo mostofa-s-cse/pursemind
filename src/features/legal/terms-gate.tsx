@@ -1,5 +1,6 @@
 "use client";
 
+import { guard } from "@/lib/net/guard";
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -25,7 +26,7 @@ export function TermsGate() {
 
   const accept = () =>
     startTransition(async () => {
-      const res = await acceptCurrentTerms();
+      const res = await guard(() => acceptCurrentTerms());
       if (!res.ok) return void toast.error(t(res.error));
       router.refresh();
     });

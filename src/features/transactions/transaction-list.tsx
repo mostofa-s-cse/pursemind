@@ -1,5 +1,6 @@
 "use client";
 
+import { guard } from "@/lib/net/guard";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -135,7 +136,7 @@ function DetailDialog({ tx, locale, onClose }: { tx: TransactionWithRefs | null;
   const remove = () =>
     startTransition(async () => {
       if (!tx) return;
-      const res = await deleteTransaction(tx.id);
+      const res = await guard(() => deleteTransaction(tx.id));
       if (res.ok) {
         toast.success(tc("state.deleted"));
         close();

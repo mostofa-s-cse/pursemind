@@ -1,5 +1,6 @@
 "use client";
 
+import { guard, isNetFailure, isNetworkError, NET_CODES } from "@/lib/net/guard";
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -37,12 +38,13 @@ export function ProfileForm({ name, locale }: { name: string; locale: string }) 
       onSubmit={(e) => {
         e.preventDefault();
         startTransition(async () => {
-          const res = await updateProfile({ fullName, locale: lang });
+          const res = await guard(() => updateProfile({ fullName, locale: lang }));
           if (res.ok) {
             setErrors({});
             toast.success(tc("state.saved"));
-            if (lang !== locale) await changeLanguage(lang);
-          } else setErrors(res.fieldErrors ?? {});
+            if (lang !== locale) await guard(() => changeLanguage(lang));
+          } else if (res.fieldErrors) setErrors(res.fieldErrors);
+          else toast.error(tc(res.error));
         });
       }}
     >
@@ -66,6 +68,7 @@ export function ProfileForm({ name, locale }: { name: string; locale: string }) 
 
 export function PasswordForm() {
   const { t } = useT("settings");
+  const { t: tc } = useT("common");
   const [pending, startTransition] = useTransition();
   const [current, setCurrent] = useState("");
   const [password, setPassword] = useState("");
@@ -79,14 +82,15 @@ export function PasswordForm() {
       onSubmit={(e) => {
         e.preventDefault();
         startTransition(async () => {
-          const res = await changePassword({ current, password, confirm });
+          const res = await guard(() => changePassword({ current, password, confirm }));
           if (res.ok) {
             setCurrent("");
             setPassword("");
             setConfirm("");
             setErrors({});
             toast.success(t("password.changed"));
-          } else setErrors(res.fieldErrors ?? { password: "validation.passwordShort" });
+          } else if (isNetFailure(res)) toast.error(tc(res.error));
+          else setErrors(res.fieldErrors ?? { password: "validation.passwordShort" });
         });
       }}
     >
@@ -140,7 +144,7 @@ export function CategoryManager({ categories, locale }: { categories: Category[]
         onSubmit={(e) => {
           e.preventDefault();
           startTransition(async () => {
-            const res = await addCategory({ name, nameBn, kind, color, icon });
+            const res = await guard(() => addCategory({ name, nameBn, kind, color, icon }));
             if (res.ok) {
               setName("");
               setNameBn("");
@@ -148,7 +152,8 @@ export function CategoryManager({ categories, locale }: { categories: Category[]
               setErrors({});
               toast.success(tc("state.saved"));
               router.refresh();
-            } else setErrors(res.fieldErrors ?? {});
+            } else if (res.fieldErrors) setErrors(res.fieldErrors);
+            else toast.error(tc(res.error));
           });
         }}
       >
@@ -247,7 +252,7 @@ export function DataBackup() {
     startTransition(async () => {
       const toastId = toast.loading(t("backup.restoring"));
       const fail = (code: string) =>
-        toast.error(t(code === "invalid_file" ? "backup.invalid" : ["rate_limited", "busy", "overloaded", "timeout", "feature_disabled"].includes(code) ? `backup.${code}` : "backup.failed"), { id: toastId });
+        toast.error(NET_CODES.has(code) ? t(`common:errors.${code}`) : t(code === "invalid_file" ? "backup.invalid" : ["rate_limited", "busy", "overloaded", "timeout", "feature_disabled"].includes(code) ? `backup.${code}` : "backup.failed"), { id: toastId });
       try {
         const res = await fetch("/api/restore", { method: "POST", body: fileText });
         const started = await res.json().catch(() => ({}));
@@ -264,8 +269,8 @@ export function DataBackup() {
         const counts = outcome.result as { transactions?: number };
         toast.success(t("backup.restored", { count: counts.transactions ?? 0 }), { id: toastId });
         router.refresh();
-      } catch {
-        fail("generic");
+      } catch (error) {
+        fail(isNetworkError(error) ? "offline" : "server");
       }
     });
 

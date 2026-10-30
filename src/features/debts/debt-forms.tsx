@@ -1,5 +1,6 @@
 "use client";
 
+import { guard } from "@/lib/net/guard";
 import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -52,7 +53,7 @@ function DebtForm({ debt, onDone }: { debt?: Debt; onDone: () => void }) {
 
   const submit = () =>
     startTransition(async () => {
-      const res = await saveDebt(debt?.id ?? null, getValues());
+      const res = await guard(() => saveDebt(debt?.id ?? null, getValues()));
       if (res.ok) {
         toast.success(tc("state.saved"));
         onDone();
@@ -128,7 +129,7 @@ function PaymentForm({ debt, accounts, onDone }: { debt: Debt; accounts: Account
 
   const submit = () =>
     startTransition(async () => {
-      const res = await recordPayment(getValues());
+      const res = await guard(() => recordPayment(getValues()));
       if (res.ok) {
         toast.success(tc("state.saved"));
         onDone();

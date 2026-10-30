@@ -1,5 +1,6 @@
 "use client";
 
+import { isNetworkError, NET_CODES } from "@/lib/net/guard";
 import { useRef, useState, useTransition } from "react";
 import { useT } from "next-i18next/client";
 import { BrainCircuitIcon, Loader2Icon, SendIcon, SparklesIcon, TrendingUpIcon, PiggyBankIcon } from "lucide-react";
@@ -32,7 +33,7 @@ export function AiPanel({ configured, initial, locale }: { configured: boolean; 
   const endRef = useRef<HTMLDivElement>(null);
 
   const fail = (code: string) =>
-    setError(t(`errors.${["not_configured", "rate_limited", "not_enough_data", "refused", "overloaded", "busy", "timeout", "feature_disabled"].includes(code) ? code : "generic"}`));
+    setError(NET_CODES.has(code) ? t(`common:errors.${code}`) : t(`errors.${["not_configured", "rate_limited", "not_enough_data", "refused", "overloaded", "busy", "timeout", "feature_disabled"].includes(code) ? code : "generic"}`));
 
   const generate = async (kind: Kind) => {
     setError(null);
@@ -48,8 +49,8 @@ export function AiPanel({ configured, initial, locale }: { configured: boolean; 
       if (!outcome.ok) return fail(outcome.code);
       const r = outcome.result as { id: string; content: string; createdAt: string };
       setInsights((prev) => [{ id: r.id, kind, content: r.content, createdAt: r.createdAt }, ...prev]);
-    } catch {
-      fail("generic");
+    } catch (error) {
+      fail(isNetworkError(error) ? "offline" : "server");
     } finally {
       setLoading(null);
     }
@@ -69,8 +70,8 @@ export function AiPanel({ configured, initial, locale }: { configured: boolean; 
         if (!res.ok) return fail(data.error);
         setChat((c) => [...c, { role: "assistant", content: data.content }]);
         setTimeout(() => endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" }), 50);
-      } catch {
-        fail("generic");
+      } catch (error) {
+        fail(isNetworkError(error) ? "offline" : "server");
       }
     });
   };

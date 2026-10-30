@@ -1,5 +1,6 @@
 "use client";
 
+import { guard } from "@/lib/net/guard";
 import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -76,7 +77,7 @@ function BudgetForm({
 
   const submit = () =>
     startTransition(async () => {
-      const res = await saveBudget(getValues());
+      const res = await guard(() => saveBudget(getValues()));
       if (res.ok) {
         toast.success(tc("state.saved"));
         onDone();
@@ -130,7 +131,7 @@ export function CopyBudgetsButton({ fromMonth, toMonth }: { fromMonth: string; t
       disabled={pending}
       onClick={() =>
         startTransition(async () => {
-          const res = await copyBudgets(fromMonth, toMonth);
+          const res = await guard(() => copyBudgets(fromMonth, toMonth));
           if (res.ok) toast.success(res.data?.copied ? t("budgets.copied", { count: res.data.copied }) : t("budgets.nothingToCopy"));
           else toast.error(tc(res.error));
         })

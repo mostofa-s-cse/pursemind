@@ -1,5 +1,6 @@
 "use client";
 
+import { guard } from "@/lib/net/guard";
 import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -61,7 +62,7 @@ function TransferForm({ accounts, locale, onDone }: { accounts: Account[]; local
 
   const submit = () =>
     startTransition(async () => {
-      const res = await createTransfer(getValues());
+      const res = await guard(() => createTransfer(getValues()));
       if (res.ok) {
         toast.success(t("transfers.done"));
         onDone();

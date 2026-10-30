@@ -1,5 +1,6 @@
 "use client";
 
+import { guard } from "@/lib/net/guard";
 import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -48,7 +49,7 @@ export function DeleteAccount() {
 
   const submit = () =>
     startTransition(async () => {
-      const res = await deleteAccount(getValues());
+      const res = await guard(() => deleteAccount(getValues()));
       if (!res.ok) {
         if (res.fieldErrors) for (const [f, m] of Object.entries(res.fieldErrors)) setError(f as keyof DeleteAccountInput, { message: m });
         else toast.error(tc(res.error));

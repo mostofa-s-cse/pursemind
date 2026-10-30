@@ -4,6 +4,7 @@ import { Geist_Mono, Hind_Siliguri, IBM_Plex_Sans, Plus_Jakarta_Sans } from "nex
 import { I18nProvider } from "next-i18next/client";
 import { ThemeProvider } from "next-themes";
 import { AppToaster } from "@/components/app-toaster";
+import { ConnectionStatus } from "@/components/connection-status";
 import { SiteBanner } from "@/components/layout/site-banner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { getResources, getT } from "@/i18n/server";
@@ -65,6 +66,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               {children}
             </TooltipProvider>
             <AppToaster />
+            <ConnectionStatus />
           </ThemeProvider>
         </body>
       </html>

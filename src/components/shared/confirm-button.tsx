@@ -1,5 +1,6 @@
 "use client";
 
+import { guard } from "@/lib/net/guard";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -39,7 +40,7 @@ export function ConfirmButton({
 
   const run = () =>
     startTransition(async () => {
-      const res = await action();
+      const res = await guard(() => action());
       if (res.ok) {
         toast.success(t("state.deleted"));
         setOpen(false);

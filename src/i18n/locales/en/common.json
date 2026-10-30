@@ -95,7 +95,14 @@
     "notFound": "We couldn’t find that.",
     "pageTitle": "We couldn’t load this page",
     "pageBody": "This is on our side. Try again, or sign in again if it keeps happening. Your data is safe.",
-    "signInAgain": "Sign in again"
+    "signInAgain": "Sign in again",
+    "offline": "You’re offline. Check your internet connection and try again.",
+    "server": "Our server had a problem. Your data is safe, please try again in a moment.",
+    "offlineTitle": "You’re offline",
+    "offlineBody": "Changes can’t be saved until your connection is back.",
+    "backOnline": "Back online",
+    "pageOfflineTitle": "No internet connection",
+    "pageOfflineBody": "We couldn’t reach the server. Check your connection and try again."
   },
   "appFooter": {
     "version": "Version {{version}}",
