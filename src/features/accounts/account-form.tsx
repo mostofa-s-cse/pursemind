@@ -63,7 +63,6 @@ function AccountForm({ account, onDone }: { account?: Account; onDone: () => voi
       type: (account?.type as AccountFormInput["type"]) ?? "bank",
       provider: (account?.provider as AccountFormInput["provider"]) ?? "",
       openingBalance: account ? String(account.opening_balance) : "",
-      accountLast4: account?.account_last4 ?? "",
       color: account?.color ?? SWATCHES[0],
       icon: account?.icon ?? TYPE_ICONS.bank,
       bankName: account?.bank_name ?? "",
@@ -161,12 +160,9 @@ function AccountForm({ account, onDone }: { account?: Account; onDone: () => voi
         )}
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-4">
         <Field id="acc-opening" label={t("accounts.openingBalance")} error={errors.openingBalance?.message} hint={account ? t("accounts.openingHintEdit") : t("accounts.openingHint")}>
           <MoneyInput id="acc-opening" aria-invalid={!!errors.openingBalance} {...register("openingBalance")} />
-        </Field>
-        <Field id="acc-last4" label={t("accounts.last4")} error={errors.accountLast4?.message} hint={t("accounts.last4Hint")} optional>
-          <Input id="acc-last4" className="num h-10" inputMode="numeric" maxLength={4} placeholder="1234" {...register("accountLast4")} />
         </Field>
       </div>
 

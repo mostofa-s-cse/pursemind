@@ -27,8 +27,6 @@ export async function saveAccount(rawId: unknown, input: unknown): Promise<Actio
     type: v.type,
     provider: v.type === "mobile_wallet" || v.type === "bank" ? v.provider : null,
     opening_balance: v.openingBalance,
-    // The card shows the last 4 digits; take them from the account number when none were typed.
-    account_last4: v.accountLast4 ?? (hasBankDetails && v.accountNumber && /\d{4}$/.test(v.accountNumber) ? v.accountNumber.slice(-4) : null),
     color: v.color,
     icon: v.icon,
     bank_name: hasBankDetails ? v.bankName : null,
@@ -40,6 +38,9 @@ export async function saveAccount(rawId: unknown, input: unknown): Promise<Actio
     card_expiry: hasBankDetails ? v.cardExpiry : null,
     card_type: hasBankDetails ? v.cardType : null,
   };
+
+  // The card face shows the account number; the short form is derived from it (bank and savings only, other types keep theirs).
+  if (hasBankDetails) Object.assign(row, { account_last4: v.accountNumber && /\d{4}$/.test(v.accountNumber) ? v.accountNumber.slice(-4) : null });
 
   const res = id
     ? await supabase.from("accounts").update(row).eq("id", id).select("id").single()

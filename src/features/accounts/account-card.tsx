@@ -5,6 +5,9 @@ import { Icon } from "@/components/icon";
 import { Amount } from "@/components/shared/amount";
 import type { Account } from "@/types/domain";
 
+/** "2704331217111" becomes "2704 3312 1711 1"; short or lettered numbers are left alone. */
+const groupDigits = (n: string) => (/^\d{9,}$/.test(n) ? n.replace(/(\d{4})(?=\d)/g, "$1 ") : n);
+
 /** EMV chip, drawn so bank and savings cards read as cards at a glance. */
 function Chip() {
   return (
@@ -33,7 +36,8 @@ export async function AccountCard({
 }) {
   const { t, lng } = await getT("finance");
   const brand = isBrand(account.provider) ? account.provider : null;
-  const kind = brand ? t(`accounts.providers.${brand}`) : t(`accounts.types.${account.type}`);
+  // The bank name replaces the type label, unless it only repeats the account name.
+  const kind = (account.bank_name && account.bank_name !== account.name ? account.bank_name : null) || (brand ? t(`accounts.providers.${brand}`) : t(`accounts.types.${account.type}`));
   // Wallets take their brand color; everything else keeps the color the user picked.
   const base = brand ? BRANDS[brand].color : account.color;
   const hasChip = account.type === "bank" || account.type === "savings";
@@ -89,19 +93,22 @@ export async function AccountCard({
           <div className="mt-auto flex items-end justify-between gap-3">
             <div className="min-w-0">
               {hasChip && (
-                <div className="mb-3">
+                <div className="mb-2">
                   <Chip />
                 </div>
               )}
+              {/* Printed-card style: the account number and holder name, when given. */}
+              {account.account_number && <p className="num truncate text-[0.95rem] font-medium tracking-[0.12em] [text-shadow:0_1px_2px_rgb(0_0_0/0.2)]">{groupDigits(account.account_number)}</p>}
+              {account.account_holder && <p className="mb-2 truncate text-[0.68rem] uppercase tracking-[0.1em] text-white/80">{account.account_holder}</p>}
               <p className="text-[0.68rem] uppercase tracking-[0.12em] text-white/70">{t("accounts.currentBalance")}</p>
               <p className="truncate text-2xl font-semibold tracking-tight [text-shadow:0_1px_2px_rgb(0_0_0/0.2)]">
                 <Amount value={account.current_balance} locale={lng} currency={account.currency} className="font-semibold" />
               </p>
             </div>
-            {(account.card_last4 ?? account.account_last4) && (
+            {(account.card_last4 || (!account.account_number && account.account_last4)) && (
               <div className="shrink-0 pb-1 text-end">
                 {account.card_type && <p className="text-[0.65rem] font-medium uppercase tracking-[0.14em] text-white/75">{t(`accounts.cardTypes.${account.card_type}`)}</p>}
-                <p className="num text-sm font-medium tracking-[0.18em] text-white/85">•••• {account.card_last4 ?? account.account_last4}</p>
+                <p className="num text-sm font-medium tracking-[0.18em] text-white/85">•••• {account.card_last4 || account.account_last4}</p>
                 {account.card_expiry && <p className="num text-[0.65rem] text-white/70">{account.card_expiry}</p>}
               </div>
             )}

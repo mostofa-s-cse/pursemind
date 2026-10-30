@@ -54,7 +54,7 @@ export default async function AccountDetailPage({ params }: { params: Promise<{ 
             <h1 className="truncate text-2xl font-semibold tracking-tight">{account.name}</h1>
             <p className="text-sm text-muted-foreground">
               {account.provider && account.provider !== "other" ? t(`accounts.providers.${account.provider}`) : t(`accounts.types.${account.type}`)}
-              {account.account_last4 ? ` · •••• ${account.account_last4}` : ""}
+              {account.account_last4 && !account.account_number ? ` · •••• ${account.account_last4}` : ""}
               {!account.is_active ? ` · ${t("accounts.archived")}` : ""}
             </p>
           </div>
@@ -94,7 +94,7 @@ export default async function AccountDetailPage({ params }: { params: Promise<{ 
                 <span className="num">
                   {[
                     account.card_type ? t(`accounts.cardTypes.${account.card_type}`) : null,
-                    account.card_last4 ? `•••• ${account.card_last4}` : null,
+                    account.card_last4 ? `•••• •••• •••• ${account.card_last4}` : null,
                     account.card_expiry ? `${t("accounts.cardExpiry")} ${account.card_expiry}` : null,
                   ]
                     .filter(Boolean)

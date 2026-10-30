@@ -24,12 +24,6 @@ export const accountSchema = z.object({
     .optional()
     .transform((v) => (v ? v : null)),
   openingBalance: moneyInputOrZero,
-  accountLast4: z
-    .string()
-    .trim()
-    .regex(/^\d{0,4}$/, "validation.last4")
-    .optional()
-    .transform((v) => (v ? v : null)),
   color: z.string().regex(/^#[0-9a-fA-F]{6}$/, "validation.colorInvalid"),
   icon: z.string().min(1).max(40),
   // Optional bank and card details. Blank means "not given".

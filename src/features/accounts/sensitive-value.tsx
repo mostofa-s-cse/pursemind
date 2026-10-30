@@ -5,10 +5,10 @@ import { useT } from "next-i18next/client";
 import { CheckIcon, CopyIcon, EyeIcon, EyeOffIcon } from "lucide-react";
 import { toast } from "sonner";
 
-/** An account number shown as •••• 1234 until the person chooses to reveal it, with a copy button. */
+/** An account number shown in full, with a copy button and an eye to hide it (for shoulder-surfing, e.g. on a train). */
 export function SensitiveValue({ value }: { value: string }) {
   const { t } = useT("finance");
-  const [shown, setShown] = useState(false);
+  const [shown, setShown] = useState(true);
   const [copied, setCopied] = useState(false);
   const masked = value.length > 4 ? `${"•".repeat(Math.min(value.length - 4, 8))} ${value.slice(-4)}` : value;
 
