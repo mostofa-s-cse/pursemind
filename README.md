@@ -1,4 +1,6 @@
-# Hisabai (হিসাবাই)
+# PurseMind (পার্সমাইন্ড)
+
+*Manage your money with intelligence.*
 
 Personal finance & wallet manager for Bangladesh. Next.js 16 (App Router) + Supabase (Postgres, Auth, Storage) + Claude. English and Bangla, light and dark, mobile-first. Default currency ৳ BDT.
 

@@ -1,4 +1,4 @@
-# Hisabai: system design for scale and security
+# PurseMind: system design for scale and security
 
 Status legend: `[x]` done, `[~]` in progress, `[ ]` planned. Keep this file honest; update it in the same commit as the work.
 

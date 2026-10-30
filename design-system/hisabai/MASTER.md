@@ -6,7 +6,7 @@
 
 ---
 
-**Project:** Hisabai
+**Project:** PurseMind
 **Generated:** 2026-10-28 11:40:35
 **Category:** Fintech/Crypto
 **Design Dials:** Motion 4/10 (Standard) | Density 6/10 (Standard)

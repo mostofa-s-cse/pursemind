@@ -1,4 +1,4 @@
-# Hisabai: project status and handover
+# PurseMind: project status and handover
 
 Last session's hand-off (preferences, history, exact next steps): `docs/SESSION_RESUME.md`.
 
@@ -6,7 +6,7 @@ Read this first in a new session. It says what exists, how it works, what was ve
 
 ## What this is
 
-Hisabai (হিসাবাই) is a personal finance and wallet manager for people in Bangladesh. One user tracks cash, bank accounts and mobile wallets (bKash, Nagad, Rocket, Upay), income and expenses, transfers, budgets, savings goals, debts, recurring bills, reports, and gets AI insights. Default currency is ৳ BDT. UI is English and Bangla, light and dark, mobile-first.
+PurseMind (পার্সমাইন্ড, formerly Hisabai) is a personal finance and wallet manager for people in Bangladesh. One user tracks cash, bank accounts and mobile wallets (bKash, Nagad, Rocket, Upay), income and expenses, transfers, budgets, savings goals, debts, recurring bills, reports, and gets AI insights. Default currency is ৳ BDT. UI is English and Bangla, light and dark, mobile-first.
 
 Owner: GitHub `mostofa-s-cse`. Repo: `mostofa-s-cse/hisabai` (private). The owner wants only their own username as author and contributor, so never add co-author trailers or other names to commits.
 
@@ -246,3 +246,5 @@ Account page: every detail (bank, account number, holder, branch, address, card 
 Update (owner's decision, same day): the **full card number is now stored** (`accounts.card_number`, 12-19 digits, migration 025), like the account number, shown with an eye and a copy button on the account page, typed with spaces in groups of four. `card_last4` stays as the short form (filled from the number; older rows and a bare 4-digit entry keep only that). The section is called "Account and card details". Still never store a CVV/CVC, PIN, OTP or password. The number is plain text in Postgres, protected by RLS (own rows only), and it is included in the user's backup file; the AI context never receives it. If this app ever serves strangers at scale, revisit app-level encryption (a key in server env, decrypt only for the account page) before production.
 
 Scrollbars (end of `globals.css`): macOS-style, no track, slim rounded thumb that darkens on hover, light and dark variants (`--scroll-thumb`). Chrome, Edge and Safari use `::-webkit-scrollbar`; Firefox gets `scrollbar-width: thin`. Do not set `scrollbar-width` or `scrollbar-color` for WebKit browsers: Chrome then ignores the pseudo-element rules. `.no-scrollbar` still hides them. Dev server note: after editing `globals.css` the dev CSS can go stale; `rm -rf .next` and restart `pnpm -s dev`.
+
+Where "hisabai" still appears on purpose (changing these would break running things; the product name everywhere a user or a reader sees is PurseMind): the GitHub repo name `mostofa-s-cse/hisabai`; `supabase/config.toml` `project_id` (it names the local Docker containers, `supabase_db_hisabai`, used by `scripts/run-sql-tests.sh`, `scripts/seed-dev.mjs` and the SQL test headers); pg_cron job names `hisabai-*` (migration 007); the Redis key prefix `hisabai:rl:` in `rate-limit.ts` (renaming resets live counters); the backup file tag `app: "hisabai"` that old backups carry and `restore_backup` still requires (the web layer maps new files, tagged `pursemind`, to it); old migration comments; the `design-system/hisabai/` folder; and the example address `help@hisabai.app` in `env.test.ts`. package.json `name` is now `pursemind`.

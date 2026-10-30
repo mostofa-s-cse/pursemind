@@ -1,7 +1,7 @@
 # Security and legal readiness: plan and status
 
 Status: **started 2026-10-30**. Goal: before launch, the app is actually secure (so there is little to claim for) and the
-Terms and Privacy Policy say clearly what Hisabai is and is not responsible for. A disclaimer cannot excuse our own
+Terms and Privacy Policy say clearly what PurseMind is and is not responsible for. A disclaimer cannot excuse our own
 negligence, so both halves are needed. Everything legal here is a draft for a Bangladeshi lawyer to review; no law
 names are asserted in this file on purpose.
 
