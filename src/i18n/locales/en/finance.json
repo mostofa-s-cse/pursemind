@@ -129,9 +129,9 @@
     "adjustIn": "Add to balance",
     "adjustOut": "Remove from balance",
     "receipt": "Receipt",
-    "uploadReceipt": "Attach a receipt (image or PDF, max 5 MB)",
+    "uploadReceipt": "Attach a receipt (image or PDF, max 2 MB)",
     "receiptAttached": "Receipt attached",
-    "receiptTooLarge": "That file is larger than 5 MB.",
+    "receiptTooLarge": "That file is {{size}} MB. The limit is 2 MB, please choose a smaller one.",
     "viewReceipt": "View receipt",
     "untitled": "Untitled",
     "searchPlaceholder": "Search description or notes…",
@@ -154,7 +154,8 @@
     "scanUnavailable": "AI scanning isn’t set up yet.",
     "showing_one": "Showing {{formatted}} transaction",
     "showing_other": "Showing {{formatted}} transactions",
-    "deleteTitle": "Delete this transaction?"
+    "deleteTitle": "Delete this transaction?",
+    "receiptBadType": "Only JPG, PNG, WebP or PDF files can be attached."
   },
   "transfers": {
     "title": "Transfers",

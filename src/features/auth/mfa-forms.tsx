@@ -157,7 +157,7 @@ export function MfaSettings({ factorId, required, isStaff }: { factorId: string 
             {setup && (
               <div className="grid gap-3 sm:grid-cols-[auto_1fr] sm:items-center">
                 {/* eslint-disable-next-line @next/next/no-img-element -- data URL QR from the auth server */}
-                <img src={setup.qr} alt={t("mfa.qrAlt")} className="mx-auto size-40 rounded-lg bg-white p-2" />
+                <img src={setup.qr} alt={t("mfa.qrAlt")} width={160} height={160} loading="lazy" decoding="async" className="mx-auto size-40 rounded-lg bg-white p-2" />
                 <div className="space-y-1">
                   <p className="text-xs text-muted-foreground">{t("mfa.manual")}</p>
                   <code className="block break-all rounded-md bg-muted px-2 py-1.5 font-mono text-xs">{setup.secret}</code>

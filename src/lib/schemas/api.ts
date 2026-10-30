@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { RECEIPT_MAX_BYTES } from "@/lib/receipt";
 import { isoDateSchema } from "./common";
 
 /** Query string for GET /api/export. A range wider than 10 years is refused (protects memory and the DB). */
@@ -13,12 +14,11 @@ export const exportQuerySchema = z
 
 export const authCallbackSchema = z.object({ code: z.string().min(8).max(512) });
 
-const MAX_RECEIPT_BYTES = 5 * 1024 * 1024;
 export const receiptUploadSchema = z.object({
   file: z
     .instanceof(File)
     .refine((f) => ["image/jpeg", "image/png", "image/webp"].includes(f.type), "unsupported type")
-    .refine((f) => f.size > 0 && f.size <= MAX_RECEIPT_BYTES, "file size"),
+    .refine((f) => f.size > 0 && f.size <= RECEIPT_MAX_BYTES, "file size"),
 });
 
 // ---- backup file (POST /api/restore) ----------------------------------------------------------

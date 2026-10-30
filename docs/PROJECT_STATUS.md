@@ -224,3 +224,11 @@ A server action called from the browser throws (instead of returning `{ ok: fals
 Trap: a `stable` SQL function such as `public_settings()` does not see a write made earlier in the same statement, so SQL tests must read it in a separate statement.
 
 Expired session: with no valid session the proxy redirects a server-action POST to /login, which the client reports as "An unexpected response was received from the server" (it looked like a server error). `guard()` now probes a protected page (`HEAD /dashboard`, `redirect: manual`); if that redirects, it shows "Your session has expired" and goes to `/login?next=<current path>` after 1.8 s. Rate-limit (429) and maintenance (503) replies to an action POST still show the generic server message.
+
+## Loading screens, images, caching, receipts (2026-10-30)
+
+Every signed-in route has a `loading.tsx` skeleton (`src/components/shared/skeletons.tsx` blocks copy the real cards, grids and spacing); `(app)/loading.tsx` and `(admin)/loading.tsx` are generic fallbacks. Skeletons announce "Loading" once (`role=status aria-busy`) and hide the grey blocks from screen readers. Auth, landing and legal pages are fast/static and have none. To check a skeleton, add a temporary `await new Promise(r => setTimeout(r, 3500))` at the top of a page (delaying the response from outside only delays the loading shell too).
+
+Images: wallet logos use `next/image` with `loading="lazy"`; avatars decode async; QR is lazy. Caching: `/_next/static` and fonts are immutable (Next); `/brands/*` has a week of `max-age` plus a day of stale-while-revalidate; optimized images live 31 days (`images.minimumCacheTTL`); client router cache keeps visited pages 30 s (`experimental.staleTimes`, saving clears it through `revalidatePath`); platform settings 30 s in memory. Per-user pages and API replies are deliberately NOT cached on the server or CDN (money data). Dev mode shows no-cache for images; check in a production build.
+
+Receipts: limit is now 2 MB everywhere (`src/lib/receipt.ts`, scan endpoint schema, storage bucket via migration 023). The form warns before uploading (size shown, or wrong file type) and the picker is a real button that clicks a hidden input (the old visually hidden input inside a label did not open the picker for the owner). The "Scan with AI" button only appears after an image is attached.

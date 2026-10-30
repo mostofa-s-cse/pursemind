@@ -1,7 +1,7 @@
 "use client";
 
 import { guard, isNetworkError } from "@/lib/net/guard";
-import { createContext, useCallback, useContext, useMemo, useState, useTransition } from "react";
+import { createContext, useCallback, useContext, useMemo, useRef, useState, useTransition } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
@@ -14,6 +14,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Field, MoneyInput, Segmented } from "@/components/shared/form";
 import { createClient } from "@/lib/supabase/client";
 import { today } from "@/lib/dates";
+import { RECEIPT_TYPES, receiptProblem } from "@/lib/receipt";
 import type { Account, Category, Transaction } from "@/types/domain";
 import { saveTransaction } from "./actions";
 import { transactionSchema, type TransactionFormInput, type TransactionValues } from "./schemas";
@@ -140,6 +141,8 @@ function TransactionForm({
   const [uploading, setUploading] = useState(false);
   const [scanFile, setScanFile] = useState<File | null>(null);
   const [scanning, setScanning] = useState(false);
+  const [receiptError, setReceiptError] = useState<string | null>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
 
   const form = useForm<TransactionFormInput, unknown, TransactionValues>({
     resolver: zodResolver(transactionSchema),
@@ -160,10 +163,15 @@ function TransactionForm({
 
   const onReceipt = async (file: File | undefined) => {
     if (!file) return;
-    if (file.size > 5 * 1024 * 1024) {
-      toast.error(t("transactions.receiptTooLarge"));
+    // Warn before uploading anything: too big or the wrong kind of file.
+    const problem = receiptProblem(file);
+    if (problem) {
+      const message = problem.code === "size" ? t("transactions.receiptTooLarge", { size: problem.mb }) : t("transactions.receiptBadType");
+      setReceiptError(message);
+      toast.error(message);
       return;
     }
+    setReceiptError(null);
     setUploading(true);
     const supabase = createClient();
     const ext = file.name.split(".").pop()?.toLowerCase().replace(/[^a-z0-9]/g, "") || "bin";
@@ -335,16 +343,37 @@ function TransactionForm({
             </div>
           </div>
         ) : (
-          <label className="flex h-10 cursor-pointer items-center gap-2 rounded-lg border border-dashed px-3 text-sm text-muted-foreground transition-colors hover:bg-muted/50 focus-within:ring-3 focus-within:ring-ring/50">
-            {uploading ? <Loader2Icon className="size-4 animate-spin" aria-hidden="true" /> : <PaperclipIcon className="size-4" aria-hidden="true" />}
-            {uploading ? tc("state.loading") : t("transactions.uploadReceipt")}
+          <>
+            {/* A real button that opens the picker: works in every browser, unlike clicking a visually hidden input. */}
+            <button
+              type="button"
+              disabled={uploading}
+              onClick={() => fileInput.current?.click()}
+              aria-describedby={receiptError ? "tx-receipt-error" : undefined}
+              className="flex h-10 w-full items-center gap-2 rounded-lg border border-dashed px-3 text-start text-sm text-muted-foreground transition-colors hover:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none disabled:opacity-60"
+            >
+              {uploading ? <Loader2Icon className="size-4 animate-spin" aria-hidden="true" /> : <PaperclipIcon className="size-4" aria-hidden="true" />}
+              {uploading ? tc("state.loading") : t("transactions.uploadReceipt")}
+            </button>
             <input
+              ref={fileInput}
               type="file"
-              accept="image/jpeg,image/png,image/webp,application/pdf"
-              className="sr-only"
-              onChange={(e) => onReceipt(e.target.files?.[0])}
+              accept={RECEIPT_TYPES.join(",")}
+              hidden
+              tabIndex={-1}
+              onChange={(e) => {
+                const input = e.currentTarget;
+                void onReceipt(input.files?.[0]).finally(() => {
+                  input.value = ""; // so choosing the same file again still fires a change
+                });
+              }}
             />
-          </label>
+            {receiptError && (
+              <p id="tx-receipt-error" role="alert" className="text-xs text-destructive">
+                {receiptError}
+              </p>
+            )}
+          </>
         )}
       </div>
 

@@ -29,8 +29,22 @@ const nextConfig: NextConfig = {
     NEXT_PUBLIC_APP_COMMIT: commit,
     NEXT_PUBLIC_BUILD_DATE: new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Dhaka" }),
   },
+  images: {
+    // Wallet logos never change: let optimized copies live for 31 days, in modern formats.
+    minimumCacheTTL: 60 * 60 * 24 * 31,
+    formats: ["image/avif", "image/webp"],
+  },
+  experimental: {
+    // Going back to a page seen in the last 30 s shows it at once instead of waiting for the server. Saving anything
+    // clears this cache (server actions call revalidatePath), so edited data never shows stale.
+    staleTimes: { dynamic: 30, static: 180 },
+  },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      // Files in /public have no hash in their name; a week in the browser plus a day of stale-while-revalidate is safe.
+      { source: "/brands/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=86400" }] },
+    ];
   },
   turbopack: {
     rules: {

@@ -19,7 +19,7 @@ export function BrandLogo({ brand, className, alt }: { brand: BrandKey; classNam
   const b = BRANDS[brand];
   return (
     <span className={cn("relative inline-block shrink-0 overflow-hidden rounded-[24%] bg-white shadow-sm ring-1 ring-black/5", className ?? "size-10")}>
-      <Image src={b.src} alt={alt ?? b.name} fill sizes="64px" className="object-cover" />
+      <Image src={b.src} alt={alt ?? b.name} fill sizes="64px" loading="lazy" decoding="async" className="object-cover" />
     </span>
   );
 }

@@ -129,9 +129,9 @@
     "adjustIn": "ব্যালেন্সে যোগ",
     "adjustOut": "ব্যালেন্স থেকে বাদ",
     "receipt": "রসিদ",
-    "uploadReceipt": "রসিদ যোগ করুন (ছবি বা পিডিএফ, সর্বোচ্চ ৫ এমবি)",
+    "uploadReceipt": "রসিদ যোগ করুন (ছবি বা পিডিএফ, সর্বোচ্চ ২ এমবি)",
     "receiptAttached": "রসিদ যোগ করা হয়েছে",
-    "receiptTooLarge": "ফাইলটি ৫ এমবির চেয়ে বড়।",
+    "receiptTooLarge": "ফাইলটি {{size}} এমবি। সীমা ২ এমবি, ছোট একটি ফাইল বেছে নিন।",
     "viewReceipt": "রসিদ দেখুন",
     "untitled": "শিরোনামহীন",
     "searchPlaceholder": "বিবরণ বা নোট খুঁজুন…",
@@ -154,7 +154,8 @@
     "scanUnavailable": "এআই স্ক্যান এখনো চালু করা হয়নি।",
     "showing_one": "{{formatted}}টি লেনদেন দেখানো হচ্ছে",
     "showing_other": "{{formatted}}টি লেনদেন দেখানো হচ্ছে",
-    "deleteTitle": "এই লেনদেনটি মুছবেন?"
+    "deleteTitle": "এই লেনদেনটি মুছবেন?",
+    "receiptBadType": "শুধু JPG, PNG, WebP বা পিডিএফ ফাইল যোগ করা যাবে।"
   },
   "transfers": {
     "title": "ট্রান্সফার",
