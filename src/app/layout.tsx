@@ -58,7 +58,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <I18nProvider language={lng} resources={resources}>
       <html lang={lng} data-scroll-behavior="smooth" suppressHydrationWarning className={`${plex.variable} ${bengali.variable} ${display.variable} ${mono.variable}`}>
-        <body>
+        {/* Extensions (Grammarly, ColorZilla, password managers) add attributes to <body> before React loads; that is not our bug. */}
+        <body suppressHydrationWarning>
           <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange nonce={nonce}>
             <TooltipProvider delay={150}>
               <CursorEffect />
