@@ -17,15 +17,18 @@ export function AppToaster() {
       gap={10}
       toastOptions={{
         classNames: {
+          // A calm card: solid surface, soft border tinted by kind, colored icon. No edge bar (it poked out of the
+          // rounded corners). Sonner positions its close button with `transform`, so that is reset before centering it.
           toast:
-            "!rounded-2xl !border !border-border !bg-popover/95 !pe-10 !text-popover-foreground !shadow-[0_18px_50px_-24px_oklch(0.15_0.05_258/0.45)] backdrop-blur-md !ps-4 !py-3.5 before:absolute before:inset-y-3 before:start-0 before:w-1 before:rounded-full before:bg-[var(--toast-edge,var(--border))]",
-          title: "!font-medium !text-sm",
+            "!rounded-xl !border !border-border !bg-popover !text-popover-foreground !shadow-[0_18px_50px_-24px_oklch(0.15_0.05_258/0.45)] !ps-4 !pe-11 !py-3",
+          title: "!font-medium !text-sm !leading-snug",
           description: "!text-muted-foreground !text-xs",
-          success: "[--toast-edge:var(--income)] [&_[data-icon]]:!text-income",
-          error: "[--toast-edge:var(--expense)] [&_[data-icon]]:!text-expense",
-          warning: "[--toast-edge:var(--warning)] [&_[data-icon]]:!text-warning",
-          info: "[--toast-edge:var(--primary)] [&_[data-icon]]:!text-primary",
-          closeButton: "!start-auto !end-2 !top-1/2 !-translate-y-1/2 !translate-x-0 !border-0 !bg-transparent !text-muted-foreground hover:!bg-muted hover:!text-foreground",
+          success: "!border-income/35 [&_[data-icon]]:!text-income",
+          error: "!border-expense/35 [&_[data-icon]]:!text-expense",
+          warning: "!border-warning/45 [&_[data-icon]]:!text-warning",
+          info: "!border-primary/35 [&_[data-icon]]:!text-primary",
+          closeButton:
+            "!transform-none !start-auto !end-2.5 !top-1/2 !-translate-y-1/2 !size-6 !rounded-md !border-0 !bg-transparent !text-muted-foreground transition-colors hover:!bg-muted hover:!text-foreground [&>svg]:!size-3.5",
           actionButton: "!bg-primary !text-primary-foreground !rounded-lg",
         },
       }}
