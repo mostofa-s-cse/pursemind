@@ -4,7 +4,7 @@
  * client-side call goes through `guard`, which turns the throw into the usual failure result with a translatable key.
  */
 
-export type NetFailure = { ok: false; error: "common:errors.offline" | "common:errors.server"; fieldErrors?: undefined; data?: undefined };
+export type NetFailure = { ok: false; error: "common:errors.offline" | "common:errors.server" | "common:errors.sessionExpired"; fieldErrors?: undefined; data?: undefined };
 
 const NETWORK_MESSAGE = /failed to fetch|fetch failed|load failed|networkerror|network request failed|network error|err_internet|err_network|aborted/i;
 
@@ -23,12 +23,31 @@ export const netFailure = (error: unknown): NetFailure => ({ ok: false, error: i
 /** True when `guard` produced the failure (the call threw), as opposed to the action returning one. */
 export const isNetFailure = (res: unknown): res is NetFailure => (res as NetFailure | undefined)?.ok === false && typeof (res as NetFailure).error === "string" && (res as NetFailure).error.startsWith("common:errors.");
 
+/**
+ * An expired or deleted session makes the proxy answer a server-action POST with a redirect to /login, which the
+ * client reports as "unexpected response". Ask a protected page whether we are signed out before blaming the server.
+ */
+async function sessionExpired(error: unknown): Promise<boolean> {
+  if (!/unexpected response/i.test(error instanceof Error ? error.message : "")) return false;
+  try {
+    const probe = await fetch("/dashboard", { method: "HEAD", redirect: "manual", cache: "no-store" });
+    return probe.type === "opaqueredirect" || probe.status === 401;
+  } catch {
+    return false;
+  }
+}
+
 export async function guard<T>(call: () => Promise<T>): Promise<T | NetFailure> {
   try {
     return await call();
   } catch (error) {
     if (isControlFlow(error)) throw error;
     console.warn("[action failed]", error instanceof Error ? error.message : error);
+    if (await sessionExpired(error)) {
+      // Give the message a moment to be read, then go to sign-in and come back here afterwards.
+      setTimeout(() => window.location.assign(`/login?next=${encodeURIComponent(window.location.pathname)}`), 1800);
+      return { ok: false, error: "common:errors.sessionExpired" };
+    }
     return netFailure(error);
   }
 }

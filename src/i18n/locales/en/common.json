@@ -102,7 +102,8 @@
     "offlineBody": "Changes can’t be saved until your connection is back.",
     "backOnline": "Back online",
     "pageOfflineTitle": "No internet connection",
-    "pageOfflineBody": "We couldn’t reach the server. Check your connection and try again."
+    "pageOfflineBody": "We couldn’t reach the server. Check your connection and try again.",
+    "sessionExpired": "Your session has expired. Taking you to sign in…"
   },
   "appFooter": {
     "version": "Version {{version}}",
