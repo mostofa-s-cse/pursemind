@@ -1,6 +1,7 @@
 import "server-only";
 import { listAccounts } from "./accounts";
 import { getBudgetUsage } from "./budgets";
+import { getDebtSummary } from "./debts";
 import { listGoals } from "./goals";
 import { getCashflow, getCategoryTotals, pickBucket, sumCashflow } from "./reports";
 import { recentTransactions } from "./transactions";
@@ -18,7 +19,7 @@ export async function getDashboard(range: DateRange) {
   const trendRange: DateRange = { from: monthStart(shiftMonth(now, -5)), to: monthEnd(now) };
   const threeMonths: DateRange = { from: monthStart(shiftMonth(now, -3)), to: monthEnd(shiftMonth(now, -1)) };
 
-  const [accounts, flow, expenseByCategory, trend, budgets, goals, recent, prior] = await Promise.all([
+  const [accounts, flow, expenseByCategory, trend, budgets, goals, recent, prior, debts] = await Promise.all([
     listAccounts(),
     getCashflow(range, bucket),
     getCategoryTotals(range, "expense"),
@@ -27,6 +28,7 @@ export async function getDashboard(range: DateRange) {
     listGoals(),
     recentTransactions(DASHBOARD_LIST_SIZE),
     getCashflow(threeMonths, "month"),
+    getDebtSummary(),
   ]);
 
   const totals = sumCashflow(flow);
@@ -92,6 +94,7 @@ export async function getDashboard(range: DateRange) {
       .sort((a, b) => b.created_at.localeCompare(a.created_at))
       .slice(0, DASHBOARD_LIST_SIZE),
     recent,
+    debts,
     healthScore,
     factors,
   };

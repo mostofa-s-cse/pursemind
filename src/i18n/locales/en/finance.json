@@ -268,7 +268,12 @@
     "accountHint": "Optional. If chosen, the account balance is updated too (not counted as income or expense).",
     "noAccount": "Don’t touch any account",
     "empty": "No debts recorded",
-    "emptyHint": "Lend or borrow money? Add it here so nothing is forgotten."
+    "emptyHint": "Lend or borrow money? Add it here so nothing is forgotten.",
+    "noneOpen": "Nothing open",
+    "openCount_one": "{{formatted}} open",
+    "openCount_other": "{{formatted}} open",
+    "overdueCount_one": "{{formatted}} overdue",
+    "overdueCount_other": "{{formatted}} overdue"
   },
   "recurring": {
     "title": "Recurring transactions",

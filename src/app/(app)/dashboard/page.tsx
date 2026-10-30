@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowDownLeftIcon, ArrowUpRightIcon, PiggyBankIcon, ScaleIcon, ReceiptTextIcon } from "lucide-react";
+import { ArrowDownLeftIcon, ArrowUpRightIcon, HandCoinsIcon, HandHelpingIcon, PiggyBankIcon, ScaleIcon, ReceiptTextIcon } from "lucide-react";
 import { getT } from "@/i18n/server";
 import { Amount } from "@/components/shared/amount";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -18,8 +18,10 @@ import { HeroCard } from "@/features/dashboard/hero-card";
 import { Panel, StatCard } from "@/features/dashboard/stat-card";
 import { listCategories, categoryLabel } from "@/lib/data/categories";
 import { getDashboard } from "@/lib/data/dashboard";
+import type { DebtSide } from "@/lib/data/debts";
 import { getProfile } from "@/lib/data/session";
 import { formatDate, formatMonthShort, resolveRange } from "@/lib/dates";
+import { formatNumber } from "@/lib/money";
 import { parseSearch, periodSearchSchema } from "@/lib/schemas/search";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -44,6 +46,13 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     const rest = data.expenseByCategory.slice(5).reduce((a, r) => a + r.total, 0);
     return rest > 0 ? [...top, { name: tc("actions.more"), value: rest, color: "#94a3b8" }] : top;
   })();
+
+  // "3 open · 1 overdue", or a plain "nothing open" when there are none.
+  const debtNote = (side: DebtSide) => {
+    if (side.count === 0) return t("debts.noneOpen");
+    const open = t("debts.openCount", { count: side.count, formatted: formatNumber(side.count, lng, 0) });
+    return side.overdue > 0 ? `${open} · ${t("debts.overdueCount", { count: side.overdue, formatted: formatNumber(side.overdue, lng, 0) })}` : open;
+  };
 
   const bucketLabel = (iso: string) =>
     data.bucket === "month" ? formatMonthShort(iso, lng) : formatDate(iso, lng, "short");
@@ -100,6 +109,19 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             <StatCard label={t("dashboard.totalSavings")} tone="gold" icon={<PiggyBankIcon />} footnote={t("dashboard.savingsHint")}>
               <Amount value={data.totalSavings} locale={lng} className="font-semibold" />
             </StatCard>
+          </div>
+
+          <div className="grid grid-cols-1 gap-3 @xl/main:grid-cols-2 sm:gap-4">
+            <Link href="/debts" className="block rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+              <StatCard label={t("debts.owedToMe")} tone="income" icon={<HandCoinsIcon />} footnote={debtNote(data.debts.owedToMe)}>
+                <Amount value={data.debts.owedToMe.amount} locale={lng} tone="income" className="font-semibold" />
+              </StatCard>
+            </Link>
+            <Link href="/debts" className="block rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+              <StatCard label={t("debts.iOwe")} tone="expense" icon={<HandHelpingIcon />} footnote={debtNote(data.debts.iOwe)}>
+                <Amount value={data.debts.iOwe.amount} locale={lng} tone="expense" className="font-semibold" />
+              </StatCard>
+            </Link>
           </div>
 
           <div className="grid grid-cols-1 gap-4 @4xl/main:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
