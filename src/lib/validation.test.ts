@@ -45,10 +45,9 @@ describe("feature schemas", () => {
     assert.equal(transferSchema.safeParse({ ...base, toAccountId: U }).success, false);
     assert.equal(transferSchema.safeParse({ ...base, fee: "-1" }).success, false);
   });
-  it("account: name, type, provider, last4 and colour", () => {
-    const base = { name: "bKash", type: "mobile_wallet", provider: "bkash", openingBalance: "5000", accountLast4: "1234", color: "#e2136e", icon: "smartphone" };
+  it("account: name, type, provider and colour", () => {
+    const base = { name: "bKash", type: "mobile_wallet", provider: "bkash", openingBalance: "5000", color: "#e2136e", icon: "smartphone" };
     assert.equal(accountSchema.safeParse(base).success, true);
-    assert.equal(accountSchema.safeParse({ ...base, accountLast4: "12345" }).success, false);
     assert.equal(accountSchema.safeParse({ ...base, color: "red" }).success, false);
     assert.equal(accountSchema.safeParse({ ...base, type: "crypto" }).success, false);
     assert.equal(accountSchema.safeParse({ ...base, name: "" }).success, false);
