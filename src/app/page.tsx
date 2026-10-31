@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { LinkLandingRedirect } from "@/features/auth/link-landing-redirect";
 import { LandingPage } from "@/features/landing/landing-page";
 import { getT } from "@/i18n/server";
 import { createClient } from "@/lib/supabase/server";
@@ -22,5 +23,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
     data: { user },
   } = await supabase.auth.getUser();
   if (user) redirect("/dashboard");
-  return <LandingPage />;
+  return (
+    <>
+      <LinkLandingRedirect />
+      <LandingPage />
+    </>
+  );
 }

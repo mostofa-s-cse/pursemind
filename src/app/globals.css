@@ -139,6 +139,15 @@
     @apply font-sans;
     scroll-behavior: smooth;
   }
+  /* Bangla glyphs are denser and have tall matras: a little more size and leading, and Hind Siliguri first. */
+  html[lang="bn"] {
+    font-family: var(--font-bengali), var(--font-plex), ui-sans-serif, system-ui, sans-serif;
+    font-size: 106.25%;
+  }
+  html[lang="bn"] body {
+    line-height: 1.7;
+    letter-spacing: 0;
+  }
   body {
     @apply bg-background text-foreground antialiased;
     min-height: 100dvh;

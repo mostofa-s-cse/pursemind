@@ -27,8 +27,10 @@ export function ExportMenu({ from, to }: { from: string; to: string }) {
       if (res.status !== 202) return fail(res.status === 429 && started.error === "rate_limited" ? "rate_limited" : enqueueFailureCode(res.status, started.error));
       const outcome = await pollJob(started.jobId, 240_000);
       if (!outcome.ok) return fail(outcome.code);
-      toast.success(t("export.ready"), { id: toastId });
-      window.location.assign(`/api/jobs/${started.jobId}/download`);
+      // Mobile browsers often block a download started after a long wait (no tap behind it), so also offer a tap.
+      const url = `/api/jobs/${started.jobId}/download`;
+      toast.success(t("export.ready"), { id: toastId, duration: 30_000, action: { label: t("export.download"), onClick: () => window.location.assign(url) } });
+      window.location.assign(url);
     } catch (error) {
       fail(isNetworkError(error) ? "offline" : "server");
     } finally {

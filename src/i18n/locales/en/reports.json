@@ -20,6 +20,7 @@
     "xlsx": "Excel (.xlsx)",
     "pdf": "PDF (.pdf)",
     "preparing": "Preparing your file…",
+    "download": "Download",
     "ready": "Your file is ready",
     "failed": "Couldn’t prepare the file. Please try again.",
     "busy": "An export is already being prepared.",

@@ -13,6 +13,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { signIn, signUp } from "./actions";
+import { GoogleButton } from "./google-button";
 import { IconField } from "./icon-field";
 import { TurnstileWidget } from "./turnstile-widget";
 import { signInSchema, signUpSchema, type AuthResult } from "./schemas";
@@ -63,6 +64,7 @@ export function AuthForm({ mode, next }: { mode: "login" | "signup"; next?: stri
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
+      <GoogleButton next={next} />
       {isSignup && (
         <div className="space-y-1.5">
           <Label htmlFor="fullName">{t("fields.name")}</Label>

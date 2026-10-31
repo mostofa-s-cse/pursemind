@@ -272,3 +272,11 @@ Production (https://pursemind.vercel.app, built from `main`, served from `icn1`)
 ## Sign-up confirmation landing (2026-10-31)
 
 The sign-up email link now returns to `/auth/confirmed` (`src/app/auth/confirmed/route.ts`), not `/auth/callback`: by the time the browser arrives with `?code=`, the auth server has confirmed the address, so the person is sent to `/login?confirmed=1` with "Your email is confirmed. Sign in below" and no session is kept (an exchanged code is signed out locally at once; if the exchange fails because the link was opened in another browser or twice, the message is shown anyway). A missing or malformed code goes to `/login?link=invalid`. Password recovery still uses `/auth/callback?next=/reset-password` and does sign the person in. The home page also forwards a stray `/?code=` to `/auth/confirmed`: that happens when the auth server ignores `emailRedirectTo` and falls back to the Site URL, usually because `NEXT_PUBLIC_SITE_URL` in Vercel is not `https://pursemind.vercel.app` or the address is not on the Redirect URLs list (`https://pursemind.vercel.app/**` is). Check both when a link lands on `/`.
+
+## Mobile fixes and Google sign-in (2026-10-31)
+
+- Account card balance no longer truncates on phones (container-query font size, `account-card.tsx`).
+- Export: after the file is ready the toast stays 30 s with a **Download** button, because mobile browsers can block a download started without a tap (`export-menu.tsx`).
+- Bangla: `html[lang="bn"]` uses Hind Siliguri first, 106.25% size, line-height 1.7 (`globals.css`).
+- Email links that reach `/` with the result in the URL fragment (`#access_token`, `#error=...`, common in phone mail apps and link scanners) are sent to `/login?confirmed=1` or `/login?link=invalid` by `LinkLandingRedirect`. `?confirmed=1` is only a message flag; the real gate is the auth server's "Confirm email" setting (check it is on for the hosted project).
+- "Continue with Google" on login and sign-up (`signInWithGoogle`, `google-button.tsx`, Supabase Google provider, returns through `/auth/callback`). Needs the Google OAuth client ID and secret in Dashboard > Authentication > Providers > Google, with `https://nxqqgsomtkloenjksryd.supabase.co/auth/v1/callback` as the Google redirect URI. Not yet browser-tested.

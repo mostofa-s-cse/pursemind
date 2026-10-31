@@ -49,7 +49,7 @@ export async function AccountCard({
       aria-label={`${account.name}, ${kind}`}
     >
       <div
-        className="relative isolate aspect-[1.586] overflow-hidden rounded-[1.4rem] p-5 text-white shadow-[0_18px_40px_-22px_var(--card-c)] transition-transform duration-300 group-hover:-translate-y-1 group-hover:shadow-[0_26px_50px_-24px_var(--card-c)] motion-reduce:transition-none motion-reduce:group-hover:translate-y-0"
+        className="@container relative isolate aspect-[1.586] overflow-hidden rounded-[1.4rem] p-5 text-white shadow-[0_18px_40px_-22px_var(--card-c)] transition-transform duration-300 group-hover:-translate-y-1 group-hover:shadow-[0_26px_50px_-24px_var(--card-c)] motion-reduce:transition-none motion-reduce:group-hover:translate-y-0"
         style={
           {
             "--card-c": base,
@@ -101,7 +101,7 @@ export async function AccountCard({
               {account.account_number && <p className="num truncate text-[0.95rem] font-medium tracking-[0.12em] [text-shadow:0_1px_2px_rgb(0_0_0/0.2)]">{groupDigits(account.account_number)}</p>}
               {account.account_holder && <p className="mb-2 truncate text-[0.68rem] uppercase tracking-[0.1em] text-white/80">{account.account_holder}</p>}
               <p className="text-[0.68rem] uppercase tracking-[0.12em] text-white/70">{t("accounts.currentBalance")}</p>
-              <p className="truncate text-2xl font-semibold tracking-tight [text-shadow:0_1px_2px_rgb(0_0_0/0.2)]">
+              <p className="text-[clamp(1.05rem,7cqw,1.5rem)] font-semibold leading-tight tracking-tight [text-shadow:0_1px_2px_rgb(0_0_0/0.2)]">
                 <Amount value={account.current_balance} locale={lng} currency={account.currency} className="font-semibold" />
               </p>
             </div>

@@ -126,3 +126,17 @@ export async function updatePassword(input: unknown): Promise<AuthResult> {
   await audit("password_changed");
   redirect("/dashboard");
 }
+
+/** Starts "Continue with Google": the auth server returns Google's consent URL; the browser comes back to /auth/callback. */
+export async function signInWithGoogle(next?: string): Promise<AuthResult> {
+  const ip = clientIp(await headers());
+  const limited = await rateLimit("auth", ip);
+  if (!limited.ok) return { error: "errors.rateLimited" };
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider: "google",
+    options: { redirectTo: `${env().NEXT_PUBLIC_SITE_URL}/auth/callback?next=${encodeURIComponent(safeNext(next))}` },
+  });
+  if (error || !data.url) return { error: "errors.googleUnavailable" };
+  redirect(data.url);
+}
