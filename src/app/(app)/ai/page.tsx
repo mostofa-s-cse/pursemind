@@ -3,6 +3,7 @@ import { getT } from "@/i18n/server";
 import { PageHeader } from "@/components/shared/page-header";
 import { AiPanel, type SavedInsight } from "@/features/ai/ai-panel";
 import { requireUser } from "@/lib/data/session";
+import { getAiKey } from "@/lib/ai/key";
 import { env } from "@/lib/env";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -25,7 +26,7 @@ export default async function AiPage() {
   return (
     <div className="space-y-6">
       <PageHeader title={t("title")} description={t("subtitle")} />
-      <AiPanel configured={!!env().ANTHROPIC_API_KEY || env().AI_STUB} initial={initial} locale={lng} />
+      <AiPanel configured={env().AI_STUB || !!(await getAiKey(supabase))} initial={initial} locale={lng} />
     </div>
   );
 }

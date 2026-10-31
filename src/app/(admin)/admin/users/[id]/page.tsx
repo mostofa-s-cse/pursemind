@@ -40,6 +40,14 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
   const { supabase, user, isAdmin } = await requireSupport();
   const detail = await getUserDetail(supabase, parsed.data, clientIp(await headers()));
   if (!detail) notFound();
+  const { data: deletion } = await supabase.rpc("admin_get_deletion", { p_user: parsed.data });
+  const purgeAt = (deletion as { purge_at?: string | null } | null)?.purge_at ?? null;
+  let graceDays = 30;
+  if (isAdmin) {
+    const { data: stored } = await supabase.rpc("admin_get_settings");
+    const days = Number((stored as Record<string, { value?: { grace_days?: unknown } }> | null)?.deletion?.value?.grace_days);
+    if (days === 15 || days === 30) graceDays = days;
+  }
 
   return (
     <div className="space-y-6">
@@ -54,7 +62,12 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
         <StatusBadge user={detail} />
       </header>
 
-      {detail.suspended_at && (
+      {purgeAt && (
+        <p role="status" className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">
+          Scheduled for deletion. The account and all its data are removed for good on {formatDateTime(purgeAt)}. Until then an admin can restore it.
+        </p>
+      )}
+      {detail.suspended_at && !purgeAt && (
         <p role="status" className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">
           Suspended on {formatDateTime(detail.suspended_at)}: {detail.suspended_reason}
         </p>
@@ -119,6 +132,8 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
             target={{ id: detail.id, email: detail.email, role: detail.role, suspended: !!detail.suspended_at }}
             isAdmin={isAdmin}
             isSelf={detail.id === user.id}
+            graceDays={graceDays}
+            deletionPurgeAt={purgeAt}
           />
         </CardContent>
       </Card>

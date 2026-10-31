@@ -11,7 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
-import { saveSetting } from "./actions";
+import { clearAiKey, saveAiKey, saveSetting } from "./actions";
 import type { SettingKey } from "./settings-schemas";
 import { RATE_LIMIT_FIELDS, type RateLimitField } from "@/lib/settings/schema";
 import { AppSelect } from "@/components/shared/app-select";
@@ -25,7 +25,11 @@ export type SettingsFormState = {
   rate_limits: Record<RateLimitField, string>;
   maintenance: { enabled: boolean; message_en: string; message_bn: string };
   announcement: { enabled: boolean; level: "info" | "warning"; text_en: string; text_bn: string };
+  defaults: { language: "auto" | "en" | "bn"; theme: "light" | "dark" | "system" };
+  deletion: { grace_days: "15" | "30" };
 };
+/** Whether an AI key is stored (never the key itself), and whether the server can encrypt one. */
+export type AiKeyState = { last4: string | null; updatedAt: string | null; canStore: boolean; fromEnvironment: boolean };
 export type SettingsMeta = Partial<Record<SettingKey, { updatedAt: string | null; updatedBy: string | null }>>;
 
 function Field({ id, label, hint, error, children }: { id: string; label: string; hint?: string; error?: string; children: React.ReactNode }) {
@@ -149,13 +153,98 @@ function SettingCard<K extends SettingKey>({
   );
 }
 
+/** The AI key is write-only: it is encrypted on the server and only its last four characters are ever shown again. */
+function AiKeyCard({ state }: { state: AiKeyState }) {
+  const router = useRouter();
+  const [pending, startTransition] = useTransition();
+  const [key, setKey] = useState("");
+  const [password, setPassword] = useState("");
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [formError, setFormError] = useState<string | null>(null);
+
+  const run = (call: () => ReturnType<typeof saveAiKey>, done: string) =>
+    startTransition(async () => {
+      setErrors({});
+      setFormError(null);
+      const res = await guard(call);
+      if (!res.ok) {
+        if (res.fieldErrors) setErrors(res.fieldErrors);
+        setFormError(res.fieldErrors ? null : res.error);
+        return;
+      }
+      setKey("");
+      setPassword("");
+      toast.success(done);
+      router.refresh();
+    });
+
+  return (
+    <Card>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          run(() => saveAiKey({ key, password }), "AI key saved");
+        }}
+        className="contents"
+      >
+        <CardHeader>
+          <CardTitle>AI key</CardTitle>
+          <CardDescription>The Anthropic API key used for insights, chat and receipt scanning. A key saved here replaces the one in the server environment.</CardDescription>
+          <p className="text-xs text-muted-foreground">
+            {state.last4
+              ? `A key ending in ${state.last4} is stored${state.updatedAt ? `, saved ${new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Dhaka" }).format(new Date(state.updatedAt))}` : ""}.`
+              : state.fromEnvironment
+                ? "No key saved here; the one in the server environment is in use."
+                : "No key is set, so AI features show a setup notice."}
+          </p>
+        </CardHeader>
+        <CardContent className="flex-1 space-y-4">
+          <Field id="ai-key" label="New key" hint="Paste it once. It is encrypted before it is stored and cannot be shown again." error={errors.key}>
+            <Input id="ai-key" type="password" autoComplete="off" spellCheck={false} className="h-10" placeholder="sk-ant-…" value={key} onChange={(e) => setKey(e.target.value)} aria-invalid={!!errors.key} disabled={!state.canStore} />
+          </Field>
+          {!state.canStore && (
+            <p className="rounded-lg bg-muted px-3 py-2 text-xs text-muted-foreground">
+              Saving is off until the server has SECRETS_ENCRYPTION_KEY (run <code>openssl rand -base64 32</code>, put the result in the environment of the web app and the worker, restart). The key is encrypted with it, so a copy of the database alone is useless.
+            </p>
+          )}
+        </CardContent>
+        <CardFooter className="flex flex-wrap items-end gap-3">
+          <div className="min-w-48 flex-1 space-y-1.5">
+            <Label htmlFor="ai-key-password">Your password</Label>
+            <Input id="ai-key-password" type="password" autoComplete="current-password" className="h-10" value={password} onChange={(e) => setPassword(e.target.value)} aria-invalid={!!errors.password} />
+            {errors.password && (
+              <p role="alert" className="text-xs text-destructive">
+                {errors.password}
+              </p>
+            )}
+          </div>
+          <Button type="submit" size="lg" disabled={pending || !state.canStore || !key || !password}>
+            {pending && <Loader2Icon className="animate-spin" aria-hidden="true" />}
+            Save key
+          </Button>
+          {state.last4 && (
+            <Button type="button" variant="outline" size="lg" disabled={pending || !password} onClick={() => run(() => clearAiKey({ password }), "Stored AI key removed")}>
+              Remove stored key
+            </Button>
+          )}
+          {formError && (
+            <p role="alert" className="w-full text-sm text-destructive">
+              {formError}
+            </p>
+          )}
+        </CardFooter>
+      </form>
+    </Card>
+  );
+}
+
 const MODE_HINT: Record<SettingsFormState["signup_policy"]["mode"], string> = {
   open: "Anyone can create an account.",
   closed: "Nobody can sign up, including through the auth API. To add someone, open sign-ups briefly.",
   domains: "Only email addresses on the listed domains can sign up.",
 };
 
-export function SettingsForm({ initial, meta }: { initial: SettingsFormState; meta: SettingsMeta }) {
+export function SettingsForm({ initial, meta, aiKey }: { initial: SettingsFormState; meta: SettingsMeta; aiKey: AiKeyState }) {
   const [signup, setSignup] = useState(initial.signup_policy);
   const [block, setBlock] = useState(initial.blocklist);
   const [features, setFeatures] = useState(initial.features);
@@ -163,7 +252,9 @@ export function SettingsForm({ initial, meta }: { initial: SettingsFormState; me
   const [rate, setRate] = useState(initial.rate_limits);
   const [maint, setMaint] = useState(initial.maintenance);
   const [ann, setAnn] = useState(initial.announcement);
-  const [e, setE] = useState<Record<SettingKey, Record<string, string>>>({ signup_policy: {}, blocklist: {}, features: {}, ai_limits: {}, rate_limits: {}, maintenance: {}, announcement: {} });
+  const [defaults, setDefaults] = useState(initial.defaults);
+  const [deletion, setDeletion] = useState(initial.deletion);
+  const [e, setE] = useState<Record<SettingKey, Record<string, string>>>({ signup_policy: {}, blocklist: {}, features: {}, ai_limits: {}, rate_limits: {}, maintenance: {}, announcement: {}, defaults: {}, deletion: {} });
   const errorsFor = (k: SettingKey) => ({ errors: e[k], setErrors: (v: Record<string, string>) => setE((s) => ({ ...s, [k]: v })) });
 
   return (
@@ -230,6 +321,50 @@ export function SettingsForm({ initial, meta }: { initial: SettingsFormState; me
             </Field>
           ))}
         </div>
+      </SettingCard>
+
+      <AiKeyCard state={aiKey} />
+
+      <SettingCard
+        settingKey="defaults"
+        title="Site defaults"
+        description="Language and theme for everyone who has not picked their own. People who choose a language or switch the theme keep their choice."
+        meta={meta.defaults}
+        value={defaults}
+        warning="A visitor's first page load follows these. It applies within about 30 seconds of saving."
+        {...errorsFor("defaults")}
+      >
+        <Field id="def-language" label="Default language" error={e.defaults["value.language"]}>
+          <AppSelect id="def-language" value={defaults.language} onValueChange={(v) => setDefaults({ ...defaults, language: v as typeof defaults.language })}>
+            <option value="auto">Follow the visitor’s browser</option>
+            <option value="en">English</option>
+            <option value="bn">বাংলা (Bangla)</option>
+          </AppSelect>
+        </Field>
+        <Field id="def-theme" label="Default theme" hint="Light and dark apply to everyone; System follows each person's device." error={e.defaults["value.theme"]}>
+          <AppSelect id="def-theme" value={defaults.theme} onValueChange={(v) => setDefaults({ ...defaults, theme: v as typeof defaults.theme })}>
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+            <option value="system">Follow the device</option>
+          </AppSelect>
+        </Field>
+      </SettingCard>
+
+      <SettingCard
+        settingKey="deletion"
+        title="Deleting a user"
+        description="When an admin deletes a user, the account is suspended at once and removed for good only after this many days. Until then it can be restored."
+        meta={meta.deletion}
+        value={deletion}
+        warning="The person's own Delete account button in Settings is unchanged: it removes the account right away."
+        {...errorsFor("deletion")}
+      >
+        <Field id="del-days" label="Keep a deleted user for" error={e.deletion["value.grace_days"]}>
+          <AppSelect id="del-days" value={deletion.grace_days} onValueChange={(v) => setDeletion({ grace_days: v as typeof deletion.grace_days })}>
+            <option value="15">15 days</option>
+            <option value="30">1 month (30 days)</option>
+          </AppSelect>
+        </Field>
       </SettingCard>
 
       <SettingCard

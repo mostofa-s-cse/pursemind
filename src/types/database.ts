@@ -601,6 +601,8 @@ export type Database = {
           role: string
           suspended_at: string | null
           suspended_reason: string | null
+          deletion_scheduled_at: string | null
+          deletion_purge_at: string | null
           terms_accepted_at: string | null
           terms_version: string | null
           updated_at: string
@@ -616,6 +618,8 @@ export type Database = {
           role?: string
           suspended_at?: string | null
           suspended_reason?: string | null
+          deletion_scheduled_at?: string | null
+          deletion_purge_at?: string | null
           terms_accepted_at?: string | null
           terms_version?: string | null
           updated_at?: string
@@ -631,6 +635,8 @@ export type Database = {
           role?: string
           suspended_at?: string | null
           suspended_reason?: string | null
+          deletion_scheduled_at?: string | null
+          deletion_purge_at?: string | null
           terms_accepted_at?: string | null
           terms_version?: string | null
           updated_at?: string
@@ -952,9 +958,23 @@ export type Database = {
         }
         Returns: undefined
       }
-      admin_delete_user: {
+      admin_clear_secret: {
+        Args: { p_ip?: string; p_name: string }
+        Returns: undefined
+      }
+      admin_get_deletion: { Args: { p_user: string }; Returns: Json }
+      admin_restore_user: {
+        Args: { p_ip?: string; p_user: string }
+        Returns: undefined
+      }
+      admin_schedule_user_deletion: {
         Args: { p_ip?: string; p_user: string }
         Returns: string
+      }
+      admin_secret_status: { Args: never; Returns: Json }
+      admin_set_secret: {
+        Args: { p_cipher: string; p_ip?: string; p_last4: string; p_name: string }
+        Returns: undefined
       }
       admin_force_signout: {
         Args: { p_ip?: string; p_user: string }
@@ -1005,6 +1025,7 @@ export type Database = {
         Args: { p_ip?: string; p_user: string }
         Returns: undefined
       }
+      get_secret_cipher: { Args: { p_name: string }; Returns: string }
       cashflow: {
         Args: {
           p_account?: string

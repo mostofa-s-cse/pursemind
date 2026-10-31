@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import { SettingsForm, type SettingsFormState, type SettingsMeta } from "@/features/admin/settings-form";
+import { SettingsForm, type AiKeyState, type SettingsFormState, type SettingsMeta } from "@/features/admin/settings-form";
 import { SETTING_KEYS } from "@/features/admin/settings-schemas";
 import { requireAdmin } from "@/lib/admin/guard";
-import { announcementSchema, featuresSchema, maintenanceSchema, aiLimitsSchema, rateLimitsSchema } from "@/lib/settings/schema";
+import { env } from "@/lib/env";
+import { defaultsSchema, deletionSchema, announcementSchema, featuresSchema, maintenanceSchema, aiLimitsSchema, rateLimitsSchema } from "@/lib/settings/schema";
 
 export const metadata: Metadata = { title: "Settings" };
 
@@ -32,7 +33,12 @@ export default async function AdminSettingsPage() {
     rate_limits: { write_per_min: num(ratev.write_per_min), global_per_min: num(ratev.global_per_min), export_per_hour: num(ratev.export_per_hour), restore_per_hour: num(ratev.restore_per_hour) },
     maintenance: maintenanceSchema.catch(maintenanceSchema.parse({})).parse(v("maintenance")),
     announcement: announcementSchema.catch(announcementSchema.parse({})).parse(v("announcement")),
+    defaults: (({ language, theme }) => ({ language: language ?? ("auto" as const), theme }))(defaultsSchema.catch(defaultsSchema.parse({})).parse(v("defaults"))),
+    deletion: { grace_days: String(deletionSchema.catch(deletionSchema.parse({})).parse(v("deletion")).grace_days) as "15" | "30" },
   };
+  const { data: secrets } = await supabase.rpc("admin_secret_status");
+  const keyInfo = (secrets as Record<string, { last4?: string; updated_at?: string }> | null)?.anthropic_api_key;
+  const aiKey: AiKeyState = { last4: keyInfo?.last4 ?? null, updatedAt: keyInfo?.updated_at ?? null, canStore: !!env().SECRETS_ENCRYPTION_KEY, fromEnvironment: !!env().ANTHROPIC_API_KEY };
   const meta: SettingsMeta = Object.fromEntries(SETTING_KEYS.map((k) => [k, { updatedAt: stored[k]?.updated_at ?? null, updatedBy: stored[k]?.updated_by ?? null }]));
 
   return (
@@ -41,7 +47,7 @@ export default async function AdminSettingsPage() {
         <h1 className="text-2xl font-semibold tracking-tight">Settings</h1>
         <p className="text-sm text-muted-foreground">Changes apply to everyone within about 30 seconds. Each save asks for your password and is written to the audit log.</p>
       </header>
-      <SettingsForm initial={initial} meta={meta} />
+      <SettingsForm initial={initial} meta={meta} aiKey={aiKey} />
     </div>
   );
 }

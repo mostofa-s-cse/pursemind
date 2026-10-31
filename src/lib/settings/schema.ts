@@ -57,10 +57,21 @@ export const rateLimitsSchema = z.object({
   restore_per_hour: rateField("restore_per_hour"),
 });
 
+export const THEMES = ["light", "dark", "system"] as const;
+export const LANGUAGES = ["en", "bn"] as const;
+/**
+ * Site-wide starting point for people who have not chosen for themselves. Their own choice (language cookie, theme
+ * toggle) always wins. No language means "follow the browser", which is how the site behaved before this setting.
+ */
+export const defaultsSchema = z.object({ language: z.enum(LANGUAGES).optional(), theme: z.enum(THEMES).default("system") });
+export const DELETION_GRACE_OPTIONS = [15, 30] as const;
+export const deletionSchema = z.object({ grace_days: z.union([z.literal(15), z.literal(30)]).default(30) });
+
 export const SIGNUP_MODES = ["open", "closed", "domains"] as const;
 export const signupPolicySchema = z.object({ mode: z.enum(SIGNUP_MODES).default("open"), domains: z.array(z.string()).default([]) });
 export const blocklistSchema = z.object({ emails: z.array(z.string()).default([]), domains: z.array(z.string()).default([]) });
 
+export type Defaults = z.output<typeof defaultsSchema>;
 export type Features = z.output<typeof featuresSchema>;
 export type Maintenance = z.output<typeof maintenanceSchema>;
 export type Announcement = z.output<typeof announcementSchema>;
@@ -74,6 +85,7 @@ export type PublicSettings = {
   ai_limits: AiLimits;
   rate_limits: RateLimits;
   announcement: Announcement;
+  defaults: Defaults;
 };
 
 const orDefault = <T extends z.ZodType>(schema: T, raw: unknown): z.output<T> => {
@@ -88,6 +100,7 @@ export const DEFAULT_SETTINGS: PublicSettings = {
   ai_limits: aiLimitsSchema.parse({}),
   rate_limits: rateLimitsSchema.parse({}),
   announcement: announcementSchema.parse({}),
+  defaults: defaultsSchema.parse({}),
 };
 
 /** Turns the database's public_settings() JSON into typed settings; anything unreadable becomes the default. */
@@ -101,6 +114,7 @@ export function parsePublicSettings(raw: unknown): PublicSettings {
     ai_limits: orDefault(aiLimitsSchema, r.ai_limits),
     rate_limits: orDefault(rateLimitsSchema, r.rate_limits),
     announcement: orDefault(announcementSchema, r.announcement),
+    defaults: orDefault(defaultsSchema, r.defaults),
   };
 }
 

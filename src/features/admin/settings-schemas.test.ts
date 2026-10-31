@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { saveSettingSchema } from "./settings-schemas";
+import { aiKeySchema, saveSettingSchema } from "./settings-schemas";
 
 const save = (key: string, value: unknown, password = "p") => saveSettingSchema.safeParse({ key, value, password });
 
@@ -65,5 +65,28 @@ describe("settings form schemas", () => {
     for (const [field, bad] of [["write_per_min", "9"], ["write_per_min", "601"], ["global_per_min", "59"], ["export_per_hour", "0"], ["restore_per_hour", "51"], ["export_per_hour", "1.5"], ["export_per_hour", "abc"]]) {
       assert.equal(save("rate_limits", { ...blank, [field]: bad }).success, false, `${field}=${bad}`);
     }
+  });
+
+  it("site defaults: 'auto' leaves the language out, and only known languages and themes pass", () => {
+    const auto = save("defaults", { language: "auto", theme: "dark" });
+    assert.deepEqual(auto.success && auto.data.value, { theme: "dark" });
+    const bn = save("defaults", { language: "bn", theme: "light" });
+    assert.deepEqual(bn.success && bn.data.value, { language: "bn", theme: "light" });
+    assert.equal(save("defaults", { language: "fr", theme: "light" }).success, false);
+    assert.equal(save("defaults", { language: "en", theme: "neon" }).success, false);
+  });
+
+  it("deletion grace period is 15 or 30 days, given as a number or a string", () => {
+    const thirty = save("deletion", { grace_days: "30" });
+    assert.deepEqual(thirty.success && thirty.data.value, { grace_days: 30 });
+    assert.equal(save("deletion", { grace_days: 15 }).success, true);
+    for (const bad of [7, "7", "", "abc", 0, 365]) assert.equal(save("deletion", { grace_days: bad }).success, false, String(bad));
+  });
+
+  it("AI key: trims, and refuses spaces, quotes and short junk", () => {
+    const ok = aiKeySchema.safeParse({ key: "  sk-ant-api03-abcdefghijklmnop  ", password: "p" });
+    assert.equal(ok.success && ok.data.key, "sk-ant-api03-abcdefghijklmnop");
+    for (const bad of ["short", "sk-ant api03 abcdefghijklmnop", '"sk-ant-api03-abcdefghijklmnop"', ""]) assert.equal(aiKeySchema.safeParse({ key: bad, password: "p" }).success, false, bad);
+    assert.equal(aiKeySchema.safeParse({ key: "sk-ant-api03-abcdefghijklmnop", password: "" }).success, false);
   });
 });

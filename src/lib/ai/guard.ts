@@ -1,6 +1,7 @@
 import "server-only";
 import { NextResponse } from "next/server";
 import { env } from "@/lib/env";
+import { getAiKey } from "@/lib/ai/key";
 import { createClient } from "@/lib/supabase/server";
 import { rateLimit, tooManyRequests, type Tier } from "@/lib/security/rate-limit";
 import { assertSameOrigin } from "@/lib/security/origin";
@@ -11,7 +12,6 @@ import { getSettings } from "@/lib/settings";
 export async function guardAi(request: Request, tier: Extract<Tier, "ai" | "aiChat" | "aiReceipt"> = "ai") {
   const csrf = assertSameOrigin(request);
   if (csrf) return { error: csrf };
-  if (!env().ANTHROPIC_API_KEY && !env().AI_STUB) return { error: NextResponse.json({ error: "not_configured" }, { status: 503 }) };
   const settings = await getSettings();
   if (!(tier === "aiReceipt" ? settings.features.receipt_scan : settings.features.ai)) {
     return { error: NextResponse.json({ error: "feature_disabled" }, { status: 503 }) };
@@ -21,6 +21,7 @@ export async function guardAi(request: Request, tier: Extract<Tier, "ai" | "aiCh
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return { error: NextResponse.json({ error: "unauthorized" }, { status: 401 }) };
+  if (!env().AI_STUB && !(await getAiKey(supabase))) return { error: NextResponse.json({ error: "not_configured" }, { status: 503 }) };
   const cap = tier === "ai" ? settings.ai_limits.insights_per_hour : tier === "aiChat" ? settings.ai_limits.chat_per_hour : settings.ai_limits.receipt_per_hour;
   const limited = await rateLimit(tier, user.id, cap);
   if (!limited.ok) return { error: tooManyRequests(limited.retryAfter) as NextResponse };

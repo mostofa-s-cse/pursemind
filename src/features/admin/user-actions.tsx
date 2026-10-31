@@ -4,7 +4,7 @@ import { guard } from "@/lib/net/guard";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { BanIcon, KeyRoundIcon, Loader2Icon, LogOutIcon, ShieldCheckIcon, Trash2Icon } from "lucide-react";
+import { BanIcon, KeyRoundIcon, Loader2Icon, LogOutIcon, RotateCcwIcon, ShieldCheckIcon, Trash2Icon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -12,11 +12,11 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { ROLES } from "@/lib/admin/roles";
 import type { ActionResult } from "@/types/domain";
-import { changeUserRole, deleteUser, signOutUser, suspendUser, unsuspendUser } from "./actions";
+import { changeUserRole, deleteUser, restoreUser, signOutUser, suspendUser, unsuspendUser } from "./actions";
 import { AppSelect } from "@/components/shared/app-select";
 
 type Target = { id: string; email: string; role: "user" | "support" | "admin"; suspended: boolean };
-type Kind = "signout" | "role" | "suspend" | "unsuspend" | "delete";
+type Kind = "signout" | "role" | "suspend" | "unsuspend" | "delete" | "restore";
 
 /** One labelled field with its error underneath. */
 function FormField({ id, label, error, children }: { id: string; label: string; error?: string; children: React.ReactNode }) {
@@ -33,7 +33,7 @@ function FormField({ id, label, error, children }: { id: string; label: string; 
   );
 }
 
-export function UserActions({ target, isAdmin, isSelf }: { target: Target; isAdmin: boolean; isSelf: boolean }) {
+export function UserActions({ target, isAdmin, isSelf, graceDays, deletionPurgeAt }: { target: Target; isAdmin: boolean; isSelf: boolean; graceDays: number; deletionPurgeAt: string | null }) {
   const router = useRouter();
   const [open, setOpen] = useState<Kind | null>(null);
   const [pending, startTransition] = useTransition();
@@ -85,7 +85,12 @@ export function UserActions({ target, isAdmin, isSelf }: { target: Target; isAdm
               <ShieldCheckIcon aria-hidden="true" />
               Change role
             </Button>
-            {target.suspended ? (
+            {deletionPurgeAt ? (
+              <Button variant="outline" size="lg" onClick={() => setOpen("restore")}>
+                <RotateCcwIcon aria-hidden="true" />
+                Restore account
+              </Button>
+            ) : target.suspended ? (
               <Button variant="outline" size="lg" onClick={() => setOpen("unsuspend")}>
                 <KeyRoundIcon aria-hidden="true" />
                 Lift suspension
@@ -96,10 +101,12 @@ export function UserActions({ target, isAdmin, isSelf }: { target: Target; isAdm
                 Suspend
               </Button>
             )}
-            <Button variant="destructive" size="lg" disabled={!!locked} onClick={() => setOpen("delete")}>
-              <Trash2Icon aria-hidden="true" />
-              Delete user
-            </Button>
+            {!deletionPurgeAt && (
+              <Button variant="destructive" size="lg" disabled={!!locked} onClick={() => setOpen("delete")}>
+                <Trash2Icon aria-hidden="true" />
+                Delete user
+              </Button>
+            )}
           </>
         )}
       </div>
@@ -186,18 +193,35 @@ export function UserActions({ target, isAdmin, isSelf }: { target: Target; isAdm
             </form>
           )}
 
+          {open === "restore" && (
+            <form onSubmit={(e) => { e.preventDefault(); run(() => restoreUser({ userId: target.id }), "Account restored"); }} className="space-y-4">
+              <DialogHeader>
+                <DialogTitle>Restore {target.email}</DialogTitle>
+                <DialogDescription>Cancels the scheduled deletion. The account and all its data are untouched, and they can sign in again.</DialogDescription>
+              </DialogHeader>
+              {formError && <p role="alert" className="text-sm text-destructive">{formError}</p>}
+              <DialogFooter>
+                <Button type="button" variant="outline" size="lg" disabled={pending} onClick={close}>Cancel</Button>
+                <Button type="submit" size="lg" disabled={pending}>
+                  {pending && <Loader2Icon className="animate-spin" aria-hidden="true" />}
+                  Restore account
+                </Button>
+              </DialogFooter>
+            </form>
+          )}
+
           {open === "delete" && (
             <form
               onSubmit={(e) => {
                 e.preventDefault();
-                run(() => deleteUser({ userId: target.id, confirmEmail, password }), "Deletion queued. The worker removes the account shortly.", () => router.push("/admin/users"));
+                run(() => deleteUser({ userId: target.id, confirmEmail, password }), `Deletion scheduled. The account can be restored for ${graceDays} days.`);
               }}
               className="space-y-4"
             >
               <DialogHeader>
                 <DialogTitle>Delete {target.email}</DialogTitle>
                 <DialogDescription>
-                  Permanently removes the account, every record and all uploaded files. This cannot be undone. A background job does the work and the action is logged.
+                  The account is suspended now and removed for good after {graceDays} days: every record and uploaded file goes. Until then you can restore it from this page. The action is logged.
                 </DialogDescription>
               </DialogHeader>
               <FormField id="del-email" label={`Type ${target.email} to confirm`} error={errors.confirmEmail}>
@@ -211,7 +235,7 @@ export function UserActions({ target, isAdmin, isSelf }: { target: Target; isAdm
                 <Button type="button" variant="outline" size="lg" disabled={pending} onClick={close}>Cancel</Button>
                 <Button type="submit" variant="destructive" size="lg" disabled={pending || !confirmEmail || !password}>
                   {pending && <Loader2Icon className="animate-spin" aria-hidden="true" />}
-                  Delete permanently
+                  Schedule deletion
                 </Button>
               </DialogFooter>
             </form>

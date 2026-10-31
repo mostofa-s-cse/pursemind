@@ -35,7 +35,7 @@ select pg_temp.check('a user cannot open a user detail', pg_temp.denied($$select
 select pg_temp.check('a user cannot suspend, sign out or delete anyone',
   pg_temp.denied($$select public.admin_suspend_user('22000000-0000-0000-0000-000000000002', 'because')$$)
   and pg_temp.denied($$select public.admin_force_signout('22000000-0000-0000-0000-000000000002')$$)
-  and pg_temp.denied($$select public.admin_delete_user('22000000-0000-0000-0000-000000000002')$$)
+  and pg_temp.denied($$select public.admin_schedule_user_deletion('22000000-0000-0000-0000-000000000002')$$)
   and pg_temp.denied($$select public.admin_unsuspend_user('22000000-0000-0000-0000-000000000002')$$));
 
 -- support --------------------------------------------------------------------
@@ -60,7 +60,7 @@ select pg_temp.check('support can open a user detail with counts and security ev
      from (select public.admin_get_user('22000000-0000-0000-0000-000000000002', '203.0.113.5') d) x));
 select pg_temp.check('opening a detail is logged', (select count(*) = 1 from public.admin_audit_log where action = 'user_viewed' and target_user_id = '22000000-0000-0000-0000-000000000002' and ip = '203.0.113.5'));
 select pg_temp.check('support cannot suspend, unsuspend or delete', pg_temp.denied($$select public.admin_suspend_user('22000000-0000-0000-0000-000000000002', 'because')$$)
-  and pg_temp.denied($$select public.admin_unsuspend_user('22000000-0000-0000-0000-000000000002')$$) and pg_temp.denied($$select public.admin_delete_user('22000000-0000-0000-0000-000000000002')$$));
+  and pg_temp.denied($$select public.admin_unsuspend_user('22000000-0000-0000-0000-000000000002')$$) and pg_temp.denied($$select public.admin_schedule_user_deletion('22000000-0000-0000-0000-000000000002')$$));
 select pg_temp.check('support can force a sign-out and it ends the sessions', public.admin_force_signout('22000000-0000-0000-0000-000000000002') = 2);
 select pg_temp.check('the sign-out is logged', (select count(*) = 1 from public.admin_audit_log where action = 'user_signed_out' and target_user_id = '22000000-0000-0000-0000-000000000002' and meta = '{"sessions_ended": 2}'));
 select pg_temp.check('support cannot sign themselves out through the admin function', pg_temp.denied($$select public.admin_force_signout('50000000-0000-0000-0000-000000000501')$$));
@@ -90,16 +90,35 @@ select pg_temp.check('lifting clears the ban and the flag',
   and (select banned_until is null from auth.users where id = '22000000-0000-0000-0000-000000000002'));
 set local role authenticated;
 select pg_temp.as_user('a0000000-0000-0000-0000-00000000ad01');
-select pg_temp.check('unknown users are rejected', pg_temp.denied($$select public.admin_get_user(gen_random_uuid())$$) and pg_temp.denied($$select public.admin_delete_user(gen_random_uuid())$$));
-select pg_temp.check('admin cannot delete themselves or another admin', pg_temp.denied($$select public.admin_delete_user('a0000000-0000-0000-0000-00000000ad01')$$) and pg_temp.denied($$select public.admin_delete_user('a0000000-0000-0000-0000-00000000ad02')$$));
-select pg_temp.check('admin can queue a user deletion', not pg_temp.denied($$select public.admin_delete_user('22000000-0000-0000-0000-000000000002', '203.0.113.9')$$));
+select pg_temp.check('unknown users are rejected', pg_temp.denied($$select public.admin_get_user(gen_random_uuid())$$) and pg_temp.denied($$select public.admin_schedule_user_deletion(gen_random_uuid())$$));
+select pg_temp.check('admin cannot delete themselves or another admin', pg_temp.denied($$select public.admin_schedule_user_deletion('a0000000-0000-0000-0000-00000000ad01')$$) and pg_temp.denied($$select public.admin_schedule_user_deletion('a0000000-0000-0000-0000-00000000ad02')$$));
+select pg_temp.check('admin can schedule a user deletion', not pg_temp.denied($$select public.admin_schedule_user_deletion('22000000-0000-0000-0000-000000000002', '203.0.113.9')$$));
 reset role;
-select pg_temp.check('the deletion is a worker job owned by the target, deduplicated, and logged',
-  (select count(*) = 1 from public.jobs where user_id = '22000000-0000-0000-0000-000000000002' and type = 'account.delete' and dedupe_key = 'delete:22000000-0000-0000-0000-000000000002')
-  and (select count(*) = 1 from public.admin_audit_log where action = 'user_delete_requested' and target_user_id = '22000000-0000-0000-0000-000000000002'));
+select pg_temp.check('scheduling suspends the user at once, fixes the purge day 30 days out, queues no job yet, and is logged',
+  (select suspended_at is not null and deletion_purge_at between now() + interval '29 days 23 hours' and now() + interval '30 days 1 hour' from public.profiles where id = '22000000-0000-0000-0000-000000000002')
+  and (select banned_until = 'infinity' from auth.users where id = '22000000-0000-0000-0000-000000000002')
+  and (select count(*) = 0 from public.jobs where user_id = '22000000-0000-0000-0000-000000000002' and type = 'account.delete')
+  and (select count(*) = 1 from public.admin_audit_log where action = 'user_delete_scheduled' and target_user_id = '22000000-0000-0000-0000-000000000002'));
 set local role authenticated;
 select pg_temp.as_user('a0000000-0000-0000-0000-00000000ad01');
-select pg_temp.check('asking again does not create a second job', not pg_temp.denied($$select public.admin_delete_user('22000000-0000-0000-0000-000000000002')$$));
+select pg_temp.check('scheduling twice is refused, and lifting the suspension cannot undo it', pg_temp.denied($$select public.admin_schedule_user_deletion('22000000-0000-0000-0000-000000000002')$$) and pg_temp.denied($$select public.admin_unsuspend_user('22000000-0000-0000-0000-000000000002')$$));
+select pg_temp.check('restore cancels the deletion and lets the user in again', not pg_temp.denied($$select public.admin_restore_user('22000000-0000-0000-0000-000000000002')$$));
+reset role;
+select pg_temp.check('after restore nothing is scheduled or suspended', (select suspended_at is null and deletion_purge_at is null from public.profiles where id = '22000000-0000-0000-0000-000000000002') and (select banned_until is null from auth.users where id = '22000000-0000-0000-0000-000000000002'));
+set local role authenticated;
+select pg_temp.as_user('a0000000-0000-0000-0000-00000000ad01');
+select pg_temp.check('a 15-day grace setting is honoured', not pg_temp.denied($$select public.admin_set_setting('deletion', '{"grace_days": 15}')$$) and not pg_temp.denied($$select public.admin_schedule_user_deletion('22000000-0000-0000-0000-000000000002')$$));
+reset role;
+select pg_temp.check('purge day follows the setting, the daily job queues nothing before that day, then exactly one job after it',
+  (select deletion_purge_at between now() + interval '14 days 23 hours' and now() + interval '15 days 1 hour' from public.profiles where id = '22000000-0000-0000-0000-000000000002')
+  and public.purge_due_deletions() = 0
+  and (select count(*) = 0 from public.jobs where user_id = '22000000-0000-0000-0000-000000000002' and type = 'account.delete'));
+update public.profiles set deletion_purge_at = now() - interval '1 minute' where id = '22000000-0000-0000-0000-000000000002';
+select pg_temp.check('a due account gets one deletion job', public.purge_due_deletions() = 1);
+select pg_temp.check('running the daily job again adds no second job', public.purge_due_deletions() = 0 and (select count(*) = 1 from public.jobs where user_id = '22000000-0000-0000-0000-000000000002' and type = 'account.delete' and dedupe_key = 'delete:22000000-0000-0000-0000-000000000002'));
+set local role authenticated;
+select pg_temp.as_user('a0000000-0000-0000-0000-00000000ad01');
+select pg_temp.check('once the job exists, restore is too late', pg_temp.denied($$select public.admin_restore_user('22000000-0000-0000-0000-000000000002')$$));
 reset role;
 select pg_temp.check('still exactly one active deletion job', (select count(*) = 1 from public.jobs where type = 'account.delete' and user_id = '22000000-0000-0000-0000-000000000002'));
 
@@ -107,7 +126,7 @@ select pg_temp.check('still exactly one active deletion job', (select count(*) =
 set local role anon;
 select pg_temp.check('anon cannot call any of them',
   pg_temp.denied($$select * from public.admin_list_users()$$) and pg_temp.denied($$select public.admin_get_user(gen_random_uuid())$$)
-  and pg_temp.denied($$select public.admin_suspend_user(gen_random_uuid(), 'because')$$) and pg_temp.denied($$select public.admin_delete_user(gen_random_uuid())$$)
+  and pg_temp.denied($$select public.admin_suspend_user(gen_random_uuid(), 'because')$$) and pg_temp.denied($$select public.admin_schedule_user_deletion(gen_random_uuid())$$)
   and pg_temp.denied($$select public.admin_force_signout(gen_random_uuid())$$) and pg_temp.denied($$select public.admin_unsuspend_user(gen_random_uuid())$$));
 reset role;
 

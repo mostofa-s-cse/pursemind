@@ -1,6 +1,7 @@
 import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
 import { env } from "@/lib/env";
+import { getAiKey } from "@/lib/ai/key";
 import { getSettings } from "@/lib/settings";
 import { APP_NAME } from "@/lib/brand";
 
@@ -18,11 +19,13 @@ export class AiError extends Error {
   }
 }
 
-let client: Anthropic | null = null;
-const getClient = () => {
-  if (!env().ANTHROPIC_API_KEY) throw new AiError("not_configured");
-  // The key only ever lives on the server; this module is `server-only`.
-  return (client ??= new Anthropic({ apiKey: env().ANTHROPIC_API_KEY }));
+let client: { key: string; sdk: Anthropic } | null = null;
+const getClient = async () => {
+  const key = await getAiKey();
+  if (!key) throw new AiError("not_configured");
+  // The key only ever lives on the server; this module is `server-only`. A new client is made when an admin changes it.
+  if (client?.key !== key) client = { key, sdk: new Anthropic({ apiKey: key }) };
+  return client.sdk;
 };
 
 export type ClaudeInput = {
@@ -43,7 +46,7 @@ export async function askClaude({ system, messages, maxTokens = 4000, effort = "
       ? JSON.stringify({ isReceipt: false, merchant: null, total: null, date: null, suggestedCategory: null })
       : "## Stub analysis\n- This is canned text from AI_STUB mode.\n- No model was called.\n- Numbers are not real analysis.";
   }
-  const anthropic = getClient();
+  const anthropic = await getClient();
   const model = await currentModel();
   try {
     const response = await anthropic.beta.messages.create({

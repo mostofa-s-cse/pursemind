@@ -24,6 +24,11 @@ export async function proxy(request: NextRequest) {
   // Everything below that talks to the network starts at once: the settings (cached for 30 s), the per-IP limits and
   // the session refresh do not depend on each other, so a page view costs one round trip of waiting, not three.
   const settingsP = getSettings();
+  // A visitor with no language of their own gets the admin's default (Settings > Site defaults). It is added to this
+  // request only and never saved in the browser, so the cookie that exists is always the person's own choice (the
+  // language switch writes it) and a later change of the default reaches everyone who has not chosen.
+  const defaultLanguage = request.cookies.has("i18next") ? undefined : (await settingsP).defaults.language;
+  if (defaultLanguage) requestHeaders.set("cookie", [request.headers.get("cookie"), `i18next=${defaultLanguage}`].filter(Boolean).join("; "));
   const [{ rate_limits }, global, auth, { response, user, supabase }] = await Promise.all([
     settingsP,
     settingsP.then((s) => rateLimit("global", ip, s.rate_limits.global_per_min)),

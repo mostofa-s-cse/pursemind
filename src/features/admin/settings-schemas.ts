@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { announcementSchema, featuresSchema, isDomain, isEmailAddress, maintenanceSchema, parseList, RATE_LIMIT_FIELDS, SIGNUP_MODES, type RateLimitField } from "@/lib/settings/schema";
+import { announcementSchema, LANGUAGES, THEMES, defaultsSchema, featuresSchema, isDomain, isEmailAddress, maintenanceSchema, parseList, RATE_LIMIT_FIELDS, SIGNUP_MODES, type RateLimitField } from "@/lib/settings/schema";
 
 /**
  * Admin form input for platform settings. Pure (no server imports) so it can be unit-tested. The form sends plain
@@ -102,7 +102,17 @@ export const rateLimitsForm = z
   })
   .transform((v) => Object.fromEntries(Object.entries(v).filter(([, n]) => n !== undefined)) as Record<string, number>);
 
-export const SETTING_KEYS = ["signup_policy", "blocklist", "features", "ai_limits", "rate_limits", "maintenance", "announcement"] as const;
+/** The form's "Follow the browser" choice is stored by leaving the language out. */
+export const defaultsForm = z
+  .object({ language: z.enum(["auto", ...LANGUAGES]), theme: z.enum(THEMES) })
+  .transform(({ language, theme }) => (language === "auto" ? { theme } : { language, theme }));
+export const deletionForm = z.object({ grace_days: z.coerce.number().pipe(z.union([z.literal(15), z.literal(30)])) });
+
+/** Anthropic keys look like sk-ant-...; the check is loose on purpose (formats change) but rejects pasted spaces and junk. */
+export const aiKeySchema = z.object({ key: z.string().trim().min(20, "That looks too short for an API key").max(300, "That looks too long for an API key").regex(/^[A-Za-z0-9_-]+$/, "Use the key only, with no spaces or quotes"), password });
+export const clearAiKeySchema = z.object({ password });
+
+export const SETTING_KEYS = ["signup_policy", "blocklist", "features", "ai_limits", "rate_limits", "maintenance", "announcement", "defaults", "deletion"] as const;
 export type SettingKey = (typeof SETTING_KEYS)[number];
 
 export const saveSettingSchema = z.discriminatedUnion("key", [
@@ -113,6 +123,8 @@ export const saveSettingSchema = z.discriminatedUnion("key", [
   z.object({ key: z.literal("rate_limits"), value: rateLimitsForm, password }),
   z.object({ key: z.literal("maintenance"), value: maintenanceForm, password }),
   z.object({ key: z.literal("announcement"), value: announcementForm, password }),
+  z.object({ key: z.literal("defaults"), value: defaultsForm, password }),
+  z.object({ key: z.literal("deletion"), value: deletionForm, password }),
 ]);
 
 export type SaveSettingInput = z.input<typeof saveSettingSchema>;

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isMasterKey } from "@/lib/secrets";
 
 /**
  * Validated server environment. Parsed once, lazily, so `next build` doesn't need runtime secrets.
@@ -16,6 +17,8 @@ const schema = z
     /** Shown on the Terms and Privacy pages. Server only; the pages are rendered on the server. */
     CONTACT_EMAIL: optional(z.email()),
 
+    /** Encrypts secrets stored from the admin screen (the AI key). 32 random bytes, base64: `openssl rand -base64 32`. Server and worker only. */
+    SECRETS_ENCRYPTION_KEY: optional(z.string().refine(isMasterKey, "must be 32 random bytes, base64 encoded")),
     ANTHROPIC_API_KEY: optional(z.string().min(10)),
     ANTHROPIC_MODEL: z.preprocess(blankToUndefined, z.string().min(3).default("claude-opus-5-5")),
     /** Replaces the model with canned text for local pipeline tests. Refused in production. */

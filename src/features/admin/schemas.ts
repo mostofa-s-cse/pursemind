@@ -9,6 +9,7 @@ const password = z.string().min(1, "Enter your password").max(200);
 
 export const signOutUserSchema = z.object({ userId });
 export const unsuspendUserSchema = z.object({ userId });
+export const restoreUserSchema = z.object({ userId });
 
 export const suspendUserSchema = z.object({
   userId,

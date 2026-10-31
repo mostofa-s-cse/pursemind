@@ -8,6 +8,7 @@ import { ConnectionStatus } from "@/components/connection-status";
 import { SiteBanner } from "@/components/layout/site-banner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { getResources, getT } from "@/i18n/server";
+import { getSettings } from "@/lib/settings";
 import "./globals.css";
 import { APP_NAME } from "@/lib/brand";
 
@@ -54,13 +55,14 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const { i18n, lng } = await getT();
   const resources = getResources(i18n);
   const nonce = (await headers()).get("x-nonce") ?? undefined;
+  const { defaults } = await getSettings();
 
   // Extensions (Grammarly, ColorZilla, password managers) add attributes to <body> before React loads; that is not our bug.
   return (
     <I18nProvider language={lng} resources={resources}>
       <html lang={lng} data-scroll-behavior="smooth" suppressHydrationWarning className={`${plex.variable} ${bengali.variable} ${display.variable} ${mono.variable}`}>
         <body suppressHydrationWarning>
-          <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange nonce={nonce}>
+          <ThemeProvider attribute="class" defaultTheme={defaults.theme} enableSystem disableTransitionOnChange nonce={nonce}>
             <TooltipProvider delay={150}>
               <SiteBanner locale={lng} />
               {children}
