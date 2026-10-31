@@ -64,7 +64,7 @@ export function AuthForm({ mode, next }: { mode: "login" | "signup"; next?: stri
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
-      <GoogleButton next={next} />
+      <GoogleButton next={next} signup={isSignup} />
       {isSignup && (
         <div className="space-y-1.5">
           <Label htmlFor="fullName">{t("fields.name")}</Label>
@@ -152,11 +152,11 @@ export function AuthForm({ mode, next }: { mode: "login" | "signup"; next?: stri
                 .split(/(\[terms\]|\[privacy\])/)
                 .map((part, i) =>
                   part === "[terms]" ? (
-                    <Link key={i} href="/terms" target="_blank" className="font-medium text-foreground underline underline-offset-2">
+                    <Link key={i} href="/terms?from=signup" target="_blank" className="font-medium text-foreground underline underline-offset-2">
                       {t("signup.termsLink")}
                     </Link>
                   ) : part === "[privacy]" ? (
-                    <Link key={i} href="/privacy" target="_blank" className="font-medium text-foreground underline underline-offset-2">
+                    <Link key={i} href="/privacy?from=signup" target="_blank" className="font-medium text-foreground underline underline-offset-2">
                       {t("signup.privacyLink")}
                     </Link>
                   ) : (

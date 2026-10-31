@@ -7,6 +7,6 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("privacy.title") };
 }
 
-export default function Page() {
-  return <LegalDocument kind="privacy" />;
+export default async function Page({ searchParams }: { searchParams: Promise<{ from?: string | string[] }> }) {
+  return <LegalDocument kind="privacy" back={(await searchParams).from === "signup" ? "/signup" : "/login"} />;
 }

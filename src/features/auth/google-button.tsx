@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState, useTransition } from "react";
 import { useT } from "next-i18next/client";
 import { Loader2Icon } from "lucide-react";
@@ -16,7 +17,7 @@ const GoogleMark = () => (
   </svg>
 );
 
-export function GoogleButton({ next }: { next?: string }) {
+export function GoogleButton({ next, signup = false }: { next?: string; signup?: boolean }) {
   const { t } = useT("auth");
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -39,6 +40,25 @@ export function GoogleButton({ next }: { next?: string }) {
         {pending ? <Loader2Icon className="size-4 animate-spin" aria-hidden="true" /> : <GoogleMark />}
         {t("google.continue")}
       </Button>
+      {signup && (
+        <p className="text-center text-xs leading-snug text-muted-foreground">
+          {t("google.consent")
+            .split(/(\[terms\]|\[privacy\])/)
+            .map((part, i) =>
+              part === "[terms]" ? (
+                <Link key={i} href="/terms?from=signup" target="_blank" className="font-medium text-foreground underline underline-offset-2">
+                  {t("signup.termsLink")}
+                </Link>
+              ) : part === "[privacy]" ? (
+                <Link key={i} href="/privacy?from=signup" target="_blank" className="font-medium text-foreground underline underline-offset-2">
+                  {t("signup.privacyLink")}
+                </Link>
+              ) : (
+                part
+              ),
+            )}
+        </p>
+      )}
       {error && (
         <p role="alert" className="text-xs text-destructive">
           {t(error)}

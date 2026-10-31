@@ -7,6 +7,6 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("terms.title") };
 }
 
-export default function Page() {
-  return <LegalDocument kind="terms" />;
+export default async function Page({ searchParams }: { searchParams: Promise<{ from?: string | string[] }> }) {
+  return <LegalDocument kind="terms" back={(await searchParams).from === "signup" ? "/signup" : "/login"} />;
 }

@@ -13,7 +13,7 @@ const SECTIONS = {
 // The "last updated" date is the accepted version: raising TERMS_VERSION updates it and asks users to accept again.
 const UPDATED = new Date(`${TERMS_VERSION}T00:00:00Z`);
 
-export async function LegalDocument({ kind }: { kind: "terms" | "privacy" }) {
+export async function LegalDocument({ kind, back = "/login" }: { kind: "terms" | "privacy"; back?: "/login" | "/signup" }) {
   const { t, lng } = await getT("legal");
   const email = env().CONTACT_EMAIL;
   const num = new Intl.NumberFormat(intlLocale(lng));
@@ -21,7 +21,7 @@ export async function LegalDocument({ kind }: { kind: "terms" | "privacy" }) {
 
   return (
     <article className="space-y-8">
-      <Link href="/login" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
+      <Link href={back} className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
         <ArrowLeftIcon className="size-4" aria-hidden="true" />
         {t("back")}
       </Link>
