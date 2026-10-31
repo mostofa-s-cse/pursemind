@@ -46,18 +46,18 @@ export async function AppShell({
       <AppSidebar unread={unread} />
 
       <SidebarInset className="min-w-0 bg-transparent">
-        <header className="sticky top-0 z-20 flex h-16 shrink-0 items-center justify-between gap-3 border-b bg-background/80 px-4 backdrop-blur-lg sm:px-6">
+        <header className="sticky top-0 z-20 flex h-16 shrink-0 items-center justify-between gap-2 border-b bg-background/80 px-3 backdrop-blur-lg sm:gap-3 sm:px-6">
           <div className="flex min-w-0 items-center gap-2">
             <SidebarTrigger className="-ms-1.5 size-9 max-md:hidden" />
             <Separator orientation="vertical" className="me-1 data-vertical:h-5 data-vertical:self-center max-md:hidden" />
-            <Link href="/dashboard" aria-label={APP_NAME} className="md:hidden">
-              <LogoMark />
+            <Link href="/dashboard" aria-label={APP_NAME} className="shrink-0 md:hidden">
+              <LogoMark className="max-sm:gap-1.5 max-sm:[&>span:last-child]:text-base max-[339px]:[&>:first-child]:hidden" />
             </Link>
           </div>
-          <div className="flex items-center gap-1">
+          <div className="flex items-center min-[380px]:gap-1">
             <AddTransactionButton className="me-2 hidden sm:inline-flex" />
-            <LanguageSwitcher />
-            <ThemeToggle />
+            <LanguageSwitcher className="max-sm:gap-1 max-sm:px-1 max-sm:text-xs" />
+            <ThemeToggle className="max-[379px]:size-8" />
             <NotificationBell unread={unread} />
             <UserMenu name={name} email={email} avatarUrl={avatarUrl} showAdmin={showAdmin} />
           </div>

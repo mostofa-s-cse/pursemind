@@ -5,6 +5,7 @@ import { ArrowLeftIcon, ReceiptTextIcon, Trash2Icon } from "lucide-react";
 import { getT } from "@/i18n/server";
 import { IconChip } from "@/components/icon";
 import { Amount } from "@/components/shared/amount";
+import { PrivateAmount } from "@/components/shared/private-amount";
 import { ConfirmButton } from "@/components/shared/confirm-button";
 import { EmptyState } from "@/components/shared/empty-state";
 import { TrendArea } from "@/components/charts/trend-area";
@@ -110,7 +111,9 @@ export default async function AccountDetailPage({ params }: { params: Promise<{ 
 
       <div className="grid gap-3 @xl/main:grid-cols-3 sm:gap-4">
         <StatCard label={t("accounts.currentBalance")} icon={<ReceiptTextIcon />}>
-          <Amount value={account.current_balance} locale={lng} currency={account.currency} className="font-semibold" />
+          <PrivateAmount>
+            <Amount value={account.current_balance} locale={lng} currency={account.currency} className="font-semibold" />
+          </PrivateAmount>
         </StatCard>
         <StatCard label={t("accounts.monthIncome")} tone="income" icon={<ArrowDownLeftIcon />}>
           <Amount value={month.income} locale={lng} tone="income" className="font-semibold" />

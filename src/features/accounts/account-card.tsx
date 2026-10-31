@@ -3,6 +3,7 @@ import { getT } from "@/i18n/server";
 import { BRANDS, BrandLogo, isBrand } from "@/components/brand-logo";
 import { Icon } from "@/components/icon";
 import { Amount } from "@/components/shared/amount";
+import { PrivateAmount } from "@/components/shared/private-amount";
 import type { Account } from "@/types/domain";
 
 /** "2704331217111" becomes "2704 3312 1711 1"; short or lettered numbers are left alone. */
@@ -49,7 +50,7 @@ export async function AccountCard({
       aria-label={`${account.name}, ${kind}`}
     >
       <div
-        className="@container relative isolate aspect-[1.586] overflow-hidden rounded-[1.4rem] p-5 text-white shadow-[0_18px_40px_-22px_var(--card-c)] transition-transform duration-300 group-hover:-translate-y-1 group-hover:shadow-[0_26px_50px_-24px_var(--card-c)] motion-reduce:transition-none motion-reduce:group-hover:translate-y-0"
+        className="@container relative isolate flex aspect-[1.586] flex-col overflow-clip rounded-[1.4rem] p-5 text-white shadow-[0_18px_40px_-22px_var(--card-c)] transition-transform duration-300 group-hover:-translate-y-1 group-hover:shadow-[0_26px_50px_-24px_var(--card-c)] motion-reduce:transition-none motion-reduce:group-hover:translate-y-0"
         style={
           {
             "--card-c": base,
@@ -70,7 +71,7 @@ export async function AccountCard({
         <span className="pointer-events-none absolute -end-6 -top-24 -z-10 size-48 rounded-full border border-white/10" aria-hidden="true" />
         <span className="pointer-events-none absolute inset-0 -z-10 translate-x-[-120%] bg-gradient-to-r from-transparent via-white/15 to-transparent transition-transform duration-700 group-hover:translate-x-[120%] motion-reduce:hidden" aria-hidden="true" />
 
-        <div className="flex h-full flex-col">
+        <div className="flex flex-1 flex-col gap-3">
           <div className="flex items-start justify-between gap-3">
             <div className="flex min-w-0 items-center gap-2.5">
               {brand ? (
@@ -102,7 +103,9 @@ export async function AccountCard({
               {account.account_holder && <p className="mb-2 truncate text-[0.68rem] uppercase tracking-[0.1em] text-white/80">{account.account_holder}</p>}
               <p className="text-[0.68rem] uppercase tracking-[0.12em] text-white/70">{t("accounts.currentBalance")}</p>
               <p className="text-[clamp(1.05rem,7cqw,1.5rem)] font-semibold leading-tight tracking-tight [text-shadow:0_1px_2px_rgb(0_0_0/0.2)]">
-                <Amount value={account.current_balance} locale={lng} currency={account.currency} className="font-semibold" />
+                <PrivateAmount>
+                  <Amount value={account.current_balance} locale={lng} currency={account.currency} className="font-semibold" />
+                </PrivateAmount>
               </p>
             </div>
             {(account.card_last4 || (!account.account_number && account.account_last4)) && (

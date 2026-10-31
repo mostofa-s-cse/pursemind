@@ -38,7 +38,7 @@ export function NotificationBell({ unread }: { unread: number }) {
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
         render={
-          <Button variant="ghost" size="icon-lg" className="relative" aria-label={`${tc("nav.notifications")}${unread ? ` (${unread})` : ""}`} />
+          <Button variant="ghost" size="icon-lg" className="relative max-[379px]:size-8" aria-label={`${tc("nav.notifications")}${unread ? ` (${unread})` : ""}`} />
         }
       >
         <BellIcon className="size-[1.1rem]" aria-hidden="true" />

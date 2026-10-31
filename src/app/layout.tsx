@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
 import { Geist_Mono, Hind_Siliguri, IBM_Plex_Sans, Plus_Jakarta_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import { I18nProvider } from "next-i18next/client";
 import { ThemeProvider } from "next-themes";
 import { AppToaster } from "@/components/app-toaster";
@@ -25,6 +26,17 @@ const bengali = Hind_Siliguri({
   subsets: ["bengali", "latin"],
   weight: ["400", "500", "600", "700"],
   display: "swap",
+});
+
+// Hind Siliguri's Bangla digits are small and slanted ("১" above all) and hard to read in money. Noto Sans Bengali has
+// upright ones, so this face is limited by `unicode-range` to the ten digits (U+09E6-09EF) and everything else stays Hind.
+const bengaliDigits = localFont({
+  src: "./fonts/noto-sans-bengali-var.woff2",
+  variable: "--font-bengali-digits",
+  weight: "400 700",
+  display: "swap",
+  adjustFontFallback: false, // its generated fallback face has no unicode-range and would catch every character
+  declarations: [{ prop: "unicode-range", value: "U+09E6-09EF" }],
 });
 
 // Display face for marketing headlines; Bangla text falls through to Hind Siliguri.
@@ -60,7 +72,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   // Extensions (Grammarly, ColorZilla, password managers) add attributes to <body> before React loads; that is not our bug.
   return (
     <I18nProvider language={lng} resources={resources}>
-      <html lang={lng} data-scroll-behavior="smooth" suppressHydrationWarning className={`${plex.variable} ${bengali.variable} ${display.variable} ${mono.variable}`}>
+      <html lang={lng} data-scroll-behavior="smooth" suppressHydrationWarning className={`${plex.variable} ${bengali.variable} ${bengaliDigits.variable} ${display.variable} ${mono.variable}`}>
         <body suppressHydrationWarning>
           <ThemeProvider attribute="class" defaultTheme={defaults.theme} enableSystem disableTransitionOnChange nonce={nonce}>
             <TooltipProvider delay={150}>

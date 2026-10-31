@@ -3,6 +3,7 @@ import { ArrowRightIcon, BanknoteIcon, LandmarkIcon, PiggyBankIcon, SmartphoneIc
 import { BrandLogo, isBrand } from "@/components/brand-logo";
 import { Icon } from "@/components/icon";
 import { getT } from "@/i18n/server";
+import { PrivateAmount } from "@/components/shared/private-amount";
 import { formatMoney } from "@/lib/money";
 
 export async function HeroCard({
@@ -33,7 +34,9 @@ export async function HeroCard({
   return (
     <section className="@container/hero surface-hero relative flex h-full flex-col overflow-hidden rounded-3xl p-5 shadow-lg sm:p-7">
       <p className="text-sm text-white/70">{t("dashboard.totalBalance")}</p>
-      <p className="num mt-1.5 text-3xl font-semibold tracking-tight @md/hero:text-4xl @xl/hero:text-5xl">{formatMoney(total, lng)}</p>
+      <p className="num mt-1.5 text-3xl font-semibold tracking-tight @md/hero:text-4xl @xl/hero:text-5xl">
+        <PrivateAmount>{formatMoney(total, lng)}</PrivateAmount>
+      </p>
       <p className="mt-1 text-xs text-white/55">{t("dashboard.acrossAccounts")}</p>
 
       <ul className="mt-6 grid grid-cols-2 gap-2.5 @xl/hero:grid-cols-4">
@@ -43,7 +46,7 @@ export async function HeroCard({
               <Icon className="size-3.5" aria-hidden="true" />
               {label}
             </p>
-            <p className="num mt-1 truncate text-base font-semibold">{formatMoney(value, lng)}</p>
+            <p className="num mt-1 truncate text-base font-semibold"><PrivateAmount>{formatMoney(value, lng)}</PrivateAmount></p>
           </li>
         ))}
       </ul>

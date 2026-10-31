@@ -277,7 +277,7 @@ The sign-up email link now returns to `/auth/confirmed` (`src/app/auth/confirmed
 
 - Account card balance no longer truncates on phones (container-query font size, `account-card.tsx`).
 - Export: after the file is ready the toast stays 30 s with a **Download** button, because mobile browsers can block a download started without a tap (`export-menu.tsx`).
-- Bangla: `html[lang="bn"]` uses Hind Siliguri first, 106.25% size, line-height 1.7 (`globals.css`).
+- Bangla: `html[lang="bn"]` uses Hind Siliguri first (digits from Noto Sans Bengali, see below), 106.25% size, line-height 1.7 (`globals.css`).
 - Email links that reach `/` with the result in the URL fragment (`#access_token`, `#error=...`, common in phone mail apps and link scanners) are sent to `/login?confirmed=1` or `/login?link=invalid` by `LinkLandingRedirect`. `?confirmed=1` is only a message flag; the real gate is the auth server's "Confirm email" setting (check it is on for the hosted project).
 - "Continue with Google" on login and sign-up (`signInWithGoogle`, `google-button.tsx`, Supabase Google provider, returns through `/auth/callback`). Needs the Google OAuth client ID and secret in Dashboard > Authentication > Providers > Google, with `https://nxqqgsomtkloenjksryd.supabase.co/auth/v1/callback` as the Google redirect URI. Not yet browser-tested.
 
@@ -293,3 +293,10 @@ Migration `026_admin_defaults_secrets_grace.sql` (apply to the hosted project wi
 - **Site defaults** (`defaults` setting): default language (or "follow the browser" = unset) and default theme. The proxy sets the `i18next` cookie for a visitor who has none; `ThemeProvider` takes `defaultTheme` from the setting. A person's own language choice or theme toggle always wins.
 - **Delete user with a grace period** (`deletion` setting, 15 or 30 days, default 30). `admin_schedule_user_deletion` suspends the user at once and sets `profiles.deletion_purge_at`; **Restore account** (`admin_restore_user`) cancels it; `purge_due_deletions()` (pg_cron daily, 03:23) queues the existing `account.delete` job once the day has passed, and restore is refused after that. Lifting a suspension on a scheduled user is refused (use Restore). The user's own Delete account button is unchanged (immediate). If pg_cron is not available, call `purge_due_deletions()` from somewhere else daily.
 - Tests: `admin-secrets.test.sql` (new), `admin-users.test.sql` (grace, restore, purge), `secrets.test.ts`, more cases in `settings-schemas.test.ts`. Not yet clicked through in a browser: the AI key card, the defaults and deletion cards, and schedule/restore on a user page.
+
+## Hidden balances and clearer Bangla digits (2026-10-31)
+
+- Balances on the dashboard hero, `/accounts` (total and each card) and the account detail page start hidden (`••••••`); tapping one shows all on that page, tapping again hides. State is in memory only (`src/components/shared/private-amount.tsx`), so a reload hides them again. Month income/expense stay visible.
+- Bangla keeps Bangla digits. Text stays Hind Siliguri; only the ten digits (`unicode-range: U+09E6-09EF`) come from Noto Sans Bengali (`src/app/fonts/`, `bengaliDigits` in `layout.tsx`) because Hind's "১" is small and slanted. Latin digits were tried and dropped at the owner's request.
+- Account cards grow past their 1.586 ratio when they hold many details (`flex aspect-[1.586] overflow-clip`, inner `flex-1`), so the balance is never cut off, checked at 320 and 390 px in en and bn.
+- App header on mobile: name and language button both stay; below `sm` the gaps, padding and icon buttons are smaller (language label `text-xs`, logo text `text-base`; icon buttons `size-8` and no gap only under 380 px) and under 340 px the logo picture hides so the name never runs into the icons in Bangla. Checked at 390, 360 and 320 px. (Name hidden with picture only was tried and the owner wanted the name kept.)

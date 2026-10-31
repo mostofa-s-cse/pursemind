@@ -18,6 +18,13 @@ export function LinkLandingRedirect() {
     } else if (params.has("access_token") || params.get("type") === "signup") {
       window.location.replace("/login?confirmed=1");
     }
+    // Back button after signing in restores this page from the browser's back-forward cache with no request, so the
+    // server never gets to send a signed-in person to the dashboard. Reload it so the server decides.
+    const onShow = (e: PageTransitionEvent) => {
+      if (e.persisted) window.location.reload();
+    };
+    window.addEventListener("pageshow", onShow);
+    return () => window.removeEventListener("pageshow", onShow);
   }, []);
   return null;
 }
