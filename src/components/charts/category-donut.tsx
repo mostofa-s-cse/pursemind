@@ -2,6 +2,7 @@
 
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 import { formatMoney, formatPercent } from "@/lib/money";
+import { PrivateAmount } from "@/components/shared/private-amount";
 import { ChartTable, ChartTooltip } from "./chart-parts";
 
 export type DonutSlice = { name: string; value: number; color: string };
@@ -60,7 +61,7 @@ export function CategoryDonut({
           <div className="pointer-events-none absolute inset-0 grid place-items-center text-center">
             <div>
               <p className="text-xs text-muted-foreground">{centerLabel}</p>
-              <p className="num text-lg font-semibold">{formatMoney(total, locale, { compact: true })}</p>
+              <p className="num pointer-events-auto text-lg font-semibold"><PrivateAmount>{formatMoney(total, locale, { compact: true })}</PrivateAmount></p>
             </div>
           </div>
         </div>

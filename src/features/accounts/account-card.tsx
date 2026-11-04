@@ -3,7 +3,6 @@ import { getT } from "@/i18n/server";
 import { BRANDS, BrandLogo, isBrand } from "@/components/brand-logo";
 import { Icon } from "@/components/icon";
 import { Amount } from "@/components/shared/amount";
-import { PrivateAmount } from "@/components/shared/private-amount";
 import type { Account } from "@/types/domain";
 
 /** "2704331217111" becomes "2704 3312 1711 1"; short or lettered numbers are left alone. */
@@ -103,9 +102,7 @@ export async function AccountCard({
               {account.account_holder && <p className="mb-2 truncate text-[0.68rem] uppercase tracking-[0.1em] text-white/80">{account.account_holder}</p>}
               <p className="text-[0.68rem] uppercase tracking-[0.12em] text-white/70">{t("accounts.currentBalance")}</p>
               <p className="text-[clamp(1.05rem,7cqw,1.5rem)] font-semibold leading-tight tracking-tight [text-shadow:0_1px_2px_rgb(0_0_0/0.2)]">
-                <PrivateAmount>
-                  <Amount value={account.current_balance} locale={lng} currency={account.currency} className="font-semibold" />
-                </PrivateAmount>
+                <Amount value={account.current_balance} locale={lng} currency={account.currency} className="font-semibold" />
               </p>
             </div>
             {(account.card_last4 || (!account.account_number && account.account_last4)) && (

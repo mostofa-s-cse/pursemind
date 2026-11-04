@@ -22,6 +22,22 @@ export type AppLocale = keyof typeof INTL_LOCALE;
 
 export const intlLocale = (locale: string): string => INTL_LOCALE[locale as AppLocale] ?? "en-BD";
 
+/** Bangla short form with full words (১.১ হাজার, ২ লাখ, ১.৫ কোটি); Intl's own "হা"/"লা" abbreviations are unclear and render badly. */
+function formatBnCompact(n: number, currency: string): string {
+  const abs = Math.abs(n);
+  const units: [number, string][] = [
+    [1e7, "কোটি"],
+    [1e5, "লাখ"],
+    [1e3, "হাজার"],
+  ];
+  const unit = units.find(([v]) => abs >= v);
+  const nf = (x: number, max: number) =>
+    new Intl.NumberFormat("bn-BD", { maximumFractionDigits: max }).format(x);
+  const symbol = currency === "BDT" ? "৳" : currency;
+  const body = unit ? `${nf(Math.round((n / unit[0]) * 10) / 10, 1)} ${unit[1]}` : nf(n, 0);
+  return `${symbol}${body}`;
+}
+
 export function formatMoney(
   value: Money,
   locale = "en",
@@ -29,6 +45,10 @@ export function formatMoney(
 ): string {
   const { currency = "BDT", compact = false, sign = false } = opts;
   const n = Number(value ?? 0);
+  if (compact && locale === "bn") {
+    const out = formatBnCompact(n, currency);
+    return sign && n > 0 ? `+${out}` : out;
+  }
   const out = new Intl.NumberFormat(intlLocale(locale), {
     style: "currency",
     currency,

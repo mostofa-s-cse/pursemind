@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { WalletIcon } from "lucide-react";
 import { getT } from "@/i18n/server";
 import { Amount } from "@/components/shared/amount";
-import { PrivateAmount } from "@/components/shared/private-amount";
 import { EmptyState } from "@/components/shared/empty-state";
 import { PageHeader } from "@/components/shared/page-header";
 import { AccountCard } from "@/features/accounts/account-card";
@@ -33,9 +32,7 @@ export default async function AccountsPage() {
         <div className="rounded-2xl border bg-card p-5">
           <p className="text-sm text-muted-foreground">{t("accounts.totalAvailable")}</p>
           <p className="mt-1 text-3xl font-semibold tracking-tight">
-            <PrivateAmount>
-              <Amount value={sumMoney(active.map((a) => a.current_balance))} locale={lng} className="font-semibold" />
-            </PrivateAmount>
+            <Amount value={sumMoney(active.map((a) => a.current_balance))} locale={lng} className="font-semibold" />
           </p>
           <p className="mt-1 text-xs text-muted-foreground">{t("accounts.accountCount", { count: active.length })}</p>
         </div>

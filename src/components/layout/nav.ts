@@ -26,4 +26,4 @@ export const SECONDARY_NAV: NavItem[] = [
 ];
 
 /** Shown in the mobile bottom bar; everything else lives under "More". */
-export const MOBILE_TABS = ["/dashboard", "/transactions", "/accounts", "/budgets"] as const;
+export const MOBILE_TABS = ["/dashboard", "/transactions", "/accounts"] as const;

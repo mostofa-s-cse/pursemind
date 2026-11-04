@@ -1,9 +1,10 @@
+import { PrivateAmount } from "@/components/shared/private-amount";
 import { cn } from "@/lib/utils";
 import { formatMoney, type Money } from "@/lib/money";
 
 type Tone = "income" | "expense" | "neutral" | "auto";
 
-/** Money with tabular figures; color is paired with a +/- sign so it never relies on color alone. */
+/** Money with tabular figures, masked until tapped (see PrivateAmount); color is paired with a +/- sign so it never relies on color alone. */
 export function Amount({
   value,
   locale,
@@ -35,8 +36,10 @@ export function Amount({
         className,
       )}
     >
-      {prefix}
-      {text}
+      <PrivateAmount>
+        {prefix}
+        {text}
+      </PrivateAmount>
     </span>
   );
 }
