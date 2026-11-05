@@ -1151,6 +1151,9 @@ export type Database = {
         Returns: number
       }
       public_settings: { Args: never; Returns: Json }
+      recurring_due_users: { Args: { p_today?: string }; Returns: string[] }
+      seal_amounts: { Args: { p_rows: Json; p_table: string }; Returns: number }
+      users_with_unsealed_amounts: { Args: never; Returns: string[] }
       queue_depth: {
         Args: never
         Returns: {

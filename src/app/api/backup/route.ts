@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { today } from "@/lib/dates";
 import { audit } from "@/lib/security/audit";
 import { APP_SLUG } from "@/lib/brand";
+import { toBackupRow } from "@/lib/data/backup-export";
 
 export const runtime = "nodejs";
 
@@ -23,11 +24,8 @@ export async function GET() {
   for (const table of TABLES) {
     const { data, error } = await supabase.from(table).select("*").limit(100000);
     if (error) return NextResponse.json({ error: "export_failed" }, { status: 500 });
-    out[table] = (data ?? []).map((row) => {
-      // user_id is re-assigned on restore; computed columns are rebuilt by the database.
-      const { user_id: _u, signed_amount: _s, is_settled: _i, ...rest } = row as Record<string, unknown>;
-      return rest;
-    });
+    // Amounts are encrypted in the database; the file keeps plain amounts, so decrypt here.
+    out[table] = (data ?? []).map((row) => toBackupRow(table, row as never));
   }
 
   await audit("backup_download");
