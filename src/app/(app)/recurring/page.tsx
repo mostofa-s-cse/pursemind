@@ -9,7 +9,7 @@ import { deleteRecurring } from "@/features/recurring/actions";
 import { RecurringFormButton, ToggleActiveButton } from "@/features/recurring/recurring-forms";
 import { listAccounts } from "@/lib/data/accounts";
 import { categoryLabel, listCategories } from "@/lib/data/categories";
-import { requireUser } from "@/lib/data/session";
+import { listRecurring } from "@/lib/data/recurring";
 import { daysInclusive, formatDate, today } from "@/lib/dates";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -19,11 +19,10 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function RecurringPage() {
   const { t, lng } = await getT("finance");
-  const { supabase } = await requireUser();
-  const [accounts, categories, { data: rules }] = await Promise.all([
+  const [accounts, categories, rules] = await Promise.all([
     listAccounts(),
     listCategories(),
-    supabase.from("recurring_transactions").select("*").order("is_active", { ascending: false }).order("next_run_date"),
+    listRecurring(),
   ]);
   const catById = new Map(categories.map((c) => [c.id, c]));
   const accById = new Map(accounts.map((a) => [a.id, a]));

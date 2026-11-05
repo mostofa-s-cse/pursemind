@@ -1,6 +1,7 @@
 import "server-only";
 import { addDays, addMonths, addWeeks, format, parseISO, startOfMonth, startOfWeek } from "date-fns";
-import { requireUser } from "./session";
+import { cashflow, categoryTotals } from "./aggregates";
+import { loadLedger } from "./ledger";
 import { daysInclusive, type DateRange } from "@/lib/dates";
 import { fromPaisa, toPaisa } from "@/lib/money";
 
@@ -29,18 +30,12 @@ function bucketStarts({ from, to }: DateRange, bucket: Bucket): string[] {
 }
 
 export async function getCashflow(range: DateRange, bucket: Bucket, accountId?: string): Promise<CashflowPoint[]> {
-  const { supabase } = await requireUser();
-  const { data, error } = await supabase.rpc("cashflow", {
-    p_from: range.from,
-    p_to: range.to,
-    p_bucket: bucket,
-    p_account: accountId,
-  });
-  if (error) throw error;
-  const byBucket = new Map((data ?? []).map((r) => [r.bucket, r]));
+  const { txs } = await loadLedger();
+  const data = cashflow(txs, { from: range.from, to: range.to, bucket, accountId });
+  const byBucket = new Map(data.map((r) => [r.bucket, r]));
   return bucketStarts(range, bucket).map((b) => {
     const r = byBucket.get(b);
-    return { bucket: b, income: Number(r?.income ?? 0), expense: Number(r?.expense ?? 0) };
+    return { bucket: b, income: (r?.income ?? 0) / 100, expense: (r?.expense ?? 0) / 100 };
   });
 }
 
@@ -56,13 +51,6 @@ export async function getCategoryTotals(
   kind: "income" | "expense" = "expense",
   accountId?: string,
 ): Promise<CategoryTotal[]> {
-  const { supabase } = await requireUser();
-  const { data, error } = await supabase.rpc("category_totals", {
-    p_from: range.from,
-    p_to: range.to,
-    p_kind: kind,
-    p_account: accountId,
-  });
-  if (error) throw error;
-  return (data ?? []).map((r) => ({ categoryId: r.category_id, total: Number(r.total), count: Number(r.tx_count) }));
+  const { txs } = await loadLedger();
+  return categoryTotals(txs, { from: range.from, to: range.to, kind, accountId }).map((r) => ({ categoryId: r.categoryId, total: r.total / 100, count: r.count }));
 }

@@ -8,7 +8,7 @@ import { PageHeader } from "@/components/shared/page-header";
 import { deleteTransfer } from "@/features/transfers/actions";
 import { TransferFormButton } from "@/features/transfers/transfer-form";
 import { listAccounts } from "@/lib/data/accounts";
-import { requireUser } from "@/lib/data/session";
+import { listTransfers } from "@/lib/data/transfers";
 import { formatDate } from "@/lib/dates";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -18,10 +18,9 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function TransfersPage() {
   const { t, lng } = await getT("finance");
-  const { supabase } = await requireUser();
-  const [accounts, { data: transfers }] = await Promise.all([
+  const [accounts, transfers] = await Promise.all([
     listAccounts({ includeInactive: true }),
-    supabase.from("transfers").select("*").order("transfer_date", { ascending: false }).order("created_at", { ascending: false }).limit(100),
+    listTransfers(100),
   ]);
   const name = new Map(accounts.map((a) => [a.id, a.name]));
   const active = accounts.filter((a) => a.is_active);

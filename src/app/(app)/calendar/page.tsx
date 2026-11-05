@@ -10,6 +10,7 @@ import { TransactionRow } from "@/features/transactions/transaction-row";
 import { getCashflow } from "@/lib/data/reports";
 import { listTransactions } from "@/lib/data/transactions";
 import { requireUser } from "@/lib/data/session";
+import { listRecurring } from "@/lib/data/recurring";
 import { formatDate, formatMonth, monthEnd, monthStart, shiftMonth, today } from "@/lib/dates";
 import { formatNumber, intlLocale } from "@/lib/money";
 import { cn } from "@/lib/utils";
@@ -30,9 +31,9 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
   const { supabase } = await requireUser();
 
   const range = { from: month, to: monthEnd(month) };
-  const [flow, { data: rules }, { data: debts }, dayTx] = await Promise.all([
+  const [flow, rules, { data: debts }, dayTx] = await Promise.all([
     getCashflow(range, "day"),
-    supabase.from("recurring_transactions").select("description,amount,type,next_run_date").eq("is_active", true).gte("next_run_date", range.from).lte("next_run_date", range.to),
+    listRecurring({ activeOnly: true, window: range }),
     supabase.from("debts").select("person_name,direction,due_date").eq("is_settled", false).gte("due_date", range.from).lte("due_date", range.to),
     selected ? listTransactions({ from: selected, to: selected, pageSize: 50 }) : Promise.resolve(null),
   ]);

@@ -5,16 +5,18 @@ export type Row<T extends keyof Tables> = Tables[T]["Row"];
 export type Insert<T extends keyof Tables> = Tables[T]["Insert"];
 
 export type Profile = Row<"profiles">;
-export type Account = Row<"accounts">;
+// Money columns are ciphertext in the database. The data layer decrypts them, so these types carry plain rupee numbers
+// (`Account.current_balance` is worked out from the opening balance and the transactions, it is not stored).
+export type Account = Omit<Row<"accounts">, "opening_balance" | "current_balance" | "opening_balance_enc"> & { opening_balance: number; current_balance: number };
 export type Category = Row<"categories">;
-export type Transaction = Row<"transactions">;
-export type Transfer = Row<"transfers">;
+export type Transaction = Omit<Row<"transactions">, "amount" | "amount_enc"> & { amount: number };
+export type Transfer = Omit<Row<"transfers">, "amount" | "fee" | "amount_enc" | "fee_enc"> & { amount: number; fee: number };
 export type Budget = Row<"budgets">;
 export type SavingsGoal = Row<"savings_goals">;
 export type GoalContribution = Row<"goal_contributions">;
 export type Debt = Row<"debts">;
 export type DebtPayment = Row<"debt_payments">;
-export type RecurringTransaction = Row<"recurring_transactions">;
+export type RecurringTransaction = Omit<Row<"recurring_transactions">, "amount" | "amount_enc"> & { amount: number };
 export type Notification = Row<"notifications">;
 export type FinancialInsight = Row<"financial_insights">;
 

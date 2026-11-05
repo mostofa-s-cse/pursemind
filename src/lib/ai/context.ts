@@ -5,6 +5,7 @@ import { listCategories } from "@/lib/data/categories";
 import { listGoals } from "@/lib/data/goals";
 import { getCashflow, getCategoryTotals, sumCashflow } from "@/lib/data/reports";
 import { requireUser } from "@/lib/data/session";
+import { listRecurring } from "@/lib/data/recurring";
 import { daysInclusive, monthEnd, monthStart, shiftDay, shiftMonth, today } from "@/lib/dates";
 import { fromPaisa, percentOf, subMoney, toPaisa } from "@/lib/money";
 
@@ -24,7 +25,7 @@ export async function buildFinancialContext() {
   const prevSameDay = shiftDay(prevStart, Math.min(daysElapsed, daysInclusive(prevStart, prevEnd)) - 1);
 
   const { supabase } = await requireUser();
-  const [accounts, categories, budgets, goals, thisCats, prevCatsFull, prevCatsToDate, trend, thisFlow, prevFlow, { data: recurring }, { data: debts }] =
+  const [accounts, categories, budgets, goals, thisCats, prevCatsFull, prevCatsToDate, trend, thisFlow, prevFlow, recurring, { data: debts }] =
     await Promise.all([
       listAccounts(),
       listCategories(),
@@ -36,7 +37,7 @@ export async function buildFinancialContext() {
       getCashflow({ from: monthStart(shiftMonth(now, -5)), to: end }, "month"),
       getCashflow({ from: start, to: now }, "month"),
       getCashflow({ from: prevStart, to: prevEnd }, "month"),
-      supabase.from("recurring_transactions").select("description,type,amount,frequency,next_run_date").eq("is_active", true),
+      listRecurring({ activeOnly: true }),
       supabase.from("debts").select("person_name,direction,principal,paid_amount,due_date").eq("is_settled", false),
     ]);
 

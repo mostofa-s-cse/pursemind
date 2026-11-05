@@ -1,6 +1,7 @@
 import "server-only";
 import { getBudgetUsage } from "./budgets";
 import { listGoals } from "./goals";
+import { listRecurring } from "./recurring";
 import { requireUser } from "./session";
 import { daysInclusive, today } from "@/lib/dates";
 import type { Insert } from "@/types/domain";
@@ -16,10 +17,10 @@ export async function syncNotifications() {
   const now = today();
   const rows: Row[] = [];
 
-  const [usage, goals, { data: rules }, { data: debts }] = await Promise.all([
+  const [usage, goals, rules, { data: debts }] = await Promise.all([
     getBudgetUsage(),
     listGoals(),
-    supabase.from("recurring_transactions").select("id,description,amount,next_run_date,remind_days_before").eq("is_active", true),
+    listRecurring({ activeOnly: true }),
     supabase.from("debts").select("id,person_name,direction,due_date").eq("is_settled", false).not("due_date", "is", null),
   ]);
 
