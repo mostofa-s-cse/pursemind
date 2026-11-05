@@ -7,12 +7,11 @@ type T = (key: string, options?: Record<string, unknown>) => string;
 
 /**
  * Slim footer pinned to the bottom of the window on desktop only (phones and tablets have the bottom tab bar instead):
- * copyright, the running version (package version + commit, set at build time in next.config.ts), build date, the
+ * copyright, the running version (the package version, set at build time in next.config.ts), build date, the
  * no-credentials promise, and the legal/contact links.
  */
 export function AppFooter({ t, tl, lng }: { t: T; tl: T; lng: string }) {
   const version = process.env.NEXT_PUBLIC_APP_VERSION ?? "0.0.0";
-  const commit = process.env.NEXT_PUBLIC_APP_COMMIT;
   const built = process.env.NEXT_PUBLIC_BUILD_DATE;
   const contact = env().CONTACT_EMAIL;
 
@@ -22,9 +21,8 @@ export function AppFooter({ t, tl, lng }: { t: T; tl: T; lng: string }) {
         <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
           <span>{tl("footer.rights", { year: new Date().getFullYear() })}</span>
           <span aria-hidden="true">·</span>
-          <span className="num rounded-md bg-muted px-1.5 py-0.5 font-medium text-foreground/80" title={commit ? `commit ${commit}` : undefined}>
+          <span className="num rounded-md bg-muted px-1.5 py-0.5 font-medium text-foreground/80">
             {t("appFooter.version", { version })}
-            {commit ? ` · ${commit}` : ""}
           </span>
           {built && (
             <>
