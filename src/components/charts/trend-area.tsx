@@ -2,7 +2,7 @@
 
 import { useId } from "react";
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { formatMoney } from "@/lib/money";
+import { formatAxis, formatMoney } from "@/lib/money";
 import { AXIS_STYLE, ChartTable, ChartTooltip } from "./chart-parts";
 
 export type TrendDatum = { label: string; value: number };
@@ -33,18 +33,18 @@ export function TrendArea({
           <AreaChart data={data} margin={{ top: 8, right: 4, left: 0, bottom: 0 }} accessibilityLayer>
             <defs>
               <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor={color} stopOpacity={0.35} />
-                <stop offset="100%" stopColor={color} stopOpacity={0.02} />
+                <stop offset="0%" stopColor={color} stopOpacity={0.4} />
+                <stop offset="100%" stopColor={color} stopOpacity={0} />
               </linearGradient>
             </defs>
-            <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="3 3" />
+            <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="2 6" />
             <XAxis dataKey="label" tick={AXIS_STYLE} tickLine={false} axisLine={false} minTickGap={24} />
             <YAxis
               tick={AXIS_STYLE}
               tickLine={false}
               axisLine={false}
-              width={48}
-              tickFormatter={(v: number) => formatMoney(v, locale, { compact: true })}
+              width={locale === "bn" ? 58 : 40}
+              tickFormatter={(v: number) => formatAxis(v, locale)}
             />
             <Tooltip
               content={({ active, label, payload }) => (

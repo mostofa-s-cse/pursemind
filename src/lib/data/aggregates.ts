@@ -102,3 +102,22 @@ export function netWorthByMonth(accounts: AccountP[], txs: TxP[], months: number
   }
   return out;
 }
+
+/** Combined balance of the active accounts at the end of each of the last `days` days (oldest first), for sparklines. */
+export function balanceSeries(accounts: AccountP[], txs: TxP[], days: number, endDate: string): { day: string; balance: number }[] {
+  const active = new Set(accounts.filter((a) => a.is_active).map((a) => a.id));
+  const first = iso(addDays(parseISO(endDate), -(Math.max(days, 1) - 1)));
+  let running = accounts.filter((a) => a.is_active).reduce((s, a) => s + a.opening_paisa, 0);
+  const daily = new Map<string, number>();
+  for (const t of txs) {
+    if (!active.has(t.account_id) || t.transaction_date > endDate) continue;
+    if (t.transaction_date < first) running += signed(t);
+    else daily.set(t.transaction_date, (daily.get(t.transaction_date) ?? 0) + signed(t));
+  }
+  const out: { day: string; balance: number }[] = [];
+  for (let d = parseISO(first); iso(d) <= endDate; d = addDays(d, 1)) {
+    running += daily.get(iso(d)) ?? 0;
+    out.push({ day: iso(d), balance: running });
+  }
+  return out;
+}

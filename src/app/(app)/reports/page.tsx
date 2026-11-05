@@ -6,6 +6,8 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { PageHeader } from "@/components/shared/page-header";
 import { PeriodFilter } from "@/components/shared/period-filter";
 import { CashflowBars } from "@/components/charts/cashflow-bars";
+import { KpiCard } from "@/features/dashboard/kpi-card";
+import { KpiRow } from "@/features/dashboard/kpi-row";
 import { CategoryDonut } from "@/components/charts/category-donut";
 import { TrendArea } from "@/components/charts/trend-area";
 import { Panel, StatCard } from "@/features/dashboard/stat-card";
@@ -60,6 +62,9 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
     </nav>
   );
 
+  // A trend line needs a shape: with fewer than three non-zero points it would be a flat line with one spike.
+  const shaped = (xs: number[]) => (xs.filter((v) => v !== 0).length >= 3 ? xs : undefined);
+
   let body: React.ReactNode = null;
 
   if (isPeriodic) {
@@ -78,11 +83,11 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
     const totals = sumCashflow(points);
     body = (
       <>
-        <div className="grid grid-cols-3 gap-3 sm:gap-4">
-          <StatCard label={tc("kind.income")} tone="income" icon={<ArrowDownLeftIcon />}><Amount value={totals.income} locale={lng} tone="income" className="font-semibold" compact /></StatCard>
-          <StatCard label={tc("kind.expense")} tone="expense" icon={<ArrowUpRightIcon />}><Amount value={totals.expense} locale={lng} tone="expense" className="font-semibold" compact /></StatCard>
-          <StatCard label={tf("dashboard.net")} icon={<ScaleIcon />}><Amount value={subMoney(totals.income, totals.expense)} locale={lng} tone="auto" className="font-semibold" compact /></StatCard>
-        </div>
+        <KpiRow cols={3}>
+          <KpiCard label={tc("kind.income")} tone="income" icon={<ArrowDownLeftIcon />} value={<Amount value={totals.income} locale={lng} tone="income" className="font-semibold" />} spark={shaped(points.map((p) => p.income))} />
+          <KpiCard label={tc("kind.expense")} tone="expense" icon={<ArrowUpRightIcon />} value={<Amount value={totals.expense} locale={lng} tone="expense" className="font-semibold" />} spark={shaped(points.map((p) => p.expense))} />
+          <KpiCard label={tf("dashboard.net")} tone="neutral" icon={<ScaleIcon />} value={<Amount value={subMoney(totals.income, totals.expense)} locale={lng} tone="auto" className="font-semibold" />} spark={shaped(points.map((p) => p.income - p.expense))} />
+        </KpiRow>
         <Panel title={t(`views.${view}`)}>
           <CashflowBars data={points.map((p) => ({ label: label(p.bucket), income: p.income, expense: p.expense }))} locale={lng} labels={{ income: tc("kind.income"), expense: tc("kind.expense"), period: tf("dashboard.period") }} tableCaption={t(`views.${view}`)} />
         </Panel>

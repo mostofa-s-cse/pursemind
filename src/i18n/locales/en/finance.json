@@ -65,7 +65,117 @@
         "savings": "Savings rate",
         "budget": "Budgets on track",
         "cushion": "Cash cushion"
+      },
+      "tip": {
+        "savings": "Try to keep at least 20% of what you earn each month.",
+        "budget": "Set budgets for your main categories to see where you can cut back.",
+        "cushion": "Aim for a cash cushion that covers three months of spending.",
+        "great": "You are on track. Keep tracking and the score will stay up."
       }
+    },
+    "vsPrevious": "vs previous period",
+    "new": "New",
+    "balanceTrend": "Last 30 days",
+    "quick": {
+      "title": "Quick add",
+      "income": "Income",
+      "expense": "Expense",
+      "transfer": "Transfer"
+    },
+    "insights": {
+      "title": "At a glance",
+      "savingsRate": "Savings rate",
+      "savingsRateHint": "Share of income you kept",
+      "avgDaily": "Daily average spend",
+      "topDay": "Biggest spending day",
+      "noSpend": "No spending yet",
+      "overspent": "Spent more than earned",
+      "avgDailyHint": "Over the days so far"
+    },
+    "share": "of spending",
+    "heatmap": {
+      "title": "Spending rhythm",
+      "subtitle": "Your daily spending, last 13 weeks",
+      "less": "Less",
+      "more": "More",
+      "none": "No spending",
+      "day": "{{date}}: {{amount}}",
+      "summary": "{{count}} days with spending. Busiest day: {{date}}, {{amount}}.",
+      "noneAtAll": "No spending in these weeks."
+    },
+    "upcoming": {
+      "title": "Coming up",
+      "empty": "Nothing due in the next 14 days",
+      "overdue": "Overdue",
+      "today": "Today",
+      "tomorrow": "Tomorrow",
+      "inDays": "In {{n}} days",
+      "bill": "Recurring",
+      "debtOwed": "Owes you",
+      "debtOwe": "You owe"
+    },
+    "allocation": "Where your money sits",
+    "debtsTitle": "Lending and borrowing",
+    "weekday": {
+      "title": "Which days you spend most",
+      "subtitle": "Daily average, last 13 weeks"
+    },
+    "greetingMorning": "Good morning, {{name}}",
+    "greetingAfternoon": "Good afternoon, {{name}}",
+    "greetingEvening": "Good evening, {{name}}",
+    "netWorth": "Net worth",
+    "netWorthHint": "Accounts, plus what you are owed, minus what you owe",
+    "forecast": {
+      "label": "Projected month end",
+      "hint": "Estimate, {{n}} days left",
+      "hintToday": "Estimate, month ends today"
+    },
+    "pace": {
+      "title": "Spending pace",
+      "subtitle": "Running total of your spending, against the period before",
+      "current": "This period",
+      "previous": "Previous period",
+      "day": "Day {{n}}",
+      "vs": "vs the previous period at this point",
+      "none": "Not enough spending yet to compare"
+    },
+    "setup": {
+      "title": "Get the most out of PurseMind",
+      "progress": "{{done}} of {{total}} done",
+      "start": "Start",
+      "transaction": "Add your first transaction",
+      "budget": "Set a monthly budget",
+      "goal": "Create a savings goal",
+      "recurring": "Add a recurring bill or salary"
+    },
+    "customize": {
+      "button": "Customize",
+      "title": "Customize dashboard",
+      "description": "Switch widgets on or off. Changes apply right away and are saved to your account, so they follow you to every device.",
+      "reset": "Show all",
+      "saving": "Saving…",
+      "saved": "Saved",
+      "failed": "Could not save. Please try again.",
+      "hiddenCount": "{{n}} hidden",
+      "always": "The balance card is always shown.",
+      "widgets": {
+        "health": "Financial health",
+        "setup": "Getting started checklist",
+        "quick": "Quick actions (phones)",
+        "kpis": "Income, expenses, net and savings",
+        "insights": "At a glance",
+        "cashflow": "Income vs expenses",
+        "upcoming": "Coming up",
+        "budget": "Monthly budget",
+        "categories": "Where your money goes",
+        "pace": "Spending pace and trend",
+        "recent": "Recent transactions",
+        "goals": "Savings goals",
+        "debts": "Lending and borrowing",
+        "heatmap": "Spending rhythm",
+        "weekday": "Which days you spend most"
+      },
+      "done": "Done"
     }
   },
   "accounts": {
@@ -339,7 +449,17 @@
     "subtitle": "See what you earned and spent each day, plus bills and debts coming due.",
     "due": "Due",
     "dueLegend": "A bill or debt is due that day",
-    "noActivity": "Nothing happened on this day."
+    "noActivity": "Nothing happened on this day.",
+    "today": "Today",
+    "upcoming": "Due this month",
+    "noDue": "No bills or debts due this month",
+    "topDays": "Biggest spending days",
+    "pickDay": "Pick a day to see what happened",
+    "spendDays": "{{n}} days with spending",
+    "legendHeat": "Darker means more spent",
+    "net": "Net",
+    "weekend": "Weekend",
+    "netDay": "Net for the day"
   },
   "notifications": {
     "title": "Notifications",

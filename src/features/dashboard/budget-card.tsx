@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { AlertTriangleIcon, PiggyBankIcon } from "lucide-react";
 import { getT } from "@/i18n/server";
-import { EmptyState } from "@/components/shared/empty-state";
 import { BudgetBar } from "@/components/shared/budget-bar";
 import { Amount } from "@/components/shared/amount";
 import { Button } from "@/components/ui/button";
@@ -28,7 +27,7 @@ export async function BudgetCard({
   return (
     <Panel
       title={t("dashboard.monthlyBudget")}
-      className="h-full"
+      className="panel-surface h-full"
       action={
         <Link href="/budgets" className="text-sm font-medium text-primary hover:underline">
           {t("dashboard.manage")}
@@ -36,17 +35,18 @@ export async function BudgetCard({
       }
     >
       {usage.length === 0 ? (
-        <EmptyState
-          className="border-0 p-0 py-6"
-          icon={<PiggyBankIcon />}
-          title={t("dashboard.noBudget")}
-          description={t("budgets.emptyHint")}
-          action={
-            <Button size="lg" nativeButton={false} render={<Link href="/budgets" />}>
-              {t("dashboard.setBudget")}
-            </Button>
-          }
-        />
+        <div className="flex items-center gap-3 rounded-2xl bg-muted/50 p-3.5">
+          <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-primary/12 text-primary">
+            <PiggyBankIcon className="size-5" aria-hidden="true" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-medium">{t("dashboard.noBudget")}</p>
+            <p className="line-clamp-2 text-xs text-muted-foreground">{t("budgets.emptyHint")}</p>
+          </div>
+          <Button size="sm" nativeButton={false} render={<Link href="/budgets" />}>
+            {t("dashboard.setBudget")}
+          </Button>
+        </div>
       ) : (
         <div className="space-y-5">
           <div>

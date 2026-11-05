@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { accountBalanceHistory, accountBalances, accountTotals, cashflow, categoryTotals, netWorthByMonth, type TxP } from "./aggregates";
+import { balanceSeries, accountBalanceHistory, accountBalances, accountTotals, cashflow, categoryTotals, netWorthByMonth, type TxP } from "./aggregates";
 
 let n = 0;
 const tx = (o: Partial<TxP> & { type: string; paisa: number; transaction_date: string }): TxP => ({
@@ -101,5 +101,23 @@ describe("netWorthByMonth", () => {
     );
     assert.deepEqual(r.map((m) => m.monthEnd), ["2026-08-31", "2026-09-30", "2026-10-31"]);
     assert.deepEqual(r.map((m) => m.balance), [50000, 150000, 150000 - 3530 + 30]);
+  });
+});
+
+describe("balanceSeries", () => {
+  it("is the combined balance of the active accounts at the end of each of the last N days", () => {
+    const r = balanceSeries(
+      [...accounts, { id: "a9", opening_paisa: 777, is_active: false }],
+      [...txs, tx({ type: "income", paisa: 5, transaction_date: "2026-10-05", account_id: "a9" })],
+      4,
+      "2026-10-03",
+    );
+    assert.deepEqual(r.map((d) => d.day), ["2026-09-30", "2026-10-01", "2026-10-02", "2026-10-03"]);
+    // opening 50000 + 100000 income on 09-30; then -1010, -2520 (two expenses), transfers net to 0
+    assert.deepEqual(r.map((d) => d.balance), [150000, 150000 - 1010, 150000 - 1010 - 2520, 150000 - 1010 - 2520]);
+  });
+  it("starts from everything before the first day shown", () => {
+    const r = balanceSeries(accounts, txs, 1, "2026-10-02");
+    assert.deepEqual(r, [{ day: "2026-10-02", balance: 150000 - 1010 - 2520 }]);
   });
 });

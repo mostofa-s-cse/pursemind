@@ -22,3 +22,26 @@ export async function getDebtSummary(): Promise<DebtSummary> {
   };
   return { owedToMe: side("lent"), iOwe: side("borrowed") };
 }
+
+export type UpcomingDebt = { id: string; person: string; direction: "lent" | "borrowed"; remaining: number; dueDate: string };
+
+/** Open debts due on or before `until` (so overdue ones come first), soonest first. */
+export async function listUpcomingDebts(until: string, limit = 5): Promise<UpcomingDebt[]> {
+  const { supabase } = await requireUser();
+  const { data, error } = await supabase
+    .from("debts")
+    .select("id, person_name, direction, principal, paid_amount, due_date")
+    .eq("is_settled", false)
+    .not("due_date", "is", null)
+    .lte("due_date", until)
+    .order("due_date", { ascending: true })
+    .limit(limit);
+  if (error) throw error;
+  return (data ?? []).map((d) => ({
+    id: d.id,
+    person: d.person_name,
+    direction: d.direction as "lent" | "borrowed",
+    remaining: subMoney(d.principal, d.paid_amount),
+    dueDate: d.due_date as string,
+  }));
+}

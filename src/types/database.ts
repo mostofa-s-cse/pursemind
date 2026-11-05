@@ -591,6 +591,7 @@ export type Database = {
           avatar_path: string | null
           created_at: string
           currency: string
+          dashboard_widgets: Json | null
           full_name: string | null
           id: string
           locale: string
@@ -608,6 +609,7 @@ export type Database = {
           avatar_path?: string | null
           created_at?: string
           currency?: string
+          dashboard_widgets?: Json | null
           full_name?: string | null
           id: string
           locale?: string
@@ -625,6 +627,7 @@ export type Database = {
           avatar_path?: string | null
           created_at?: string
           currency?: string
+          dashboard_widgets?: Json | null
           full_name?: string | null
           id?: string
           locale?: string

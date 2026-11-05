@@ -74,3 +74,12 @@ export const normalizeNumberInput = (s: string): string =>
     .replace(/[,٬،]/g, "")
     .replace(/[٫]/g, ".")
     .trim();
+
+/**
+ * A short label for a chart axis: no currency sign. English uses compact units (1.2K, 3M). Bangla keeps plain digits
+ * with the local grouping (৬,৮০,০০০), because the compact words (হাজার, লাখ) are too long for an axis.
+ */
+export function formatAxis(value: number, locale = "en"): string {
+  if (locale === "bn") return new Intl.NumberFormat(intlLocale("bn"), { maximumFractionDigits: 0 }).format(value);
+  return new Intl.NumberFormat(intlLocale("en"), { notation: "compact", maximumFractionDigits: 1 }).format(value);
+}

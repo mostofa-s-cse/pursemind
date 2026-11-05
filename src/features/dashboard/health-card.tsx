@@ -1,3 +1,4 @@
+import { LightbulbIcon } from "lucide-react";
 import { getT } from "@/i18n/server";
 import { formatNumber, formatPercent } from "@/lib/money";
 import type { HealthFactor } from "@/lib/data/dashboard";
@@ -7,6 +8,10 @@ export async function HealthCard({ score, factors }: { score: number; factors: H
   const { t, lng } = await getT("finance");
   const band = score >= 75 ? "excellent" : score >= 55 ? "good" : score >= 35 ? "fair" : "needsWork";
   const color = score >= 75 ? "var(--income)" : score >= 55 ? "var(--chart-1)" : score >= 35 ? "var(--warning)" : "var(--expense)";
+
+  // The weakest factor decides the tip; when every factor is strong there is nothing to fix.
+  const weakest = [...factors].sort((a, b) => a.score / a.max - b.score / b.max)[0];
+  const tip = !weakest || weakest.score / weakest.max >= 0.9 ? "great" : weakest.key;
 
   const R = 42;
   const C = 2 * Math.PI * R;
@@ -18,9 +23,9 @@ export async function HealthCard({ score, factors }: { score: number; factors: H
   };
 
   return (
-    <Panel title={t("dashboard.health.title")} className="h-full">
+    <Panel title={t("dashboard.health.title")} className="flex h-full flex-col">
       <div className="flex items-center gap-5">
-        <div className="relative size-28 shrink-0" role="img" aria-label={`${t("dashboard.health.title")}: ${score}/100, ${t(`dashboard.health.${band}`)}`}>
+        <div className="relative size-32 shrink-0" role="img" aria-label={`${t("dashboard.health.title")}: ${score}/100, ${t(`dashboard.health.${band}`)}`}>
           <svg viewBox="0 0 100 100" className="size-full -rotate-90">
             <circle cx="50" cy="50" r={R} fill="none" stroke="var(--muted)" strokeWidth="9" />
             <circle
@@ -49,7 +54,7 @@ export async function HealthCard({ score, factors }: { score: number; factors: H
         </div>
       </div>
 
-      <ul className="mt-5 space-y-3">
+      <ul className="mt-6 space-y-3.5">
         {factors.map((f) => (
           <li key={f.key}>
             <div className="mb-1 flex items-center justify-between text-xs">
@@ -62,6 +67,11 @@ export async function HealthCard({ score, factors }: { score: number; factors: H
           </li>
         ))}
       </ul>
+
+      <p className="mt-auto flex items-start gap-2.5 rounded-xl bg-muted/60 p-3 text-xs leading-relaxed text-muted-foreground">
+        <LightbulbIcon className="mt-0.5 size-4 shrink-0 text-gold" aria-hidden="true" />
+        <span>{t(`dashboard.health.tip.${tip}`)}</span>
+      </p>
     </Panel>
   );
 }

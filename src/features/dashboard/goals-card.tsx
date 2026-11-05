@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { TargetIcon } from "lucide-react";
 import { getT } from "@/i18n/server";
-import { EmptyState } from "@/components/shared/empty-state";
 import { IconChip } from "@/components/icon";
 import { Amount } from "@/components/shared/amount";
 import { Button } from "@/components/ui/button";
@@ -15,7 +14,7 @@ export async function GoalsCard({ goals }: { goals: GoalProgress[] }) {
   return (
     <Panel
       title={t("dashboard.savingsProgress")}
-      className="h-full"
+      className="panel-surface h-full"
       action={
         <Link href="/goals" className="text-sm font-medium text-primary hover:underline">
           {tc("actions.viewAll")}
@@ -23,17 +22,18 @@ export async function GoalsCard({ goals }: { goals: GoalProgress[] }) {
       }
     >
       {goals.length === 0 ? (
-        <EmptyState
-          className="border-0 p-0 py-6"
-          icon={<TargetIcon />}
-          title={t("dashboard.noGoals")}
-          description={t("goals.emptyHint")}
-          action={
-            <Button size="lg" nativeButton={false} render={<Link href="/goals" />}>
-              {t("goals.add")}
-            </Button>
-          }
-        />
+        <div className="flex items-center gap-3 rounded-2xl bg-muted/50 p-3.5">
+          <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-primary/12 text-primary">
+            <TargetIcon className="size-5" aria-hidden="true" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-medium">{t("dashboard.noGoals")}</p>
+            <p className="line-clamp-2 text-xs text-muted-foreground">{t("goals.emptyHint")}</p>
+          </div>
+          <Button size="sm" nativeButton={false} render={<Link href="/goals" />}>
+            {t("goals.add")}
+          </Button>
+        </div>
       ) : (
         <ul className="space-y-4">
           {goals.map((g) => (
@@ -52,7 +52,7 @@ export async function GoalsCard({ goals }: { goals: GoalProgress[] }) {
                   aria-valuenow={Math.round(g.percent)}
                   className="h-1.5 overflow-hidden rounded-full bg-muted"
                 >
-                  <div className="h-full rounded-full" style={{ width: `${g.percent}%`, backgroundColor: g.color }} />
+                  <div className="h-full rounded-full" style={{ width: `${g.percent}%`, backgroundImage: `linear-gradient(90deg, color-mix(in oklch, ${g.color} 70%, white), ${g.color})` }} />
                 </div>
                 <p className="num text-xs text-muted-foreground">
                   <Amount value={g.current_amount} locale={lng} className="font-normal" /> / <Amount value={g.target_amount} locale={lng} className="font-normal" />
