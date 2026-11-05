@@ -1,21 +1,15 @@
-import { ArrowLeftRightIcon, SlidersHorizontalIcon } from "lucide-react";
-import { Icon, IconChip } from "@/components/icon";
+"use client";
+
+import { useState } from "react";
+import { PaperclipIcon } from "lucide-react";
 import { Amount } from "@/components/shared/amount";
 import { formatDate } from "@/lib/dates";
 import type { TransactionWithRefs } from "@/types/domain";
+import { toneOf, TransactionDetailsDialog, TxIcon } from "./transaction-details";
 
-export function transactionTone(tx: Pick<TransactionWithRefs, "type" | "is_outflow">) {
-  if (tx.type === "income") return "income" as const;
-  if (tx.type === "expense") return "expense" as const;
-  return tx.is_outflow ? ("expense" as const) : ("income" as const);
-}
+export const transactionTone = toneOf;
 
-export function TransactionTitle({ tx, locale, fallback }: { tx: TransactionWithRefs; locale: string; fallback: string }) {
-  const category = tx.category ? (locale === "bn" && tx.category.name_bn ? tx.category.name_bn : tx.category.name) : null;
-  return <>{tx.description || category || fallback}</>;
-}
-
-/** Read-only compact row used in lists on the dashboard and account pages. */
+/** Compact row used in lists on the dashboard, account pages and the calendar; tapping it opens the full details. */
 export function TransactionRow({
   tx,
   locale,
@@ -25,38 +19,34 @@ export function TransactionRow({
   locale: string;
   labels: { transfer: string; adjustment: string; fallback: string };
 }) {
-  const tone = transactionTone(tx);
+  const [open, setOpen] = useState(false);
   const category = tx.category ? (locale === "bn" && tx.category.name_bn ? tx.category.name_bn : tx.category.name) : null;
   const sub = [category ?? (tx.type === "transfer" ? labels.transfer : tx.type === "adjustment" ? labels.adjustment : null), tx.account?.name]
     .filter(Boolean)
     .join(" · ");
 
   return (
-    <li className="flex items-center gap-3 py-3">
-      {tx.type === "transfer" ? (
-        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-muted text-muted-foreground">
-          <ArrowLeftRightIcon className="size-[1.1rem]" aria-hidden="true" />
-        </span>
-      ) : tx.type === "adjustment" ? (
-        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-muted text-muted-foreground">
-          <SlidersHorizontalIcon className="size-[1.1rem]" aria-hidden="true" />
-        </span>
-      ) : tx.category ? (
-        <IconChip name={tx.category.icon} color={tx.category.color} />
-      ) : (
-        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-muted text-muted-foreground">
-          <Icon name="tag" className="size-[1.1rem]" />
-        </span>
-      )}
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-medium">
-          <TransactionTitle tx={tx} locale={locale} fallback={labels.fallback} />
-        </p>
-        <p className="truncate text-xs text-muted-foreground">
-          {sub} · {formatDate(tx.transaction_date, locale, "short")}
-        </p>
-      </div>
-      <Amount value={tx.amount} locale={locale} tone={tone} signed className="text-sm" />
+    <li>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        aria-haspopup="dialog"
+        className="-mx-2 flex w-[calc(100%+1rem)] items-center gap-3 rounded-xl px-2 py-3 text-start transition-colors hover:bg-muted/50 focus-visible:bg-muted/50"
+      >
+        <TxIcon tx={tx} />
+        <div className="min-w-0 flex-1">
+          <p className="flex items-center gap-1.5 truncate text-sm font-medium">
+            <span className="truncate">{tx.description || category || labels.fallback}</span>
+            {tx.receipt_url && <PaperclipIcon className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />}
+          </p>
+          <p className="truncate text-xs text-muted-foreground">
+            {sub} · {formatDate(tx.transaction_date, locale, "short")}
+          </p>
+        </div>
+        <Amount value={tx.amount} locale={locale} tone={toneOf(tx)} signed className="text-sm" />
+      </button>
+      {/* Mounted on first tap only: a list can have many rows and most are never opened. */}
+      {open && <TransactionDetailsDialog tx={tx} locale={locale} onClose={() => setOpen(false)} />}
     </li>
   );
 }

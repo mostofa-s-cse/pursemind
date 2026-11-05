@@ -394,3 +394,15 @@ UI only, no migration, no new setting.
 - Savings accounts show a vault icon (the stored `piggy-bank` name is mapped at display time; no data change). `AppSelect` takes an `icon` prop.
 - Traps: after editing `globals.css` run `rm -rf .next` and restart dev (stale CSS otherwise: the glass or glow change looked like it did nothing). `pnpm build` clobbers a running dev server's `.next`.
 - Not checked by eye: light mode for the glass cards and modals, the real loading skeletons, a staff account's two-step notice.
+
+## Details modal, avatar, fonts, landing bar (2026-11-06)
+
+UI only, no migration.
+
+- **Transaction details** (`features/transactions/transaction-details.tsx`): one dialog for every transaction list (transactions page, dashboard, account page, calendar day). All fields, the amount on its own line, and the attached receipt shown in place (image as a picture, PDF in a frame fed from a blob; CSP `frame-src` allows `blob:`). Rows on the dashboard, account and calendar are now tappable (`TransactionRow` is a client component; the dialog mounts on first tap).
+- **Default avatar** (`components/shared/default-avatar.tsx`): lucide person icon on a green gradient. A male/female choice was tried and removed (no visual difference worth a migration).
+- **Fonts:** Anek Bangla is now the text face for both Bangla and English (replaced Hind Siliguri and IBM Plex as primary; Plex stays as a fallback; the Noto digits face is unchanged).
+- **Glass popups:** dialogs, sheets, menus, popovers, the dialog footer and status boxes are glass (rules at the end of `globals.css`, unlayered). Menu rows use a white wash on hover and green text for the chosen one.
+- **Landing page:** on phones a glass bar with "Create your account" / "Sign in" appears once the hero buttons scroll away (`features/landing/sticky-cta.tsx`).
+- Header on phones shows the full name. Not done: a fuller landing redesign, the hero's floating cards on phones (hidden below `sm`).
+- Trap again: after editing `globals.css`, `rm -rf .next` and restart dev, or the change looks like it did nothing.

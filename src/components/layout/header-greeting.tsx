@@ -14,7 +14,7 @@ function subscribe(onChange: () => void) {
   };
 }
 
-/** Two-line hello for the phone header ("Good morning" over the name), using the device's own hour. */
+/** Two-line hello for the phone header ("Good morning" over the full name), using the device's own hour. */
 export function HeaderGreeting({ name }: { name: string }) {
   const { t } = useT("common");
   // The server has no idea of the person's time zone: render the neutral line first, then the real hour on the client.
@@ -23,7 +23,7 @@ export function HeaderGreeting({ name }: { name: string }) {
   return (
     <span className="min-w-0 leading-tight">
       <span className="block truncate text-sm text-muted-foreground">{t(`greet.${key}`)}</span>
-      <span className="block truncate text-lg font-semibold">{name.split(" ")[0]}</span>
+      <span className="block truncate text-lg font-semibold">{name}</span>
     </span>
   );
 }

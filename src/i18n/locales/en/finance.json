@@ -297,7 +297,10 @@
     "showing_one": "Showing {{formatted}} transaction",
     "showing_other": "Showing {{formatted}} transactions",
     "deleteTitle": "Delete this transaction?",
-    "receiptBadType": "Only JPG, PNG, WebP or PDF files can be attached."
+    "receiptBadType": "Only JPG, PNG, WebP or PDF files can be attached.",
+    "openReceipt": "Open full size",
+    "receiptUnavailable": "Couldn’t load the receipt. Try again in a moment.",
+    "addedOn": "Added on"
   },
   "transfers": {
     "title": "Transfers",

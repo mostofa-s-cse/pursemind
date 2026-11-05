@@ -17,7 +17,8 @@ export function buildCsp(nonce: string): string {
     `img-src 'self' blob: data: ${supabase}`,
     `font-src 'self'`,
     `connect-src 'self' ${supabase} ${supabaseWs} ${turnstile}${isDev ? " ws://localhost:* http://localhost:*" : ""}`,
-    `frame-src ${turnstile}`,
+    // blob: is for the receipt preview (a PDF the person attached, read into a blob and shown in a frame).
+    `frame-src ${turnstile} blob:`,
     `object-src 'none'`,
     `base-uri 'self'`,
     `form-action 'self'`,

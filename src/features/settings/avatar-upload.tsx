@@ -7,6 +7,7 @@ import { useT } from "next-i18next/client";
 import { toast } from "sonner";
 import { CameraIcon, Loader2Icon, Trash2Icon } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { DefaultAvatarArt } from "@/components/shared/default-avatar";
 import { Button } from "@/components/ui/button";
 import { AVATAR_MAX_INPUT_BYTES, AVATAR_SIZE, AVATAR_TYPES, avatarExtension, squareCrop } from "@/lib/image/square";
 import { createClient } from "@/lib/supabase/client";
@@ -29,14 +30,13 @@ async function prepare(file: File): Promise<Blob> {
   return blob;
 }
 
-/** Profile picture picker for Settings: shows the current picture (or initials), uploads a new one, or removes it. */
+/** Profile picture picker for Settings: shows the current picture (or the default picture), uploads a new one, or removes it. */
 export function AvatarUpload({ name, userId, url }: { name: string; userId: string; url: string | null }) {
   const { t } = useT("settings");
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
   const [preview, setPreview] = useState<string | null>(url);
   const [busy, startTransition] = useTransition();
-  const initials = name.split(" ").map((p) => p[0]).slice(0, 2).join("").toUpperCase() || "?";
 
   const pick = (file: File | undefined) => {
     if (!file) return;
@@ -74,7 +74,7 @@ export function AvatarUpload({ name, userId, url }: { name: string; userId: stri
     <div className="flex items-center gap-4">
       <Avatar className="size-20 ring-1 ring-border">
         {preview && <AvatarImage src={preview} alt="" className="object-cover" />}
-        <AvatarFallback className="bg-primary/15 text-xl font-semibold text-primary">{initials}</AvatarFallback>
+        <AvatarFallback className="overflow-hidden"><DefaultAvatarArt /></AvatarFallback>
       </Avatar>
       <div className="min-w-0 space-y-2">
         <p className="text-sm font-medium">{t("profile.photo")}</p>

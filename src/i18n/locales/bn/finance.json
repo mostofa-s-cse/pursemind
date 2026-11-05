@@ -297,7 +297,10 @@
     "showing_one": "{{formatted}}টি লেনদেন দেখানো হচ্ছে",
     "showing_other": "{{formatted}}টি লেনদেন দেখানো হচ্ছে",
     "deleteTitle": "এই লেনদেনটি মুছবেন?",
-    "receiptBadType": "শুধু JPG, PNG, WebP বা পিডিএফ ফাইল যোগ করা যাবে।"
+    "receiptBadType": "শুধু JPG, PNG, WebP বা পিডিএফ ফাইল যোগ করা যাবে।",
+    "openReceipt": "বড় করে খুলুন",
+    "receiptUnavailable": "রসিদটি লোড করা যায়নি। একটু পর আবার চেষ্টা করুন।",
+    "addedOn": "যোগ করা হয়েছে"
   },
   "transfers": {
     "title": "ট্রান্সফার",

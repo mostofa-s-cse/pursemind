@@ -7,7 +7,7 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", var(--font-plex), var(--font-bengali-digits), var(--font-bengali), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-bengali-digits), var(--font-bengali), var(--font-plex), -apple-system, BlinkMacSystemFont, "SF Pro Text", ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono);
   --font-heading: var(--font-sans);
   --font-display: var(--font-display), var(--font-bengali-digits), var(--font-bengali), ui-sans-serif, system-ui, sans-serif;
@@ -139,7 +139,7 @@
     @apply font-sans;
     scroll-behavior: smooth;
   }
-  /* Bangla glyphs are denser and have tall matras: a little more size and leading, and Hind Siliguri first (Bangla digits come from Noto Sans Bengali, see layout.tsx). */
+  /* Bangla glyphs are denser and have tall matras: a little more size and leading, and Anek Bangla first (Bangla digits come from Noto Sans Bengali, see layout.tsx). */
   html[lang="bn"] {
     font-family: var(--font-bengali-digits), var(--font-bengali), var(--font-plex), ui-sans-serif, system-ui, sans-serif;
     font-size: 106.25%;
@@ -864,7 +864,7 @@
    the header and the bottom bar). Unlayered on purpose, so it wins over the `bg-card` utility. The hero card and the
    tinted KPI cards keep their own colour treatment. */
 [data-slot="card"],
-.bg-card:is(.rounded-xl, .rounded-2xl, .rounded-3xl):not([role="status"]):not(.pop-in),
+.bg-card:is(.rounded-xl, .rounded-2xl, .rounded-3xl):not(.pop-in),
 .panel-surface:not(.surface-hero):not(.kpi-income):not(.kpi-expense) {
   background-color: color-mix(in oklch, var(--card) 62%, transparent);
   background-image: none;
@@ -875,7 +875,7 @@
     0 10px 30px -18px oklch(0.2 0.03 258 / 0.22);
 }
 .dark [data-slot="card"],
-.dark .bg-card:is(.rounded-xl, .rounded-2xl, .rounded-3xl):not([role="status"]):not(.pop-in),
+.dark .bg-card:is(.rounded-xl, .rounded-2xl, .rounded-3xl):not(.pop-in),
 .dark .panel-surface:not(.surface-hero):not(.kpi-income):not(.kpi-expense) {
   background-color: oklch(1 0 0 / 0.055);
   border-color: oklch(1 0 0 / 0.1);
@@ -890,10 +890,12 @@
 [data-slot="popover-content"],
 [data-slot="select-content"],
 [data-slot="dropdown-menu-content"] {
-  background-color: color-mix(in oklch, var(--popover) 72%, transparent);
-  -webkit-backdrop-filter: blur(24px) saturate(1.5);
-  backdrop-filter: blur(24px) saturate(1.5);
-  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.5), 0 24px 60px -24px oklch(0.2 0.05 258 / 0.45);
+  background-color: oklch(1 0 0 / 0.72);
+  -webkit-backdrop-filter: blur(28px) saturate(1.6);
+  backdrop-filter: blur(28px) saturate(1.6);
+  background-image: linear-gradient(145deg, oklch(1 0 0 / 0.5), oklch(1 0 0 / 0.05) 60%);
+  border: 1px solid oklch(1 0 0 / 0.8);
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.9), 0 24px 60px -24px oklch(0.25 0.04 258 / 0.4), 0 0 0 1px oklch(0.2 0.03 258 / 0.06);
 }
 .dark [data-slot="dialog-content"],
 .dark [data-slot="alert-dialog-content"],
@@ -901,27 +903,74 @@
 .dark [data-slot="popover-content"],
 .dark [data-slot="select-content"],
 .dark [data-slot="dropdown-menu-content"] {
-  background-color: oklch(0.32 0.05 272 / 0.5);
-  border-color: oklch(1 0 0 / 0.16);
-  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.16), 0 24px 60px -24px oklch(0 0 0 / 0.6);
+  /* A frosted sheen (lighter at the top-left corner) is what makes it read as glass over a dark page. */
+  background-color: oklch(0.3 0.05 272 / 0.3);
+  background-image: linear-gradient(145deg, oklch(1 0 0 / 0.1), oklch(1 0 0 / 0.02) 55%, oklch(1 0 0 / 0.05));
+  -webkit-backdrop-filter: blur(30px) saturate(1.9);
+  backdrop-filter: blur(30px) saturate(1.9);
+  border-color: oklch(1 0 0 / 0.2);
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.25), inset 0 0 30px oklch(1 0 0 / 0.04), 0 24px 60px -24px oklch(0 0 0 / 0.65);
 }
 /* A lighter scrim, so the page behind a modal still glows through the glass. */
 [data-slot="dialog-overlay"],
 [data-slot="alert-dialog-overlay"] {
+  background-color: oklch(0.25 0.03 258 / 0.16);
+}
+.dark [data-slot="dialog-overlay"],
+.dark [data-slot="alert-dialog-overlay"] {
   background-color: oklch(0.15 0.03 258 / 0.25);
+}
+/* Light mode: every field in a glass popup is the same soft white, whether it was transparent or solid before. */
+[data-slot="dialog-content"] :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), textarea, [data-slot="select-trigger"], [data-slot="popover-trigger"]),
+[data-slot="sheet-content"] :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), textarea, [data-slot="select-trigger"], [data-slot="popover-trigger"]) {
+  background-color: oklch(1 0 0 / 0.7);
+}
+.dark [data-slot="dialog-content"] :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), textarea, [data-slot="select-trigger"], [data-slot="popover-trigger"]),
+.dark [data-slot="sheet-content"] :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), textarea, [data-slot="select-trigger"], [data-slot="popover-trigger"]) {
+  background-color: oklch(1 0 0 / 0.06);
 }
 /* Buttons inside a glass modal: translucent too, not solid. */
 [data-slot="alert-dialog-content"] [data-slot="alert-dialog-cancel"] {
   background-color: oklch(1 0 0 / 0.06);
   border-color: oklch(1 0 0 / 0.14);
 }
-/* The sticky footer sits over the scrolling form, so it needs to hide what passes under it. */
+/* The sticky footer is glass too: a stronger blur than the panel, so the form scrolling under it turns into a soft
+   smudge instead of fighting with the buttons. */
 [data-slot="dialog-footer"] {
-  background-color: color-mix(in oklch, var(--popover) 94%, transparent);
-  -webkit-backdrop-filter: blur(16px);
-  backdrop-filter: blur(16px);
+  background-color: oklch(1 0 0 / 0.42);
+  -webkit-backdrop-filter: blur(22px) saturate(1.5);
+  backdrop-filter: blur(22px) saturate(1.5);
+  border-color: oklch(1 0 0 / 0.7);
 }
 .dark [data-slot="dialog-footer"] {
-  background-color: oklch(0.27 0.045 270 / 0.92);
-  border-color: oklch(1 0 0 / 0.14);
+  background-color: oklch(0.3 0.05 272 / 0.32);
+  border-color: oklch(1 0 0 / 0.16);
+}
+
+/* Menu rows inside the glass popups: a soft white wash on hover or keyboard focus, green text for the chosen one
+   (the default accent here is gold, which looked muddy on glass). */
+[data-slot="select-item"],
+[data-slot="dropdown-menu-item"] {
+  transition: background-color 120ms;
+}
+[data-slot="select-item"]:focus,
+[data-slot="select-item"][data-highlighted],
+[data-slot="dropdown-menu-item"]:focus,
+[data-slot="dropdown-menu-item"][data-highlighted] {
+  background-color: oklch(1 0 0 / 0.1);
+  color: inherit;
+}
+.dark [data-slot="select-item"]:focus,
+.dark [data-slot="dropdown-menu-item"]:focus {
+  background-color: oklch(1 0 0 / 0.12);
+}
+[data-slot="select-item"][data-selected] {
+  color: var(--primary);
+  font-weight: 600;
+}
+[data-slot="select-item"]:focus *,
+[data-slot="select-item"][data-highlighted] *,
+[data-slot="dropdown-menu-item"]:focus *,
+[data-slot="dropdown-menu-item"][data-highlighted] * {
+  color: inherit;
 }

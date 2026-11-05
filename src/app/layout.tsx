@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
-import { Geist_Mono, Hind_Siliguri, IBM_Plex_Sans, Plus_Jakarta_Sans } from "next/font/google";
+import { Anek_Bangla, Geist_Mono, IBM_Plex_Sans, Plus_Jakarta_Sans } from "next/font/google";
 import localFont from "next/font/local";
 import { I18nProvider } from "next-i18next/client";
 import { ThemeProvider } from "next-themes";
@@ -21,16 +21,17 @@ const plex = IBM_Plex_Sans({
   display: "swap",
 });
 
-// IBM Plex has no Bengali glyphs; the stack falls through to this face.
-const bengali = Hind_Siliguri({
+// The main text face for both languages. Anek Bangla is a modern, even-weight face made for screens (it replaced Hind
+// Siliguri for Bangla and IBM Plex for English, so the two languages look like one design). IBM Plex stays as a fallback.
+const bengali = Anek_Bangla({
   variable: "--font-bengali",
-  subsets: ["bengali"], // Latin letters come from IBM Plex; this face is only for Bangla
-  weight: ["400", "500", "600"],
+  subsets: ["bengali", "latin"], // its Latin letters match its Bangla, so English and Bangla read as one family
+  weight: ["400", "500", "600", "700"],
   display: "swap",
 });
 
-// Hind Siliguri's Bangla digits are small and slanted ("১" above all) and hard to read in money. Noto Sans Bengali has
-// upright ones, so this face is limited by `unicode-range` to the ten digits (U+09E6-09EF) and everything else stays Hind.
+// Bangla digits in many faces are small and slanted ("১" above all) and hard to read in money. Noto Sans Bengali has
+// upright ones, so this face is limited by `unicode-range` to the ten digits (U+09E6-09EF) and everything else stays Anek.
 const bengaliDigits = localFont({
   src: "./fonts/noto-sans-bengali-digits-var.woff2", // the full face was 105 KB; this one holds just the ten digits (4 KB)
   variable: "--font-bengali-digits",
@@ -40,7 +41,7 @@ const bengaliDigits = localFont({
   declarations: [{ prop: "unicode-range", value: "U+09E6-09EF" }],
 });
 
-// Display face for marketing headlines; Bangla text falls through to Hind Siliguri.
+// Display face for marketing headlines; Bangla text falls through to Anek Bangla.
 const display = Plus_Jakarta_Sans({
   variable: "--font-display",
   subsets: ["latin"],
