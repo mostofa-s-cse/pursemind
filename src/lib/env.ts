@@ -19,6 +19,8 @@ const schema = z
 
     /** Encrypts secrets stored from the admin screen (the AI key). 32 random bytes, base64: `openssl rand -base64 32`. Server and worker only. */
     SECRETS_ENCRYPTION_KEY: optional(z.string().refine(isMasterKey, "must be 32 random bytes, base64 encoded")),
+    /** Encrypts every money amount in the database. Same format as above, but a different key. Losing it loses the amounts. Server and worker only. */
+    DATA_ENCRYPTION_KEY: optional(z.string().refine(isMasterKey, "must be 32 random bytes, base64 encoded")),
     ANTHROPIC_API_KEY: optional(z.string().min(10)),
     ANTHROPIC_MODEL: z.preprocess(blankToUndefined, z.string().min(3).default("claude-opus-5-5")),
     /** Replaces the model with canned text for local pipeline tests. Refused in production. */
@@ -31,6 +33,10 @@ const schema = z
     TURNSTILE_SECRET_KEY: optional(z.string().min(5)),
   })
   .refine((e) => !(e.AI_STUB && process.env.NODE_ENV === "production"), { message: "AI_STUB must not be enabled in production", path: ["AI_STUB"] })
+  .refine((e) => !(process.env.NODE_ENV === "production" && !e.DATA_ENCRYPTION_KEY), {
+    message: "DATA_ENCRYPTION_KEY is required in production",
+    path: ["DATA_ENCRYPTION_KEY"],
+  })
   // Half-configured features are bugs, not "disabled": fail loudly.
   .refine((e) => !!e.UPSTASH_REDIS_REST_URL === !!e.UPSTASH_REDIS_REST_TOKEN, {
     message: "UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN must be set together",
