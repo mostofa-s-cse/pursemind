@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { env } from "@/lib/env";
+import { getAuthUser, isFutureClaim } from "@/lib/supabase/claims";
 import type { Database } from "@/types/database";
 
 const PUBLIC_PATHS = ["/", "/login", "/signup", "/forgot-password", "/terms", "/privacy", "/auth", "/api/health", "/api/cron"];
@@ -47,20 +48,14 @@ export async function updateSession(request: NextRequest, requestHeaders: Header
     },
   );
 
-  // getUser() revalidates the token with the auth server; never trust getSession() here.
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // The token is verified against the project's public keys, with no call to the auth server (and refreshed first if it
+  // has expired). Never trust getSession() here: it does not check the signature.
+  const { user, claims } = await getAuthUser(supabase);
 
   // A token minted "in the future" (clock stepped back, skewed host) is rejected by PostgREST on every query.
-  // Treat it as no session so the user lands on /login instead of an error loop. Sanity check only: the user
-  // was already verified with the auth server above.
-  let skewed = false;
-  if (user) {
-    const { data } = await supabase.auth.getSession();
-    skewed = isFutureToken(data.session?.access_token);
-    if (skewed) await supabase.auth.signOut();
-  }
+  // Treat it as no session so the user lands on /login instead of an error loop.
+  const skewed = !!claims && isFutureClaim(claims);
+  if (skewed) await supabase.auth.signOut();
   const activeUser = skewed ? null : user;
 
   const { pathname } = request.nextUrl;

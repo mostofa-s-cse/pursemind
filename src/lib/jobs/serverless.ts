@@ -12,6 +12,7 @@ import { Queue } from "../../../worker/queue";
 import { sweepRecurring } from "../../../worker/recurring-sweep";
 import { sweepSeal } from "../../../worker/seal-sweep";
 import { SessionPool } from "../../../worker/session-pool";
+import { createThrottle } from "./throttle";
 
 /**
  * The always-on worker, run inside a serverless function. Vercel cannot keep a process alive, so the same job code
@@ -46,6 +47,12 @@ export async function runMaintenance() {
   const removed = await cleanupTransientFiles(c.admin).catch((e) => (log("warn", "cleanup failed", { error: String(e) }), 0));
   return { ...jobs, recurring, sealed, removed };
 }
+
+// The enqueue call also "succeeds" when it hands back a job queued a few minutes ago, so a page view cannot tell a fresh
+// job from an old one. Running the queue at most every 30 s per server instance keeps page views cheap and still means
+// no job waits longer than that for the next page view.
+const layoutDrainAllowed = createThrottle(30_000);
+export const drainThrottled = (): Promise<unknown> => (layoutDrainAllowed() ? runJobsInProcess() : Promise.resolve());
 
 /** Call after enqueueing: runs the queue once the response has been sent. A missing key only logs, it never breaks the request. */
 export function drainSoon() {

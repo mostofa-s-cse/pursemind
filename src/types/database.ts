@@ -592,6 +592,7 @@ export type Database = {
           created_at: string
           currency: string
           dashboard_widgets: Json | null
+          ledger_version: number
           full_name: string | null
           id: string
           locale: string
@@ -610,6 +611,7 @@ export type Database = {
           created_at?: string
           currency?: string
           dashboard_widgets?: Json | null
+          ledger_version?: number
           full_name?: string | null
           id: string
           locale?: string
@@ -628,6 +630,7 @@ export type Database = {
           created_at?: string
           currency?: string
           dashboard_widgets?: Json | null
+          ledger_version?: number
           full_name?: string | null
           id?: string
           locale?: string

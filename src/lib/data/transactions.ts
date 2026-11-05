@@ -4,7 +4,7 @@ import { requireUser } from "./session";
 import type { TransactionWithRefs } from "@/types/domain";
 import { pageRange } from "@/lib/schemas/pagination";
 import { searchTerm } from "@/lib/security/postgrest";
-import { allRows } from "./ledger-core";
+import { allRowsParallel } from "./ledger-core";
 import { plainTransaction } from "./row-mappers";
 
 export type TxFilters = {
@@ -47,7 +47,7 @@ const byAmount = (ascending: boolean) => (a: TransactionWithRefs, b: Transaction
 /** All rows matching the filters, decrypted and sorted by amount. */
 async function allByAmount(f: Pick<TxFilters, "account" | "category" | "type" | "from" | "to" | "q" | "dir">) {
   const { supabase } = await requireUser();
-  const rows = await allRows((from, to) => filtered(supabase.from("transactions").select(TX_SELECT), f).order("id").range(from, to));
+  const rows = await allRowsParallel((from, to) => filtered(supabase.from("transactions").select(TX_SELECT, { count: "exact" }), f).order("id").range(from, to));
   return decrypt(rows).sort(byAmount(f.dir === "asc"));
 }
 

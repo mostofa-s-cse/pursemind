@@ -10,14 +10,17 @@ const U = "user-1";
 const enc = (table: string, col: string, id: string, paisa: number) => encryptAmount(paisa, amountAad(table, col, id, U), key);
 
 /** Just enough of the Supabase query builder: select/order are no-ops, range slices the table. */
-function fake(tables: Record<string, Record<string, unknown>[]>, fail?: string) {
+function fake(tables: Record<string, Record<string, unknown>[]>, fail?: string, ranges: string[] = []) {
   return {
     from(name: string) {
+      let counted = false;
       const q = {
-        select: () => q,
+        select: (_cols?: string, opts?: { count?: string }) => ((counted = opts?.count === "exact"), q),
         order: () => q,
-        range: (a: number, b: number) =>
-          Promise.resolve(fail === name ? { data: null, error: { message: "boom" } } : { data: tables[name].slice(a, b + 1), error: null }),
+        range: (a: number, b: number) => {
+          ranges.push(`${name}:${a}-${b}`);
+          return Promise.resolve(fail === name ? { data: null, count: null, error: { message: "boom" } } : { data: tables[name].slice(a, b + 1), count: counted ? tables[name].length : null, error: null });
+        },
       };
       return q;
     },
@@ -48,6 +51,14 @@ describe("loadLedgerFrom", () => {
     const l = await loadLedgerFrom(fake({ accounts: [account("a1", 0)], transactions: many }), key);
     assert.equal(l.txs.length, 2500);
     assert.equal(l.accounts[0].current_balance, 25);
+  });
+  it("reads the first page with a count, then fetches the rest of the pages together, with no row twice and none missing", async () => {
+    const many = Array.from({ length: 3200 }, (_, i) => tx(`t${i}`, "a1", "income", 1));
+    const ranges: string[] = [];
+    const l = await loadLedgerFrom(fake({ accounts: [account("a1", 0)], transactions: many }, undefined, ranges), key);
+    assert.equal(l.txs.length, 3200);
+    assert.equal(new Set(l.txs.map((t) => t.id)).size, 3200);
+    assert.deepEqual(ranges.filter((r) => r.startsWith("transactions")), ["transactions:0-999", "transactions:1000-1999", "transactions:2000-2999", "transactions:3000-3999"]);
   });
   it("throws instead of showing a wrong balance when a row cannot be decrypted, is not encrypted, or the query fails", async () => {
     const bad = { ...tx("t1", "a1", "income", 5), amount_enc: enc("transactions", "amount_enc", "other-row", 5) };

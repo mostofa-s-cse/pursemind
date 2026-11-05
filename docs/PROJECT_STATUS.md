@@ -349,3 +349,35 @@ A premium pass over `/dashboard`, desktop and phone, light and dark. Same data l
 - **Grid:** Saturday-first weeks of whole rows; each day's background deepens with that day's spending against the busiest day (`cal-heat-1..4` at the end of `globals.css`), Friday and Saturday are tinted, today is a filled number, a bell badge shows bills and debts due. Phones show dots instead of amounts (they were cut off); amounts are in each cell's tooltip and in the panel. Day links use `scroll={false}` so picking a day does not jump the page.
 - **Day panel** (beside the grid on desktop, sticky; below it on phones): the picked day's totals, what is due, its transactions and an "Add transaction" button. Opening the current month with no day picked selects today, so the panel is never empty. With no day picked in another month it shows what is due that month and the three heaviest spending days.
 - A loading skeleton that mirrors the layout. After editing `globals.css`, `rm -rf .next` and restart dev.
+
+## Performance audit and speed-up (2026-11-05, not committed yet)
+
+Measured first, on a production build against the local database, with a heavy user (6,000 encrypted transactions, `perf@test.com`, local only) and a light one (124). Numbers are server time for the whole page (`responseEnd`), after warm-up.
+
+**What was slow**
+- Every page (the layout too) loaded and decrypted the user's whole ledger: 7 sequential requests of 1,000 rows plus decrypting every row, on every click. Cost grew with history: about 60 ms extra for 6,000 rows, so seconds for a long history.
+- Two auth-server round trips per page view (proxy and `requireUser`).
+- Per page: about 17 Supabase calls. A per-IP Redis call on every request, even for signed-in users (and one IP is shared by many people on mobile networks).
+- My own earlier change ran the job queue on every page view (the enqueue call also "succeeds" when it returns an old job).
+- Weight on first visit: translation JSON for every namespace and both languages in every page (up to 128 KB inline), 355 KB of fonts in 11 files (a 105 KB font for ten digits), the browser Supabase client (59 KB gz) on every page.
+
+**What changed**
+- `loadLedger` (`src/lib/data/ledger.ts`) keeps the decrypted ledger in memory per user, valid while `profiles.ledger_version` is unchanged. The database bumps it once per statement when a transaction or account of that user changes (migration 033, statement-level triggers, tested in `ledger-version.test.sql`), from any instance, the worker or a restore. The version is read with the profile every page already loads, so the check costs nothing. Bounded by rows (150,000) and age (10 min), `LedgerCache`. Without the column the app still works, just uncached.
+- The layout needs only account names, so it uses `listAccountOptions` (id and name, one small query) and never loads the ledger. This also stops card and account numbers from being sent to the browser on every page.
+- When the ledger is loaded, the first page returns the total and the remaining pages are fetched together (`allRowsParallel`).
+- `getClaims()` instead of `getUser()` in the proxy and `requireUser` (`src/lib/supabase/claims.ts`): the token is verified against the project's public keys (production already signs with ES256), no auth-server call. Trade-off: a ban or sign-out is noticed when the token expires (Supabase JWT expiry); admin and support actions are still checked in the database on every call.
+- The per-IP limit applies only to visitors who are not signed in (`limitsByIp`).
+- Notification drain at most every 30 s per instance (`createThrottle`).
+- Translations: only the namespaces client components use, only the current language. Fonts: Hind Siliguri Bengali subset only, three weights; Plex three weights; digits font subset to the ten digits (105 KB to 4 KB); display and mono fonts not preloaded. The add-transaction form (`transaction-form-body.tsx`) and the Supabase browser client load on idle or on first use.
+
+**Result (heavy user, server time, ms):** budgets, goals, debts, recurring, transfers 120-135 to 27-40; accounts, transactions, calendar, reports 130-150 to 40-55; dashboard 190 to 80-100. Supabase calls per page 17 to 6; auth calls 2 to 0; first-visit HTML (gz) 56 to 30 KB; fonts 355 to 160 KB; JS at load about 60 KB less.
+
+**Not measured or not done:** real latency from Bangladesh and production numbers (the dominant cost for a user is the round trip to the server region, see below), a concurrent load test, cold starts, tablet widths.
+
+**For 10,000 users (recommendations, not done)**
+- Region: users are in Bangladesh; Vercel and Supabase are in Seoul. Mumbai (Vercel `bom1`, Supabase `ap-south-1`) should cut roughly 80-120 ms from every request. Move both together (a function in Mumbai talking to a database in Seoul would be slower). Needs a dump and restore with the same rehearsal as the encryption rollout.
+- Supabase compute: pick a paid tier with room (Small or Medium) before the user count grows; turn on backups; watch slow queries (`pg_stat_statements`).
+- Upstash: now used for visitors who are not signed in, writes and the costly actions only; check the plan against that volume.
+- Auth: JWT expiry in Supabase Auth settings sets how long a ban or sign-out can go unnoticed; token refreshes (about one per active user per hour) still reach the auth server.
+- A user with tens of thousands of transactions pays the full fetch and decrypt on every cache miss. If that becomes common, keep an encrypted balance snapshot per account instead.
+- Deploy order: migration 033 can go before or after the code (without it nothing is cached, nothing breaks).

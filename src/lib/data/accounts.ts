@@ -2,11 +2,21 @@ import "server-only";
 import { cache } from "react";
 import { accountBalanceHistory, accountTotals } from "./aggregates";
 import { loadLedger } from "./ledger";
+import { requireUser } from "./session";
 import type { Account } from "@/types/domain";
 
 export const listAccounts = cache(async (opts: { includeInactive?: boolean } = {}): Promise<Account[]> => {
   const { accounts } = await loadLedger();
   return opts.includeInactive ? accounts : accounts.filter((a) => a.is_active);
+});
+
+/** What a dropdown needs: id and name of the active accounts. One small query, no balances, so the layout never loads the ledger. */
+export type AccountOption = Pick<Account, "id" | "name">;
+export const listAccountOptions = cache(async (): Promise<AccountOption[]> => {
+  const { supabase } = await requireUser();
+  const { data, error } = await supabase.from("accounts").select("id, name").eq("is_active", true).order("created_at", { ascending: true }).order("id");
+  if (error) throw error;
+  return data ?? [];
 });
 
 export async function getAccount(id: string): Promise<Account | null> {

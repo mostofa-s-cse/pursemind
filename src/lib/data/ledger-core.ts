@@ -18,6 +18,27 @@ export async function allRows<T>(page: (from: number, to: number) => PromiseLike
   }
 }
 
+type PageResult<T> = PromiseLike<{ data: T[] | null; count?: number | null; error: { message: string } | null }>;
+
+/**
+ * Like allRows, but the first page also returns the total, so every remaining page is requested at once instead of one
+ * after the other: a 50,000-row ledger costs two round trips, not fifty. Rows are ordered by a unique key by the caller.
+ */
+export async function allRowsParallel<T extends { id: string }>(page: (from: number, to: number) => PageResult<T>): Promise<T[]> {
+  const first = await page(0, PAGE - 1);
+  if (first.error) throw new Error(first.error.message);
+  const rows = first.data ?? [];
+  const total = first.count ?? rows.length;
+  if (rows.length < PAGE || total <= PAGE) return rows;
+  const rest = await Promise.all(Array.from({ length: Math.ceil(total / PAGE) - 1 }, (_, i) => page((i + 1) * PAGE, (i + 2) * PAGE - 1)));
+  const byId = new Map(rows.map((r) => [r.id, r]));
+  for (const r of rest) {
+    if (r.error) throw new Error(r.error.message);
+    for (const row of r.data ?? []) byId.set(row.id, row);
+  }
+  return [...byId.values()];
+}
+
 const money = (paisa: number) => paisa / 100;
 
 export type Ledger = {
@@ -32,10 +53,10 @@ export async function loadLedgerFrom(supabase: Client, key?: string): Promise<Le
   const accRows = await allRows((from, to) =>
     supabase.from("accounts").select("*").order("created_at", { ascending: true }).order("id").range(from, to),
   );
-  const txRows = await allRows((from, to) =>
+  const txRows = await allRowsParallel((from, to) =>
     supabase
       .from("transactions")
-      .select("id,user_id,account_id,category_id,type,is_outflow,transaction_date,amount_enc")
+      .select("id,user_id,account_id,category_id,type,is_outflow,transaction_date,amount_enc", { count: "exact" })
       .order("transaction_date")
       .order("id")
       .range(from, to),

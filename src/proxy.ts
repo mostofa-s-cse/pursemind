@@ -1,6 +1,7 @@
 import type { NextRequest } from "next/server";
 import { updateSession } from "@/lib/supabase/proxy";
 import { buildCsp } from "@/lib/security/csp";
+import { limitsByIp } from "@/lib/security/ip-limit";
 import { clientIp, rateLimit, tooManyRequests } from "@/lib/security/rate-limit";
 import { getSettings, isMaintenanceExempt } from "@/lib/settings";
 
@@ -21,21 +22,25 @@ export async function proxy(request: NextRequest) {
   requestHeaders.set("x-nonce", nonce);
   requestHeaders.set("Content-Security-Policy", csp);
 
-  // Everything below that talks to the network starts at once: the settings (cached for 30 s), the per-IP limits and
-  // the session refresh do not depend on each other, so a page view costs one round trip of waiting, not three.
+  // Everything below that talks to the network starts at once: the settings (cached for 30 s), the auth-form limit and
+  // the session check do not depend on each other. The session check is local (the token is verified against public
+  // keys), so a signed-in page view makes no network call here at all.
   const settingsP = getSettings();
   // A visitor with no language of their own gets the admin's default (Settings > Site defaults). It is added to this
   // request only and never saved in the browser, so the cookie that exists is always the person's own choice (the
   // language switch writes it) and a later change of the default reaches everyone who has not chosen.
   const defaultLanguage = request.cookies.has("i18next") ? undefined : (await settingsP).defaults.language;
   if (defaultLanguage) requestHeaders.set("cookie", [request.headers.get("cookie"), `i18next=${defaultLanguage}`].filter(Boolean).join("; "));
-  const [{ rate_limits }, global, auth, { response, user, supabase }] = await Promise.all([
+  const [{ rate_limits }, auth, { response, user, supabase }] = await Promise.all([
     settingsP,
-    settingsP.then((s) => rateLimit("global", ip, s.rate_limits.global_per_min)),
     isWrite && AUTH_PATHS.includes(pathname) ? rateLimit("auth", ip) : null,
     updateSession(request, requestHeaders),
   ]);
-  if (!global.ok) return tooManyRequests(global.retryAfter);
+  // Per-IP limit only for visitors who are not signed in (see limitsByIp).
+  if (limitsByIp({ signedIn: !!user })) {
+    const global = await rateLimit("global", ip, rate_limits.global_per_min);
+    if (!global.ok) return tooManyRequests(global.retryAfter);
+  }
   if (auth && !auth.ok) return tooManyRequests(auth.retryAfter);
 
   if (isWrite && user) {
