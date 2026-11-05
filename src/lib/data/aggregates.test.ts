@@ -1,0 +1,105 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+import { accountBalanceHistory, accountBalances, accountTotals, cashflow, categoryTotals, netWorthByMonth, type TxP } from "./aggregates";
+
+let n = 0;
+const tx = (o: Partial<TxP> & { type: string; paisa: number; transaction_date: string }): TxP => ({
+  id: `t${++n}`,
+  account_id: "a1",
+  category_id: null,
+  is_outflow: false,
+  ...o,
+});
+
+const txs: TxP[] = [
+  tx({ type: "income", paisa: 100000, transaction_date: "2026-09-30" }),
+  tx({ type: "expense", paisa: 1010, transaction_date: "2026-10-01", category_id: "food" }),
+  tx({ type: "expense", paisa: 2020, transaction_date: "2026-10-02", category_id: "food" }),
+  tx({ type: "expense", paisa: 500, transaction_date: "2026-10-02", category_id: "bus" }),
+  tx({ type: "transfer", paisa: 7000, transaction_date: "2026-10-03", is_outflow: true }),
+  tx({ type: "transfer", paisa: 7000, transaction_date: "2026-10-03", account_id: "a2" }),
+  tx({ type: "income", paisa: 30, transaction_date: "2026-10-05", account_id: "a2" }),
+];
+const accounts = [
+  { id: "a1", opening_paisa: 50000, is_active: true },
+  { id: "a2", opening_paisa: 0, is_active: true },
+];
+
+describe("accountBalances", () => {
+  it("is opening plus the signed sum, transfers move money, and an empty account keeps its opening", () => {
+    const b = accountBalances([...accounts, { id: "a3", opening_paisa: 99, is_active: true }], txs);
+    assert.equal(b.get("a1"), 50000 + 100000 - 1010 - 2020 - 500 - 7000);
+    assert.equal(b.get("a2"), 7000 + 30);
+    assert.equal(b.get("a3"), 99);
+  });
+  it("is exact to the paisa", () => {
+    const b = accountBalances([{ id: "a1", opening_paisa: 0, is_active: true }], [
+      tx({ type: "income", paisa: 10, transaction_date: "2026-01-01" }),
+      tx({ type: "income", paisa: 20, transaction_date: "2026-01-01" }),
+    ]);
+    assert.equal(b.get("a1"), 30);
+  });
+});
+
+describe("categoryTotals", () => {
+  it("sums one kind in the range, biggest first, excluding transfers", () => {
+    const r = categoryTotals(txs, { from: "2026-10-01", to: "2026-10-31", kind: "expense" });
+    assert.deepEqual(r, [
+      { categoryId: "food", total: 3030, count: 2 },
+      { categoryId: "bus", total: 500, count: 1 },
+    ]);
+  });
+  it("respects the account and the date range (both ends inclusive)", () => {
+    assert.deepEqual(categoryTotals(txs, { from: "2026-10-02", to: "2026-10-02", kind: "expense", accountId: "a1" }).map((r) => r.total), [2020, 500]);
+    assert.deepEqual(categoryTotals(txs, { from: "2026-10-01", to: "2026-10-31", kind: "expense", accountId: "a2" }), []);
+  });
+});
+
+describe("cashflow", () => {
+  it("buckets by day, week (Monday) and month, income and expense only", () => {
+    const day = cashflow(txs, { from: "2026-10-01", to: "2026-10-07", bucket: "day" });
+    assert.deepEqual(day.find((d) => d.bucket === "2026-10-02"), { bucket: "2026-10-02", income: 0, expense: 2520 });
+    assert.equal(day.some((d) => d.bucket === "2026-10-03"), false);
+    const week = cashflow(txs, { from: "2026-09-28", to: "2026-10-11", bucket: "week" });
+    assert.deepEqual(week, [
+      { bucket: "2026-09-28", income: 100000, expense: 3530 },
+      { bucket: "2026-10-05", income: 30, expense: 0 },
+    ]);
+    const month = cashflow(txs, { from: "2026-09-01", to: "2026-10-31", bucket: "month" });
+    assert.deepEqual(month.map((m) => m.bucket), ["2026-09-01", "2026-10-01"]);
+  });
+});
+
+describe("accountTotals", () => {
+  it("returns income and expense per account in the range", () => {
+    assert.deepEqual(accountTotals(txs, { from: "2026-10-01", to: "2026-10-31" }), {
+      a1: { income: 0, expense: 3530 },
+      a2: { income: 30, expense: 0 },
+    });
+  });
+});
+
+describe("accountBalanceHistory", () => {
+  it("has one point per day, starting from opening plus everything before the range", () => {
+    const h = accountBalanceHistory(50000, txs.filter((t) => t.account_id === "a1"), { from: "2026-10-01", to: "2026-10-04" });
+    assert.deepEqual(h, [
+      { day: "2026-10-01", balance: 150000 - 1010 },
+      { day: "2026-10-02", balance: 150000 - 1010 - 2520 },
+      { day: "2026-10-03", balance: 150000 - 1010 - 2520 - 7000 },
+      { day: "2026-10-04", balance: 150000 - 1010 - 2520 - 7000 },
+    ]);
+  });
+});
+
+describe("netWorthByMonth", () => {
+  it("is the balance at each of the last N month ends, active accounts only", () => {
+    const r = netWorthByMonth(
+      [...accounts, { id: "a9", opening_paisa: 777, is_active: false }],
+      [...txs, tx({ type: "income", paisa: 5, transaction_date: "2026-10-05", account_id: "a9" })],
+      3,
+      "2026-10-20",
+    );
+    assert.deepEqual(r.map((m) => m.monthEnd), ["2026-08-31", "2026-09-30", "2026-10-31"]);
+    assert.deepEqual(r.map((m) => m.balance), [50000, 150000, 150000 - 3530 + 30]);
+  });
+});
