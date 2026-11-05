@@ -5,7 +5,7 @@
 -- The plaintext columns stay (nullable) until every row is backfilled; migration 028 drops them.
 
 
--- The old scheduler job called process_recurring_all(), which migration 030 drops. Remove it now, so it can neither keep
+-- The old scheduler job called process_recurring_all(), which migration 031 drops. Remove it now, so it can neither keep
 -- posting plaintext rows during the rollout nor fail every 10 minutes afterwards. The worker does this job now.
 do $$
 begin

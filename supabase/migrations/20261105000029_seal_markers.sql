@@ -4,7 +4,7 @@
 -- marker with real ciphertext (seal_amounts below) and readers refuse a marker, so nothing shows or sums until it is sealed.
 
 -- Existing rows (and any row an old writer adds while the rollout is in progress): turn the plaintext amounts into
--- markers. `pnpm encrypt:backfill` calls this first, then seals every marker. Migration 030 drops it.
+-- markers. `pnpm encrypt:backfill` calls this first, then seals every marker. Migration 031 drops it.
 create or replace function public.mark_plain_amounts()
 returns integer
 language plpgsql

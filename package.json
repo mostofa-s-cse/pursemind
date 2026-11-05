@@ -10,6 +10,7 @@
     "test": "node --import tsx --test \"src/**/*.test.ts\" \"worker/**/*.test.ts\"",
     "worker": "node --env-file-if-exists=.env.local --conditions=react-server --import tsx worker/index.ts",
     "encrypt:backfill": "node --env-file-if-exists=.env.local --conditions=react-server --import tsx worker/seal-once.ts",
+    "encrypt:verify": "node --env-file-if-exists=.env.local --conditions=react-server --import tsx worker/verify-balances.ts",
     "worker:cleanup": "node --env-file-if-exists=.env.local --conditions=react-server --import tsx worker/cleanup-once.ts",
     "test:sql": "bash scripts/run-sql-tests.sh",
     "admin:grant": "node --env-file-if-exists=.env.local scripts/admin-grant.mjs",

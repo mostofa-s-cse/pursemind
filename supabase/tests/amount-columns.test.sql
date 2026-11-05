@@ -1,4 +1,4 @@
--- Encrypted amount columns (migrations 027 and 030): money is stored only as ciphertext, no plaintext money column is
+-- Encrypted amount columns (migrations 027 and 031): money is stored only as ciphertext, no plaintext money column is
 -- left, nothing in the database adds amounts up, and a row with no amount at all is refused. Rolled back at the end.
 -- docker exec -i supabase_db_hisabai psql -U postgres -v ON_ERROR_STOP=1 -q < supabase/tests/amount-columns.test.sql
 begin;

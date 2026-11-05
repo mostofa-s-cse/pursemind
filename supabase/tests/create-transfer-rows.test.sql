@@ -1,4 +1,4 @@
--- create_transfer_rows (migration 031): a transfer and its legs are written in one transaction, a retry with the same
+-- create_transfer_rows (migration 030): a transfer and its legs are written in one transaction, a retry with the same
 -- request id changes nothing, and a failure leaves no half transfer behind. Rolled back at the end.
 -- docker exec -i supabase_db_hisabai psql -U postgres -v ON_ERROR_STOP=1 -q < supabase/tests/create-transfer-rows.test.sql
 begin;
