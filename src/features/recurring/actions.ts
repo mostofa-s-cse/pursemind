@@ -8,6 +8,7 @@ import { requireUser } from "@/lib/data/session";
 import { today } from "@/lib/dates";
 import { fieldErrors } from "@/lib/validation";
 import type { ActionResult } from "@/types/domain";
+import { runRecurringForUser } from "@/lib/recurring/run";
 import { sealAmount } from "@/lib/data/seal";
 import { recurringSchema } from "./schemas";
 
@@ -43,8 +44,8 @@ export async function saveRecurring(rawId: unknown, input: unknown): Promise<Act
     ? await supabase.from("recurring_transactions").update(row).eq("id", id)
     : await supabase.from("recurring_transactions").insert({ ...row, id: rowId, user_id: user.id, next_run_date: v.startDate });
   if (res.error) return { ok: false, error: "errors.generic" };
-  // The scheduler runs every 10 minutes; materialise anything already due right away for this user.
-  await supabase.rpc("process_recurring", { p_today: today() });
+  // The worker sweeps every 10 minutes; post anything already due right away for this user.
+  await runRecurringForUser(supabase, user.id, today()).catch(() => undefined);
   refresh();
   return { ok: true };
 }

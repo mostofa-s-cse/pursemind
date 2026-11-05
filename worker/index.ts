@@ -9,6 +9,8 @@ import { cleanupTransientFiles } from "./housekeeping";
 import { log } from "./log";
 import { Queue, type JobRow } from "./queue";
 import { runAsUser } from "../src/lib/data/session";
+import { today } from "../src/lib/dates";
+import { sweepRecurring } from "./recurring-sweep";
 
 const env = loadWorkerEnv({ ...process.env, WORKER_ID: process.env.WORKER_ID || `${hostname()}-${process.pid}` });
 const admin = createClient(env.NEXT_PUBLIC_SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
@@ -89,6 +91,7 @@ async function main() {
 
   let backoff = 1000;
   let lastReap = 0;
+  let lastRecurring = 0;
   let lastCleanup = Date.now() - 55 * 60_000; // first pass about 5 minutes after start, then hourly
   while (!stopping) {
     try {
@@ -96,6 +99,12 @@ async function main() {
         lastReap = Date.now();
         const reaped = await queue.reap();
         if (reaped) log("warn", "reaped expired leases", { reaped });
+      }
+
+      if (Date.now() - lastRecurring > 10 * 60_000) {
+        lastRecurring = Date.now();
+        const posted = await sweepRecurring(admin, sessions, today(), env.DATA_ENCRYPTION_KEY).catch((e) => (log("warn", "recurring sweep failed", { error: String(e) }), 0));
+        if (posted) log("info", "posted recurring transactions", { posted });
       }
 
       if (Date.now() - lastCleanup > 60 * 60_000) {

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isMasterKey } from "../src/lib/secrets";
 
 /** Worker configuration. Parsed once at startup so a misconfigured worker refuses to run instead of failing per job. */
 const num = (min: number, max: number, dflt: number) =>
@@ -9,6 +10,8 @@ const schema = z.object({
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: z.string().min(10),
   // The only secret with powers beyond a normal user: it lets the worker claim jobs and act as a job's owner.
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(20),
+  // Encrypts every money amount; the worker needs it to post recurring transactions and to read amounts for insights and exports.
+  DATA_ENCRYPTION_KEY: z.string().refine(isMasterKey, "must be 32 random bytes, base64 encoded"),
   WORKER_ID: z.string().min(1).max(60).default(`worker-${process.pid}`),
   WORKER_CONCURRENCY: num(1, 20, 4),
   WORKER_POLL_MS: num(100, 60_000, 1500),

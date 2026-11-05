@@ -14,7 +14,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const { supabase, user } = await requireUser();
   const { lng } = await getT();
 
-  // Recurring transactions are created by the scheduler (pg_cron) and alerts by the worker. The page only asks for
+  // Recurring transactions are posted by the worker (and right after a rule is saved) and alerts by the worker. The page only asks for
   // a notification refresh, at most once per 15 minutes per user, and does not wait for it.
   void enqueueJob("notifications.sync", {}, { minIntervalSeconds: 15 * 60 }).catch(() => undefined);
 
