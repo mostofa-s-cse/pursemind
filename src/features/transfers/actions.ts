@@ -16,12 +16,6 @@ export async function createTransfer(input: unknown): Promise<ActionResult> {
   const v = parsed.data;
   const { supabase, user } = await requireUser();
 
-  // The same submission twice (double tap, retry) must create one transfer.
-  if (v.requestId) {
-    const { data: existing } = await supabase.from("transfers").select("id").eq("client_request_id", v.requestId).maybeSingle();
-    if (existing) return { ok: true };
-  }
-
   const { data: feeCat } = await supabase.from("categories").select("id").eq("slug", "transfer-fees").maybeSingle();
   let rows;
   try {
@@ -43,15 +37,10 @@ export async function createTransfer(input: unknown): Promise<ActionResult> {
     return { ok: false, error: "errors.generic" };
   }
 
-  // Amounts are ciphertext, so the database cannot do this in one function any more: insert the transfer, then its
-  // legs (one statement), and take the transfer back out if the legs fail. Deleting it cascades to any legs.
-  const { error: transferError } = await supabase.from("transfers").insert(rows.transfer);
-  if (transferError) return transferError.code === "23505" ? { ok: true } : { ok: false, error: "errors.generic" };
-  const { error: legsError } = await supabase.from("transactions").insert(rows.transactions);
-  if (legsError) {
-    await supabase.from("transfers").delete().eq("id", rows.transfer.id);
-    return { ok: false, error: "errors.generic" };
-  }
+  // Amounts are ciphertext, so the app builds the rows; the database writes the transfer and its legs in ONE transaction
+  // (nothing half-written on failure) and returns the existing transfer when the same request id comes again.
+  const { error } = await supabase.rpc("create_transfer_rows", { p_transfer: rows.transfer, p_legs: rows.transactions });
+  if (error) return { ok: false, error: "errors.generic" };
   refresh();
   return { ok: true };
 }

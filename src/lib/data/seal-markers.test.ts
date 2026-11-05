@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
 import { describe, it } from "node:test";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { amountAad, decryptAmount } from "@/lib/money-crypto";
+import { amountAad, decryptAmount, encryptAmount } from "@/lib/money-crypto";
 import { sealMarkers } from "./seal-markers";
 
 const key = randomBytes(32).toString("base64");
@@ -13,12 +13,15 @@ function fake(tables: Record<string, Record<string, unknown>[]>, rpcFails = fals
   const client = {
     from(table: string) {
       let col = "";
+      let negate = false;
+      const match = (r: Record<string, unknown>) => String(r[col]).startsWith("plain:") !== negate;
       const q: Record<string, unknown> = {
         select: () => q,
         like: (c: string) => ((col = c), q),
+        not: (c: string) => ((col = c), (negate = true), q),
         order: () => q,
-        range: (a: number, b: number) =>
-          Promise.resolve({ data: (tables[table] ?? []).filter((r) => String(r[col]).startsWith("plain:")).slice(a, b + 1), error: null }),
+        limit: (n: number) => Promise.resolve({ data: (tables[table] ?? []).filter(match).slice(0, n), error: null }),
+        range: (a: number, b: number) => Promise.resolve({ data: (tables[table] ?? []).filter(match).slice(a, b + 1), error: null }),
       };
       return q;
     },
@@ -55,6 +58,19 @@ describe("sealMarkers", () => {
     const none = fake({});
     assert.equal(await sealMarkers(none.client, key), 0);
     assert.equal(none.rpcCalls.length, 0);
+  });
+  it("refuses to seal with a key that cannot read what is already sealed, and writes nothing", async () => {
+    const other = randomBytes(32).toString("base64");
+    const sealedWithOther = encryptAmount(500, amountAad("accounts", "opening_balance_enc", "a0", U), other);
+    const { client, rpcCalls } = fake({
+      accounts: [{ id: "a0", user_id: U, opening_balance_enc: sealedWithOther }],
+      transactions: [{ id: "t1", user_id: U, amount_enc: "plain:1234" }],
+    });
+    await assert.rejects(sealMarkers(client, key), /DATA_ENCRYPTION_KEY/);
+    assert.equal(rpcCalls.length, 0);
+    const sealedRight = encryptAmount(500, amountAad("accounts", "opening_balance_enc", "a0", U), key);
+    const ok = fake({ accounts: [{ id: "a0", user_id: U, opening_balance_enc: sealedRight }], transactions: [{ id: "t1", user_id: U, amount_enc: "plain:1234" }] });
+    assert.equal(await sealMarkers(ok.client, key), 1);
   });
   it("refuses a malformed marker and reports a failed seal", async () => {
     await assert.rejects(sealMarkers(fake({ transactions: [{ id: "t1", user_id: U, amount_enc: "plain:12.5" }] }).client, key), /marker/);

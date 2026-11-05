@@ -16,7 +16,14 @@ export async function runRecurringForUser(supabase: SupabaseClient<Database>, us
   let due = 0;
   for (const rule of rules ?? []) {
     const plan = planRecurring(rule, today);
-    if (plan.dates.length === 0) continue;
+    if (plan.dates.length === 0) {
+      // Nothing to post, but a rule whose end date has passed must still be switched off.
+      if (plan.isActive !== rule.is_active) {
+        const off = await supabase.from("recurring_transactions").update({ next_run_date: plan.nextRunDate, is_active: plan.isActive }).eq("id", rule.id);
+        if (off.error) throw new Error(off.error.message);
+      }
+      continue;
+    }
     if (typeof rule.amount_enc !== "string") throw new Error(`recurring_transactions.amount_enc is empty for rule ${rule.id}`);
     const paisa = decryptAmount(rule.amount_enc, amountAad("recurring_transactions", "amount_enc", rule.id, userId), key);
 

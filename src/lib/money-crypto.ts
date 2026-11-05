@@ -25,15 +25,20 @@ export function requireDataKey(raw: string | undefined): string {
 
 const dataKey = () => requireDataKey(env().DATA_ENCRYPTION_KEY);
 
+/** Wide enough for any safe integer with a sign (17 characters). */
+const PLAIN_WIDTH = 20;
+
 export function encryptAmount(paisa: number, aad: string, key?: string): string {
   if (!Number.isSafeInteger(paisa)) throw new Error("An amount must be whole paisa");
-  return encryptSecret(String(paisa), aad, key === undefined ? dataKey() : requireDataKey(key));
+  // Padded to a fixed width: AES-GCM keeps the length, so an unpadded amount would show its number of digits in a DB dump.
+  return encryptSecret(String(paisa).padStart(PLAIN_WIDTH, " "), aad, key === undefined ? dataKey() : requireDataKey(key));
 }
 
 export function decryptAmount(blob: string, aad: string, key?: string): number {
   const plain = decryptSecret(blob, aad, key === undefined ? dataKey() : requireDataKey(key));
-  if (plain === null || !/^-?\d+$/.test(plain)) throw new AmountDecryptError();
-  const n = Number(plain);
+  const text = plain?.trim();
+  if (text === undefined || !/^-?\d+$/.test(text)) throw new AmountDecryptError();
+  const n = Number(text);
   if (!Number.isSafeInteger(n)) throw new AmountDecryptError();
   return n;
 }

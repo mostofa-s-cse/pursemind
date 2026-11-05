@@ -352,7 +352,7 @@
     "unread": "অপঠিত",
     "budgetWarning": "{{name}} বাজেটের {{percent}}% ব্যবহৃত হয়েছে।",
     "budgetExceeded": "আপনি {{name}} বাজেট ছাড়িয়ে গেছেন।",
-    "billDue": "{{name}} ({{amount}}) {{date}} তারিখে দেওয়ার কথা।",
+    "billDue": "{{name}} {{date}} তারিখে দেওয়ার কথা।",
     "debtDueLent": "{{name}} {{date}} তারিখে আপনাকে টাকা ফেরত দেওয়ার কথা।",
     "debtDueBorrowed": "{{name}}-কে {{date}} তারিখে টাকা ফেরত দেওয়ার কথা।",
     "goalReached": "অভিনন্দন! আপনি লক্ষ্যে পৌঁছেছেন: {{name}}!",

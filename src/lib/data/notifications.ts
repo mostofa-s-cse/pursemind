@@ -1,6 +1,7 @@
 import "server-only";
 import { getBudgetUsage } from "./budgets";
 import { listGoals } from "./goals";
+import { billDueRow } from "./notification-rows";
 import { listRecurring } from "./recurring";
 import { requireUser } from "./session";
 import { daysInclusive, today } from "@/lib/dates";
@@ -39,14 +40,7 @@ export async function syncNotifications() {
   for (const r of rules ?? []) {
     const days = daysInclusive(now, r.next_run_date) - 1;
     if (days >= 0 && days <= r.remind_days_before) {
-      rows.push({
-        user_id: user.id,
-        type: "bill_due",
-        title: "notifications.billDue",
-        body: JSON.stringify({ name: r.description, date: r.next_run_date, amount: r.amount }),
-        link: "/recurring",
-        dedupe_key: `bill:${r.id}:${r.next_run_date}`,
-      });
+      rows.push(billDueRow(user.id, r));
     }
   }
 

@@ -21,6 +21,7 @@ drop function if exists public.create_transfer(uuid, uuid, numeric, numeric, dat
 drop function if exists public.process_recurring(date);
 drop function if exists public.process_recurring_for(uuid, date);
 drop function if exists public.process_recurring_all(date);
+drop function if exists public.mark_plain_amounts();
 
 -- The covering index existed for those aggregates and names two of the columns.
 drop index if exists public.transactions_user_date_cover_idx;

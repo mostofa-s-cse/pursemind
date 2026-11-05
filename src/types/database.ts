@@ -1130,6 +1130,8 @@ export type Database = {
         Returns: number
       }
       public_settings: { Args: never; Returns: Json }
+      create_transfer_rows: { Args: { p_legs: Json; p_transfer: Json }; Returns: string }
+      mark_plain_amounts: { Args: never; Returns: number }
       recurring_due_users: { Args: { p_today?: string }; Returns: string[] }
       seal_amounts: { Args: { p_rows: Json; p_table: string }; Returns: number }
       users_with_unsealed_amounts: { Args: never; Returns: string[] }

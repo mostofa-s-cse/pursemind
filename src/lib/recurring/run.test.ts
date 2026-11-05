@@ -66,6 +66,12 @@ describe("runRecurringForUser", () => {
     await runRecurringForUser(client, U, "2026-10-28", key);
     assert.deepEqual(calls.find((c) => c.op === "update")!.payload, { next_run_date: "2026-10-15", is_active: false });
   });
+  it("switches off a rule whose end date passed before its next run, without posting anything", async () => {
+    const { client, calls } = fake([rule({ next_run_date: "2026-10-15", end_date: "2026-10-01" })]);
+    assert.equal(await runRecurringForUser(client, U, "2026-10-28", key), 0);
+    assert.equal(calls.some((c) => c.op === "upsert"), false);
+    assert.deepEqual(calls.find((c) => c.op === "update")!.payload, { next_run_date: "2026-10-15", is_active: false });
+  });
   it("throws, and moves nothing, when the rule's amount cannot be decrypted", async () => {
     const { client, calls } = fake([rule({ amount_enc: "v1.bad.bad.bad" })]);
     await assert.rejects(runRecurringForUser(client, U, "2026-10-28", key));

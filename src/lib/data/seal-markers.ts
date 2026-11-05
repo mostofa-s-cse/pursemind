@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/types/database";
-import { amountAad, encryptAmount } from "@/lib/money-crypto";
+import { amountAad, decryptAmount, encryptAmount } from "@/lib/money-crypto";
 import { allRows } from "./ledger-core";
 
 const BATCH = 1000;
@@ -20,11 +20,30 @@ const paisaOf = (marker: unknown): number => {
 };
 
 /**
+ * Sealing writes new ciphertext over the markers. If the key is a valid one but not the key the existing amounts were
+ * sealed with (a laptop .env.local pointed at the wrong database, say), everything would be sealed with the wrong key.
+ * So first read one amount that is already sealed and make sure this key opens it. A user whose amounts are all
+ * markers has nothing to compare with; that first seal defines the key.
+ */
+async function assertKeyMatches(supabase: SupabaseClient<Database>, key?: string): Promise<void> {
+  const { data, error } = await supabase.from("accounts").select("id,user_id,opening_balance_enc").not("opening_balance_enc", "like", "plain:%").limit(1);
+  if (error) throw new Error(error.message);
+  const row = data?.[0];
+  if (!row) return;
+  try {
+    decryptAmount(row.opening_balance_enc, amountAad("accounts", "opening_balance_enc", row.id, row.user_id), key);
+  } catch {
+    throw new Error("DATA_ENCRYPTION_KEY does not open the amounts that are already sealed: wrong key, nothing was written");
+  }
+}
+
+/**
  * Replaces every 'plain:<paisa>' marker the signed-in user owns with real ciphertext (see migration 029: a backup
  * restore and the conversion of old rows leave markers because Postgres has no key). Run as the owner: row level
  * security scopes both the read and the write. Returns how many rows were sealed.
  */
 export async function sealMarkers(supabase: SupabaseClient<Database>, key?: string): Promise<number> {
+  await assertKeyMatches(supabase, key);
   let sealed = 0;
   for (const { table, col, ...rest } of TABLES) {
     const col2 = "col2" in rest ? rest.col2 : undefined;

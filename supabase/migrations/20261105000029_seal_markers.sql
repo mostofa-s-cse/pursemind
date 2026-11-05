@@ -3,11 +3,30 @@
 -- conversion of existing rows) writes a marker, 'plain:<paisa>', into the _enc column. The app then replaces every
 -- marker with real ciphertext (seal_amounts below) and readers refuse a marker, so nothing shows or sums until it is sealed.
 
--- Existing rows: turn the plaintext amounts into markers. `pnpm encrypt:backfill` seals them.
-update public.accounts set opening_balance_enc = 'plain:' || round(opening_balance * 100)::bigint where opening_balance_enc is null and opening_balance is not null;
-update public.transactions set amount_enc = 'plain:' || round(amount * 100)::bigint where amount_enc is null and amount is not null;
-update public.transfers set amount_enc = 'plain:' || round(amount * 100)::bigint, fee_enc = 'plain:' || round(coalesce(fee, 0) * 100)::bigint where amount_enc is null and amount is not null;
-update public.recurring_transactions set amount_enc = 'plain:' || round(amount * 100)::bigint where amount_enc is null and amount is not null;
+-- Existing rows (and any row an old writer adds while the rollout is in progress): turn the plaintext amounts into
+-- markers. `pnpm encrypt:backfill` calls this first, then seals every marker. Migration 030 drops it.
+create or replace function public.mark_plain_amounts()
+returns integer
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare n integer := 0; k integer;
+begin
+  update public.accounts set opening_balance_enc = 'plain:' || round(opening_balance * 100)::bigint where opening_balance_enc is null and opening_balance is not null;
+  get diagnostics k = row_count; n := n + k;
+  update public.transactions set amount_enc = 'plain:' || round(amount * 100)::bigint where amount_enc is null and amount is not null;
+  get diagnostics k = row_count; n := n + k;
+  update public.transfers set amount_enc = 'plain:' || round(amount * 100)::bigint, fee_enc = 'plain:' || round(coalesce(fee, 0) * 100)::bigint where amount_enc is null and amount is not null;
+  get diagnostics k = row_count; n := n + k;
+  update public.recurring_transactions set amount_enc = 'plain:' || round(amount * 100)::bigint where amount_enc is null and amount is not null;
+  get diagnostics k = row_count; n := n + k;
+  return n;
+end;
+$$;
+revoke execute on function public.mark_plain_amounts() from public, anon, authenticated;
+grant execute on function public.mark_plain_amounts() to service_role;
+select public.mark_plain_amounts();
 
 -- Replaces a marker with its ciphertext, for the caller's own rows only (row level security applies: this is not
 -- security definer) and only where the value is still a marker, so real ciphertext can never be overwritten.
@@ -20,16 +39,16 @@ as $$
 declare n integer;
 begin
   if p_table = 'transactions' then
-    update public.transactions t set amount_enc = x.enc, amount = null
+    update public.transactions t set amount_enc = x.enc
       from jsonb_to_recordset(p_rows) as x(id uuid, enc text) where t.id = x.id and t.amount_enc like 'plain:%';
   elsif p_table = 'accounts' then
-    update public.accounts t set opening_balance_enc = x.enc, opening_balance = null
+    update public.accounts t set opening_balance_enc = x.enc
       from jsonb_to_recordset(p_rows) as x(id uuid, enc text) where t.id = x.id and t.opening_balance_enc like 'plain:%';
   elsif p_table = 'recurring_transactions' then
-    update public.recurring_transactions t set amount_enc = x.enc, amount = null
+    update public.recurring_transactions t set amount_enc = x.enc
       from jsonb_to_recordset(p_rows) as x(id uuid, enc text) where t.id = x.id and t.amount_enc like 'plain:%';
   elsif p_table = 'transfers' then
-    update public.transfers t set amount_enc = x.enc, fee_enc = x.enc2, amount = null, fee = null
+    update public.transfers t set amount_enc = x.enc, fee_enc = x.enc2
       from jsonb_to_recordset(p_rows) as x(id uuid, enc text, enc2 text) where t.id = x.id and t.amount_enc like 'plain:%';
   else
     raise exception 'unknown table';

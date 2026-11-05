@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
 import { describe, it } from "node:test";
+import { encryptSecret } from "./secrets";
 import { AmountDecryptError, amountAad, decryptAmount, encryptAmount, requireDataKey } from "./money-crypto";
 
 const key = randomBytes(32).toString("base64");
@@ -18,6 +19,14 @@ describe("money-crypto", () => {
     assert.ok(a.startsWith("v1."));
     assert.ok(!a.includes("987654321"));
     assert.notEqual(a, encryptAmount(987654321, aad, key));
+  });
+  it("gives every amount a ciphertext of the same length, so its size does not show the magnitude", () => {
+    const len = (p: number) => encryptAmount(p, aad, key).length;
+    assert.equal(len(5), len(9_999_999_999_999));
+    assert.equal(len(-5), len(Number.MAX_SAFE_INTEGER));
+  });
+  it("still reads an amount that was sealed without padding", () => {
+    assert.equal(decryptAmount(encryptSecret("12345", aad, key), aad, key), 12345);
   });
   it("binds the row, the user and the column through the AAD", () => {
     const blob = encryptAmount(500, aad, key);

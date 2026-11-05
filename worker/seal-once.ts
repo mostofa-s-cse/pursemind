@@ -12,6 +12,9 @@ import { sealMarkers } from "../src/lib/data/seal-markers";
 async function main() {
   const env = loadWorkerEnv();
   const admin = createClient(env.NEXT_PUBLIC_SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
+  // Rows written by an old writer after the conversion have no marker yet: mark them, then seal everything.
+  const { data: marked } = await admin.rpc("mark_plain_amounts");
+  if (marked) log("info", "marked leftover plaintext amounts", { rows: marked });
   const { data: users, error } = await admin.rpc("users_with_unsealed_amounts");
   if (error) throw new Error(error.message);
 

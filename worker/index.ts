@@ -11,6 +11,7 @@ import { Queue, type JobRow } from "./queue";
 import { runAsUser } from "../src/lib/data/session";
 import { today } from "../src/lib/dates";
 import { sweepRecurring } from "./recurring-sweep";
+import { sweepSeal } from "./seal-sweep";
 
 const env = loadWorkerEnv({ ...process.env, WORKER_ID: process.env.WORKER_ID || `${hostname()}-${process.pid}` });
 const admin = createClient(env.NEXT_PUBLIC_SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
@@ -105,6 +106,8 @@ async function main() {
         lastRecurring = Date.now();
         const posted = await sweepRecurring(admin, sessions, today(), env.DATA_ENCRYPTION_KEY).catch((e) => (log("warn", "recurring sweep failed", { error: String(e) }), 0));
         if (posted) log("info", "posted recurring transactions", { posted });
+        const sealed = await sweepSeal(admin, sessions, env.DATA_ENCRYPTION_KEY).catch((e) => (log("warn", "sealing sweep failed", { error: String(e) }), 0));
+        if (sealed) log("info", "sealed leftover amount markers", { sealed });
       }
 
       if (Date.now() - lastCleanup > 60 * 60_000) {
