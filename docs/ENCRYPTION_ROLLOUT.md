@@ -111,11 +111,11 @@ After a few days with no problems, and with the backup from step 1 still kept:
 
 ## Worker
 
-The recurring job used to run inside Postgres (pg_cron), which could not work without the key. It now runs in the worker
-(`worker/recurring-sweep.ts`, every 10 minutes) and right after a user saves a recurring rule. Production has no worker
-host. Until there is one, recurring transactions are only posted when someone saves a rule. Missed occurrences are caught
-up later, with their original dates, once a worker runs. The same worker also seals any leftover marker every 10 minutes
-and runs exports, restores and AI insights, so hosting it is the real fix.
+Recurring transactions used to be posted by pg_cron inside Postgres, which cannot work without the key. They are now
+posted by the worker code (`worker/recurring-sweep.ts`) and right after a user saves a rule. Production has no worker
+host; instead the same job code runs inside Vercel functions (see "Jobs without a worker host" in
+`docs/PROJECT_STATUS.md`): right after an export, restore or AI request, and once a day from `/api/cron/jobs`.
+Set `CRON_SECRET` in Vercel, Production, for that daily run. Missed recurring occurrences are caught up later with their original dates.
 
 ## What users and admins will notice
 

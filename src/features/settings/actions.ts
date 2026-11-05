@@ -7,6 +7,7 @@ import { z } from "zod";
 import { createHash } from "node:crypto";
 import { requireUser } from "@/lib/data/session";
 import { enqueueJob } from "@/lib/jobs/enqueue";
+import { drainSoon } from "@/lib/jobs/serverless";
 import { rateLimit } from "@/lib/security/rate-limit";
 import { verifyPassword } from "@/lib/security/reauth";
 import { deleteAccountSchema } from "./schemas";
@@ -110,5 +111,6 @@ export async function deleteAccount(input: unknown): Promise<ActionResult<{ jobI
 
   const queued = await enqueueJob("account.delete", {}, { dedupeKey: `delete:${user.id}` });
   if (!queued.ok) return { ok: false, error: queued.reason === "overloaded" ? "errors.rateLimited" : "errors.generic" };
+  drainSoon();
   return { ok: true, data: { jobId: queued.jobId } };
 }
