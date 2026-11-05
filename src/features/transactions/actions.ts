@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/data/session";
 import { fieldErrors } from "@/lib/validation";
 import type { ActionResult } from "@/types/domain";
+import { sealAmount } from "@/lib/data/seal";
 import { transactionSchema } from "./schemas";
 
 const refresh = () => revalidatePath("/", "layout");
@@ -26,10 +27,13 @@ export async function saveTransaction(rawId: unknown, input: unknown): Promise<A
     }
   }
 
+  // The row id is part of the ciphertext's authenticated data, so it exists before the insert.
+  const rowId = id ?? crypto.randomUUID();
   const row = {
     account_id: v.accountId,
     type: v.type,
-    amount: v.amount,
+    amount: null,
+    amount_enc: sealAmount("transactions", "amount_enc", rowId, user.id, v.amount),
     is_outflow: v.type === "adjustment" ? v.isOutflow : false,
     category_id: v.type === "adjustment" ? null : v.categoryId,
     description: v.description,
@@ -40,7 +44,7 @@ export async function saveTransaction(rawId: unknown, input: unknown): Promise<A
 
   const res = id
     ? await supabase.from("transactions").update(row).eq("id", id).select("id").single()
-    : await supabase.from("transactions").insert({ ...row, user_id: user.id, client_request_id: v.requestId ?? null }).select("id").single();
+    : await supabase.from("transactions").insert({ ...row, id: rowId, user_id: user.id, client_request_id: v.requestId ?? null }).select("id").single();
 
   // 23505 on client_request_id means this exact submission already went through: report success, create nothing.
   if (res.error?.code === "23505" && v.requestId) {

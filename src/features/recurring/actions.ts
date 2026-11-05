@@ -8,6 +8,7 @@ import { requireUser } from "@/lib/data/session";
 import { today } from "@/lib/dates";
 import { fieldErrors } from "@/lib/validation";
 import type { ActionResult } from "@/types/domain";
+import { sealAmount } from "@/lib/data/seal";
 import { recurringSchema } from "./schemas";
 
 const refresh = () => revalidatePath("/", "layout");
@@ -24,11 +25,13 @@ export async function saveRecurring(rawId: unknown, input: unknown): Promise<Act
   }
   const { supabase, user } = await requireUser();
 
+  const rowId = id ?? crypto.randomUUID();
   const row = {
     type: v.type,
     account_id: v.accountId,
     category_id: v.categoryId,
-    amount: v.amount,
+    amount: null,
+    amount_enc: sealAmount("recurring_transactions", "amount_enc", rowId, user.id, v.amount),
     description: v.description,
     frequency: v.frequency,
     start_date: v.startDate,
@@ -38,7 +41,7 @@ export async function saveRecurring(rawId: unknown, input: unknown): Promise<Act
   // Editing keeps the schedule position; only a new rule starts at its start date.
   const res = id
     ? await supabase.from("recurring_transactions").update(row).eq("id", id)
-    : await supabase.from("recurring_transactions").insert({ ...row, user_id: user.id, next_run_date: v.startDate });
+    : await supabase.from("recurring_transactions").insert({ ...row, id: rowId, user_id: user.id, next_run_date: v.startDate });
   if (res.error) return { ok: false, error: "errors.generic" };
   // The scheduler runs every 10 minutes; materialise anything already due right away for this user.
   await supabase.rpc("process_recurring", { p_today: today() });

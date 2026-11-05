@@ -7,6 +7,7 @@ import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/data/session";
 import { fieldErrors } from "@/lib/validation";
 import type { ActionResult } from "@/types/domain";
+import { sealAmount } from "@/lib/data/seal";
 import { accountSchema } from "./schemas";
 
 const refresh = () => revalidatePath("/", "layout");
@@ -22,11 +23,13 @@ export async function saveAccount(rawId: unknown, input: unknown): Promise<Actio
 
   // Bank and card details only belong on bank and savings accounts.
   const hasBankDetails = v.type === "bank" || v.type === "savings";
+  const rowId = id ?? crypto.randomUUID();
   const row = {
     name: v.name,
     type: v.type,
     provider: v.type === "mobile_wallet" || v.type === "bank" ? v.provider : null,
-    opening_balance: v.openingBalance,
+    opening_balance: null,
+    opening_balance_enc: sealAmount("accounts", "opening_balance_enc", rowId, user.id, v.openingBalance),
     color: v.color,
     icon: v.icon,
     bank_name: hasBankDetails ? v.bankName : null,
@@ -45,7 +48,7 @@ export async function saveAccount(rawId: unknown, input: unknown): Promise<Actio
 
   const res = id
     ? await supabase.from("accounts").update(row).eq("id", id).select("id").single()
-    : await supabase.from("accounts").insert({ ...row, user_id: user.id }).select("id").single();
+    : await supabase.from("accounts").insert({ ...row, id: rowId, user_id: user.id }).select("id").single();
 
   if (res.error) return { ok: false, error: "errors.generic" };
   refresh();
