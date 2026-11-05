@@ -101,6 +101,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   return (
     <div className="space-y-6">
       <PageHeader
+        titleClassName="max-md:sr-only"
         title={firstName ? t(greeting, { name: firstName }) : tc("nav.dashboard")}
         description={`${formatDate(range.from, lng)} – ${formatDate(range.to, lng)}`}
         actions={

@@ -35,7 +35,7 @@ export function MobileAddFab() {
       type="button"
       onClick={() => openCreate()}
       aria-label={t("transactions.add")}
-      className="-mt-6 grid size-14 place-items-center rounded-full bg-primary text-primary-foreground shadow-lg ring-4 ring-background transition-transform active:scale-95"
+      className="press -mt-7 mx-1 grid size-14 place-items-center rounded-full bg-primary text-white shadow-[0_8px_20px_-6px_color-mix(in_oklch,var(--primary)_60%,transparent)] ring-[5px] ring-background/80 dark:ring-white/10"
     >
       <PlusIcon className="size-6" aria-hidden="true" />
     </button>

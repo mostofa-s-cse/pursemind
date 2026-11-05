@@ -21,7 +21,7 @@ export async function WeekdayCard({ averages }: { averages: { index: number; avg
             <span className={cn("truncate", a.index === top ? "font-semibold" : "text-muted-foreground")}>{label(a.index)}</span>
             <span className="h-2.5 overflow-hidden rounded-full bg-muted" aria-hidden="true">
               <span
-                className="block h-full rounded-full"
+                className="bar-grow block h-full rounded-full"
                 style={{
                   width: max > 0 ? `${Math.max((a.avg / max) * 100, a.avg > 0 ? 3 : 0)}%` : "0%",
                   backgroundImage: a.index === top ? "linear-gradient(90deg, color-mix(in oklch, var(--expense) 70%, white), var(--expense))" : "linear-gradient(90deg, color-mix(in oklch, var(--chart-3) 55%, white), var(--chart-3))",

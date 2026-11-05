@@ -27,8 +27,10 @@ export default async function NotificationsPage({ searchParams }: { searchParams
 
   const tab = (active: boolean) =>
     cn(
-      "inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-sm font-medium transition-colors",
-      active ? "bg-background text-foreground shadow-sm ring-1 ring-foreground/10" : "text-muted-foreground hover:text-foreground",
+      "inline-flex h-9 items-center gap-1.5 rounded-xl border px-4 text-sm font-medium backdrop-blur-md transition-all active:scale-95",
+      active
+        ? "border-primary bg-primary text-primary-foreground shadow-sm dark:border-primary"
+        : "border-foreground/10 bg-foreground/[0.04] text-muted-foreground hover:text-foreground dark:border-white/10 dark:bg-white/[0.06]",
     );
 
   return (
@@ -37,7 +39,7 @@ export default async function NotificationsPage({ searchParams }: { searchParams
 
       <section className="overflow-hidden rounded-2xl border bg-card">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b px-3 py-2.5 sm:px-4">
-          <nav aria-label={t("notifications.title")} className="flex gap-1 rounded-xl bg-muted p-1">
+          <nav aria-label={t("notifications.title")} className="flex gap-2">
             <Link href="/notifications" className={tab(!unreadOnly)} aria-current={!unreadOnly ? "page" : undefined}>
               {t("notifications.all")}
             </Link>

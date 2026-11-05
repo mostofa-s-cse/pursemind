@@ -8,11 +8,10 @@ import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/s
 import { NotificationBell } from "@/features/notifications/notification-bell";
 import { AddTransactionButton, MobileAddFab } from "@/features/transactions/add-button";
 import { AppSidebar } from "./app-sidebar";
-import { LogoMark } from "./logo";
+import { HeaderLead } from "./header-lead";
 import { AppFooter } from "./app-footer";
 import { MobileNav } from "./mobile-nav";
 import { UserMenu } from "./user-menu";
-import { APP_NAME } from "@/lib/brand";
 
 export async function AppShell({
   name,
@@ -46,24 +45,20 @@ export async function AppShell({
       <AppSidebar unread={unread} />
 
       <SidebarInset className="min-w-0 bg-transparent">
-        <header className="sticky top-0 z-20 flex h-16 shrink-0 items-center justify-between gap-2 border-b bg-background/80 px-3 backdrop-blur-lg sm:gap-3 sm:px-6">
-          <div className="flex min-w-0 items-center gap-2">
-            <SidebarTrigger className="-ms-1.5 size-9 max-md:hidden" />
-            <Separator orientation="vertical" className="me-1 data-vertical:h-5 data-vertical:self-center max-md:hidden" />
-            <Link href="/dashboard" aria-label={APP_NAME} className="shrink-0 md:hidden">
-              <LogoMark className="max-sm:gap-1.5 max-sm:[&>span:last-child]:text-base max-[339px]:[&>:first-child]:hidden" />
-            </Link>
-          </div>
-          <div className="flex items-center min-[380px]:gap-1">
+        <header className="sticky top-0 z-20 flex h-16 shrink-0 items-center gap-3 border-b border-white/[0.06] bg-background/35 px-4 backdrop-blur-lg dark:bg-white/[0.02] sm:px-6 md:gap-3 md:border-border/60 md:bg-background/70 md:shadow-none md:backdrop-blur-2xl dark:md:bg-background/70">
+          <SidebarTrigger className="-ms-1.5 size-9 max-md:hidden" />
+          <Separator orientation="vertical" className="me-1 data-vertical:h-5 data-vertical:self-center max-md:hidden" />
+          <HeaderLead name={name} avatar={<UserMenu name={name} email={email} avatarUrl={avatarUrl} showAdmin={showAdmin} />} />
+          <div className="hidden min-w-0 flex-1 md:block" />
+          <div className="hdr-actions flex items-center gap-2 md:gap-1">
             <AddTransactionButton className="me-2 hidden sm:inline-flex" />
-            <LanguageSwitcher className="max-sm:gap-1 max-sm:px-1 max-sm:text-xs" />
-            <ThemeToggle className="max-[379px]:size-8" />
+            <LanguageSwitcher className="max-md:hidden" />
+            <ThemeToggle />
             <NotificationBell unread={unread} />
-            <UserMenu name={name} email={email} avatarUrl={avatarUrl} showAdmin={showAdmin} />
           </div>
         </header>
 
-        <div id="main" tabIndex={-1} className="@container/main mx-auto w-full max-w-7xl flex-1 px-4 pb-28 pt-6 outline-none sm:px-6 md:pb-12">
+        <div id="main" tabIndex={-1} className="@container/main mx-auto w-full max-w-7xl flex-1 px-4 pb-28 pt-5 outline-none sm:px-6 sm:pt-6 md:pb-12">
           {children}
         </div>
 

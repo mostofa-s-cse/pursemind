@@ -19,10 +19,15 @@ export function SettingsTabs({ initial, labels, panels }: { initial: SettingsTab
 
   return (
     <Tabs value={tab} onValueChange={change} className="gap-5">
-      <div className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-        <TabsList variant="line" className="h-10 w-max min-w-full justify-start gap-1 border-b p-0 pb-0">
+      <div className="no-scrollbar -mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+        {/* Same glass chips as the period filter on the dashboard. */}
+        <TabsList variant="line" className="h-auto w-max min-w-full justify-start gap-2 p-0 py-1 group-data-horizontal/tabs:h-auto">
           {SETTINGS_TABS.map((k) => (
-            <TabsTrigger key={k} value={k} className="h-10 flex-none px-3.5 text-sm data-active:text-primary! group-data-[variant=line]/tabs-list:data-active:after:bg-primary group-data-horizontal/tabs:after:bottom-0 data-[value=danger]:text-destructive/80">
+            <TabsTrigger
+              key={k}
+              value={k}
+              className="h-9 flex-none self-auto rounded-xl border !border-foreground/10 !bg-foreground/[0.04] px-4 text-[0.82rem] font-medium text-muted-foreground backdrop-blur-md after:hidden hover:text-foreground dark:!border-white/10 dark:!bg-white/[0.06] data-active:!border-primary data-active:!bg-primary data-active:text-primary-foreground! dark:data-active:!border-primary dark:data-active:!bg-primary data-[value=danger]:text-destructive/80"
+            >
               {labels[k]}
             </TabsTrigger>
           ))}

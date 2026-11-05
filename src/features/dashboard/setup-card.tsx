@@ -18,7 +18,7 @@ export async function SetupCard({ steps, done, total }: { steps: { key: keyof ty
           <p className="mt-0.5 text-xs text-muted-foreground">{t("dashboard.setup.progress", { done: formatNumber(done, lng, 0), total: formatNumber(total, lng, 0) })}</p>
         </div>
         <div className="h-1.5 w-24 shrink-0 overflow-hidden rounded-full bg-muted sm:w-32" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={done} aria-labelledby="setup-title">
-          <div className="h-full rounded-full bg-primary" style={{ width: `${(done / total) * 100}%` }} />
+          <div className="bar-grow h-full rounded-full bg-primary" style={{ width: `${(done / total) * 100}%` }} />
         </div>
       </div>
       <ul className="mt-4 grid gap-2 sm:grid-cols-2">
@@ -27,9 +27,9 @@ export async function SetupCard({ steps, done, total }: { steps: { key: keyof ty
             <Link
               href={HREF[s.key]}
               aria-disabled={s.done}
-              className={cn("flex items-center gap-3 rounded-xl border px-3 py-2.5 text-sm transition-colors", s.done ? "pointer-events-none bg-muted/40 text-muted-foreground" : "hover:bg-muted/60")}
+              className={cn("press flex items-center gap-3 rounded-xl border px-3 py-2.5 text-sm transition-colors", s.done ? "pointer-events-none bg-muted/40 text-muted-foreground" : "hover:bg-muted/60")}
             >
-              <span className={cn("grid size-6 shrink-0 place-items-center rounded-full border", s.done ? "border-primary bg-primary text-primary-foreground" : "border-border")}>
+              <span className={cn("icon-anim grid size-6 shrink-0 place-items-center rounded-full border", s.done ? "border-primary bg-primary text-primary-foreground" : "border-border")}>
                 {s.done && <CheckIcon className="size-3.5" aria-hidden="true" />}
               </span>
               <span className={cn("min-w-0 flex-1", s.done && "line-through")}>{t(`dashboard.setup.${s.key}`)}</span>

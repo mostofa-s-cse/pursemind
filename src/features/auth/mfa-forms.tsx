@@ -5,7 +5,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useT } from "next-i18next/client";
 import { toast } from "sonner";
-import { KeyRoundIcon, Loader2Icon, ShieldCheckIcon, ShieldOffIcon } from "lucide-react";
+import { KeyRoundIcon, Loader2Icon, ShieldCheckIcon, ShieldOffIcon, TriangleAlertIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -145,7 +145,12 @@ export function MfaSettings({ factorId, required, isStaff }: { factorId: string 
           </Button>
         )}
       </div>
-      {required && !factorId && <p className="rounded-lg bg-warning/12 px-3 py-2 text-sm">{t("mfa.requiredForStaff")}</p>}
+      {required && !factorId && (
+        <p role="status" className="flex items-start gap-3 rounded-xl border border-warning/35 bg-warning/10 px-3.5 py-3 text-sm leading-relaxed backdrop-blur-md">
+          <TriangleAlertIcon className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden="true" />
+          <span>{t("mfa.requiredForStaff")}</span>
+        </p>
+      )}
 
       <Dialog open={!!setup} onOpenChange={(o) => !o && !pending && setSetup(null)}>
         <DialogContent className="sm:max-w-md">

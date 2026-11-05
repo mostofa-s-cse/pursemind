@@ -3,7 +3,7 @@
 import { useId } from "react";
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { formatAxis, formatMoney, formatNumber } from "@/lib/money";
-import { AXIS_STYLE, ChartTable, ChartTooltip } from "./chart-parts";
+import { AXIS_STYLE, ChartTable, ChartTooltip, chartMotion, usePrefersReducedMotion } from "./chart-parts";
 
 export type PaceDatum = { day: number; current: number | null; previous: number };
 
@@ -23,6 +23,7 @@ export function PaceChart({
   labels: { current: string; previous: string; day: string };
   tableCaption: string;
 }) {
+  const motion = chartMotion(usePrefersReducedMotion());
   const id = useId();
   return (
     <div>
@@ -50,8 +51,8 @@ export function PaceChart({
                 />
               )}
             />
-            <Area type="monotone" dataKey="previous" name={labels.previous} stroke="var(--muted-foreground)" strokeWidth={2} strokeDasharray="5 5" fill="none" dot={false} activeDot={{ r: 4 }} isAnimationActive={false} />
-            <Area type="monotone" dataKey="current" name={labels.current} stroke="var(--expense)" strokeWidth={2.5} fill={`url(#${id})`} dot={false} activeDot={{ r: 5 }} connectNulls={false} isAnimationActive={false} />
+            <Area type="monotone" dataKey="previous" name={labels.previous} stroke="var(--muted-foreground)" strokeWidth={2} strokeDasharray="5 5" fill="none" dot={false} activeDot={{ r: 4 }} {...motion} />
+            <Area type="monotone" dataKey="current" name={labels.current} stroke="var(--expense)" strokeWidth={2.5} fill={`url(#${id})`} dot={false} activeDot={{ r: 5 }} connectNulls={false} {...motion} />
           </AreaChart>
         </ResponsiveContainer>
       </div>

@@ -30,11 +30,11 @@ export function UserMenu({ name, email, avatarUrl, showAdmin = false }: { name: 
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label={name}
-        className="rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+        className="rounded-[0.9rem] outline-none md:rounded-full focus-visible:ring-3 focus-visible:ring-ring/50"
       >
-        <Avatar className="size-9">
-          {avatarUrl && <AvatarImage src={avatarUrl} alt="" className="object-cover" />}
-          <AvatarFallback className="bg-primary/15 text-sm font-semibold text-primary">{initials}</AvatarFallback>
+        <Avatar className="size-11 rounded-[0.9rem] after:rounded-[0.9rem] md:size-9 md:rounded-full md:after:rounded-full">
+          {avatarUrl && <AvatarImage src={avatarUrl} alt="" className="rounded-[0.9rem] object-cover md:rounded-full" />}
+          <AvatarFallback className="rounded-[0.9rem] bg-primary/15 text-sm font-semibold text-primary md:rounded-full">{initials}</AvatarFallback>
         </Avatar>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" sideOffset={8} className="w-64 rounded-xl p-1.5 shadow-[0_18px_50px_-24px_oklch(0.2_0.05_258/0.45)] [&_[data-slot=dropdown-menu-item]]:h-9 [&_[data-slot=dropdown-menu-item]]:rounded-lg [&_[data-slot=dropdown-menu-item]]:px-2.5">

@@ -7,7 +7,7 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-plex), var(--font-bengali-digits), var(--font-bengali), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", var(--font-plex), var(--font-bengali-digits), var(--font-bengali), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono);
   --font-heading: var(--font-sans);
   --font-display: var(--font-display), var(--font-bengali-digits), var(--font-bengali), ui-sans-serif, system-ui, sans-serif;
@@ -168,7 +168,15 @@
       radial-gradient(color-mix(in oklch, var(--foreground) 8%, transparent) 1px, transparent 1.2px);
     background-size: auto, auto, auto, 22px 22px;
   }
-  .dark body::before { opacity: 0.6; }
+  /* Dark mode: a rich indigo-to-navy glow from the top, like a modern fintech app, with a green glow low on the right. */
+  .dark body::before {
+    opacity: 1;
+    background-image:
+      radial-gradient(80% 42% at 50% -10%, oklch(0.5 0.17 275 / 0.34), transparent 70%),
+      radial-gradient(60% 38% at 100% 100%, color-mix(in oklch, var(--primary) 9%, transparent), transparent 70%),
+      radial-gradient(50% 34% at 0% 60%, oklch(0.45 0.15 295 / 0.1), transparent 70%),
+      radial-gradient(color-mix(in oklch, var(--foreground) 6%, transparent) 1px, transparent 1.2px);
+  }
   button,
   [role="button"],
   summary {
@@ -752,7 +760,7 @@
   .heat-4 { background: var(--expense); }
   @media (prefers-reduced-motion: no-preference) {
     .fade-up {
-      animation: fade-up 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation: fade-up 480ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
       animation-delay: var(--d, 0ms);
     }
     @keyframes fade-up {
@@ -768,4 +776,152 @@
   .cal-heat-2 { background-color: color-mix(in oklch, var(--expense) 14%, var(--card)); }
   .cal-heat-3 { background-color: color-mix(in oklch, var(--expense) 24%, var(--card)); }
   .cal-heat-4 { background-color: color-mix(in oklch, var(--expense) 36%, var(--card)); }
+}
+
+/* Motion: everything below only moves transform and opacity, and only for people who have not asked for less motion. */
+@layer components {
+  @media (prefers-reduced-motion: no-preference) {
+    /* Cards rise in one after another; the stagger follows their order inside their row or column. Fill is "backwards"
+       on purpose: a forwards fill would keep overriding the hover lift. */
+    .panel-surface { animation: fade-up 520ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+    .panel-surface:nth-child(2) { animation-delay: 60ms; }
+    .panel-surface:nth-child(3) { animation-delay: 120ms; }
+    .panel-surface:nth-child(4) { animation-delay: 180ms; }
+    .panel-surface:nth-child(5) { animation-delay: 240ms; }
+    .panel-surface:nth-child(6) { animation-delay: 300ms; }
+    .panel-surface:nth-child(n + 7) { animation-delay: 360ms; }
+
+    .page-enter { animation: page-in 340ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+    @keyframes page-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+    /* Progress bars fill from the left, trend lines draw from the left, heatmap and calendar cells pop in. */
+    .bar-grow { transform-origin: left center; animation: bar-grow 900ms cubic-bezier(0.22, 1, 0.36, 1) 250ms backwards; }
+    @keyframes bar-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+    .spark-reveal { animation: spark-reveal 1200ms cubic-bezier(0.22, 1, 0.36, 1) 200ms backwards; }
+    @keyframes spark-reveal { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+    .pop-in { animation: pop-in 420ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards; animation-delay: var(--d, 0ms); }
+    @keyframes pop-in { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: none; } }
+
+    /* Icons lean in when their card, link or button is hovered. */
+    .icon-anim { transition: transform 320ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .card-lift:hover .icon-anim, a:hover .icon-anim, button:hover .icon-anim, .icon-anim:hover { transform: scale(1.14) rotate(-6deg); }
+    [data-slot="sidebar"] a svg, [data-slot="sidebar"] button svg { transition: transform 320ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+    [data-slot="sidebar"] a:hover svg, [data-slot="sidebar"] button:hover svg { transform: scale(1.18) rotate(-8deg); }
+
+    /* The bell shakes once when there is something unread. */
+    .bell-ring { transform-origin: 50% 0; animation: bell-ring 1000ms ease-in-out 700ms 1; }
+    @keyframes bell-ring {
+      0%, 100% { transform: rotate(0); }
+      15% { transform: rotate(14deg); }
+      30% { transform: rotate(-12deg); }
+      45% { transform: rotate(9deg); }
+      60% { transform: rotate(-6deg); }
+      75% { transform: rotate(3deg); }
+    }
+  }
+}
+
+@layer components {
+  @media (prefers-reduced-motion: no-preference) {
+    .ring-draw { animation: ring-draw 1100ms cubic-bezier(0.22, 1, 0.36, 1) 250ms backwards; }
+    @keyframes ring-draw { from { stroke-dasharray: 0 100; } }
+  }
+}
+
+/* Phones: softer, rounder cards that sit on the page with a shadow instead of a drawn border, like an iOS grouped list. */
+@layer components {
+  .press { transition: transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .press:active { transform: scale(0.97); }
+  @media (max-width: 639px) {
+    .panel-surface {
+      border-color: transparent;
+      border-radius: 1.5rem;
+      box-shadow:
+        0 1px 2px oklch(0.2 0.03 258 / 0.05),
+        0 12px 32px -18px oklch(0.2 0.03 258 / 0.28);
+    }
+    .dark .panel-surface { border-color: oklch(1 0 0 / 0.06); box-shadow: none; }
+    .surface-hero { border-radius: 1.9rem; }
+  }
+}
+
+/* Phone header actions: separate rounded glass squares (icon only), like a modern wallet app. Dark mode and language stay as icon buttons (the language button shows EN or BN). */
+@media (max-width: 767px) {
+  .hdr-actions > button,
+  .hdr-actions > [data-slot="popover-trigger"] {
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
+    border-radius: 0.8rem;
+    border: 1px solid color-mix(in oklch, var(--foreground) 14%, transparent);
+    background: color-mix(in oklch, var(--foreground) 9%, transparent);
+    backdrop-filter: blur(12px);
+    justify-content: center;
+  }
+}
+
+/* Glass cards: every card and panel is a translucent, softly blurred surface over the page glow (the same recipe as
+   the header and the bottom bar). Unlayered on purpose, so it wins over the `bg-card` utility. The hero card and the
+   tinted KPI cards keep their own colour treatment. */
+[data-slot="card"],
+.bg-card:is(.rounded-xl, .rounded-2xl, .rounded-3xl):not([role="status"]):not(.pop-in),
+.panel-surface:not(.surface-hero):not(.kpi-income):not(.kpi-expense) {
+  background-color: color-mix(in oklch, var(--card) 62%, transparent);
+  background-image: none;
+  -webkit-backdrop-filter: blur(14px) saturate(1.35);
+  backdrop-filter: blur(14px) saturate(1.35);
+  box-shadow:
+    inset 0 1px 0 oklch(1 0 0 / 0.5),
+    0 10px 30px -18px oklch(0.2 0.03 258 / 0.22);
+}
+.dark [data-slot="card"],
+.dark .bg-card:is(.rounded-xl, .rounded-2xl, .rounded-3xl):not([role="status"]):not(.pop-in),
+.dark .panel-surface:not(.surface-hero):not(.kpi-income):not(.kpi-expense) {
+  background-color: oklch(1 0 0 / 0.055);
+  border-color: oklch(1 0 0 / 0.1);
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.1), 0 10px 30px -18px oklch(0 0 0 / 0.5);
+}
+
+/* Glass modals: dialogs, bottom sheets, menus and pickers are translucent and blurred like the cards, a little more
+   opaque so forms stay easy to read. */
+[data-slot="dialog-content"],
+[data-slot="alert-dialog-content"],
+[data-slot="sheet-content"],
+[data-slot="popover-content"],
+[data-slot="select-content"],
+[data-slot="dropdown-menu-content"] {
+  background-color: color-mix(in oklch, var(--popover) 72%, transparent);
+  -webkit-backdrop-filter: blur(24px) saturate(1.5);
+  backdrop-filter: blur(24px) saturate(1.5);
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.5), 0 24px 60px -24px oklch(0.2 0.05 258 / 0.45);
+}
+.dark [data-slot="dialog-content"],
+.dark [data-slot="alert-dialog-content"],
+.dark [data-slot="sheet-content"],
+.dark [data-slot="popover-content"],
+.dark [data-slot="select-content"],
+.dark [data-slot="dropdown-menu-content"] {
+  background-color: oklch(0.32 0.05 272 / 0.5);
+  border-color: oklch(1 0 0 / 0.16);
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.16), 0 24px 60px -24px oklch(0 0 0 / 0.6);
+}
+/* A lighter scrim, so the page behind a modal still glows through the glass. */
+[data-slot="dialog-overlay"],
+[data-slot="alert-dialog-overlay"] {
+  background-color: oklch(0.15 0.03 258 / 0.25);
+}
+/* Buttons inside a glass modal: translucent too, not solid. */
+[data-slot="alert-dialog-content"] [data-slot="alert-dialog-cancel"] {
+  background-color: oklch(1 0 0 / 0.06);
+  border-color: oklch(1 0 0 / 0.14);
+}
+/* The sticky footer sits over the scrolling form, so it needs to hide what passes under it. */
+[data-slot="dialog-footer"] {
+  background-color: color-mix(in oklch, var(--popover) 94%, transparent);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+}
+.dark [data-slot="dialog-footer"] {
+  background-color: oklch(0.27 0.045 270 / 0.92);
+  border-color: oklch(1 0 0 / 0.14);
 }

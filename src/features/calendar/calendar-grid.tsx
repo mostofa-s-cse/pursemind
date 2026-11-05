@@ -59,8 +59,9 @@ export async function CalendarGrid({ month, cells, byDay, dueByDay, maxExpense, 
               title={label}
               aria-current={isToday ? "date" : undefined}
               aria-pressed={isSel}
+              style={{ "--d": `${Math.min(i * 9, 360)}ms` } as React.CSSProperties}
               className={cn(
-                "group relative flex min-h-14 flex-col items-start overflow-hidden rounded-xl border p-1.5 text-start transition-all hover:-translate-y-px hover:shadow-md sm:min-h-[5.25rem] sm:p-2",
+                "pop-in group relative flex min-h-14 flex-col items-start overflow-hidden rounded-xl border p-1.5 text-start transition-all hover:-translate-y-px hover:shadow-md sm:min-h-[5.25rem] sm:p-2",
                 heat > 0 ? `cal-heat-${heat}` : c.weekend ? "bg-muted/40" : "bg-card",
                 isSel ? "border-primary ring-2 ring-primary/30" : "border-transparent hover:border-border",
               )}

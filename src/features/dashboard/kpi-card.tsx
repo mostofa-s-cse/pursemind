@@ -34,12 +34,12 @@ export function KpiCard({
   className?: string;
 }) {
   return (
-    <div className={cn("panel-surface card-lift relative flex min-w-[70%] snap-start flex-col overflow-hidden rounded-2xl border p-4 sm:min-w-64 sm:p-5 @4xl/main:min-w-0", `kpi-${tone}`, className)}>
+    <div className={cn("panel-surface card-lift press relative flex min-w-[70%] snap-start flex-col overflow-hidden rounded-2xl border p-4 sm:min-w-64 sm:p-5 @4xl/main:min-w-0", `kpi-${tone}`, className)}>
       <div className="flex items-center justify-between gap-2">
         <p className="text-sm text-muted-foreground">{label}</p>
         <span
           className={cn(
-            "grid size-9 place-items-center rounded-xl [&_svg]:size-4.5",
+            "icon-anim grid size-9 place-items-center rounded-xl [&_svg]:size-4.5",
             tone === "income" && "bg-income/14 text-income",
             tone === "expense" && "bg-expense/14 text-expense",
             tone === "gold" && "bg-gold/25 text-accent-foreground",

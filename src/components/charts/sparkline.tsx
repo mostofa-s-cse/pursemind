@@ -25,7 +25,7 @@ export function Sparkline({
   const path = sparkPath(data, width, height);
   if (!path) return null;
   return (
-    <svg viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" className={cn("block w-full overflow-visible", className)} aria-hidden="true" focusable="false">
+    <svg viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" className={cn("spark-reveal block w-full overflow-visible", className)} aria-hidden="true" focusable="false">
       {fill && (
         <>
           <defs>

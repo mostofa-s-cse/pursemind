@@ -69,9 +69,9 @@ export async function InsightsStrip({
         <li
           key={i.key}
           style={{ "--d": `${idx * 60}ms` } as React.CSSProperties}
-          className="panel-surface fade-up flex min-w-[68%] snap-start items-center gap-3 rounded-2xl border p-3.5 sm:min-w-56 @4xl/main:min-w-0"
+          className="panel-surface card-lift press fade-up flex min-w-[68%] snap-start items-center gap-3 rounded-2xl border p-3.5 sm:min-w-56 @4xl/main:min-w-0"
         >
-          <span className={cn("grid size-10 shrink-0 place-items-center rounded-xl [&_svg]:size-5", TONE[i.tone])}>{i.icon}</span>
+          <span className={cn("icon-anim grid size-10 shrink-0 place-items-center rounded-xl [&_svg]:size-5", TONE[i.tone])}>{i.icon}</span>
           <div className="min-w-0">
             <p className="truncate text-xs text-muted-foreground">{i.label}</p>
             <p className="num truncate text-lg font-semibold leading-tight">{i.value}</p>

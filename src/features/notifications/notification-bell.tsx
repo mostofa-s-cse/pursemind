@@ -41,9 +41,9 @@ export function NotificationBell({ unread }: { unread: number }) {
           <Button variant="ghost" size="icon-lg" className="relative max-[379px]:size-8" aria-label={`${tc("nav.notifications")}${unread ? ` (${unread})` : ""}`} />
         }
       >
-        <BellIcon className="size-[1.1rem]" aria-hidden="true" />
+        <BellIcon className={unread > 0 ? "bell-ring size-[1.1rem]" : "size-[1.1rem]"} aria-hidden="true" />
         {unread > 0 && (
-          <span className="absolute -end-1 -top-1 grid h-[1.125rem] min-w-[1.125rem] place-items-center rounded-full bg-destructive px-1 text-[0.65rem] font-semibold leading-none text-white shadow-sm ring-2 ring-background">
+          <span className="absolute -end-1 -top-1 grid h-[1.125rem] min-w-[1.125rem] place-items-center rounded-full bg-destructive px-1 text-[0.65rem] font-semibold leading-none text-white shadow-[0_2px_6px_-1px_rgb(0_0_0/0.35)]">
             {unread > 9 ? "9+" : unread}
           </span>
         )}

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { AlertTriangleIcon, ChevronLeftIcon, ChevronRightIcon, PencilIcon, PiggyBankIcon, Trash2Icon } from "lucide-react";
+import { AlertTriangleIcon, ChevronLeftIcon, ChevronRightIcon, ChartPieIcon, PencilIcon, Trash2Icon } from "lucide-react";
 import { getT } from "@/i18n/server";
 import { IconChip } from "@/components/icon";
 import { Amount } from "@/components/shared/amount";
@@ -81,7 +81,7 @@ export default async function BudgetsPage({ searchParams }: { searchParams: Prom
 
       {usage.length === 0 ? (
         <EmptyState
-          icon={<PiggyBankIcon />}
+          icon={<ChartPieIcon />}
           title={t("budgets.empty")}
           description={t("budgets.emptyHint")}
           action={<BudgetFormButton categories={available} month={month} locale={lng} />}

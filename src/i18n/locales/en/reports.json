@@ -27,7 +27,8 @@
     "overloaded": "We’re busy right now. Try again in a minute.",
     "rate_limited": "Too many exports. Try again later.",
     "timeout": "This is taking longer than usual. Try again in a moment.",
-    "feature_disabled": "Exports are switched off for now. Please try again later."
+    "feature_disabled": "Exports are switched off for now. Please try again later.",
+    "empty": "No transactions in this period, so there is nothing to export. Pick a longer period and try again."
   },
   "goalsSaved": "Saved in goals",
   "savingsAccounts": "Savings accounts",
@@ -39,5 +40,6 @@
   "netWorthTrend": "Net worth over 12 months",
   "assetBreakdown": "What you own",
   "owedToMe": "Money owed to me",
-  "trendNote": "Based on your active accounts’ month-end balances. Debts are included in today’s figure only."
+  "trendNote": "Based on your active accounts’ month-end balances. Debts are included in today’s figure only.",
+  "total": "Total"
 }

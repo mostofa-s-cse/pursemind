@@ -74,7 +74,8 @@ export function DashboardCustomize({ hidden: saved }: { hidden: WidgetId[] }) {
           </Button>
         }
       />
-      <DialogContent className="max-h-[88dvh] overflow-y-auto sm:max-w-md">
+      <DialogContent className="max-h-[88dvh] overflow-y-auto sm:max-w-md max-sm:top-auto max-sm:bottom-0 max-sm:left-0 max-sm:w-full max-sm:max-w-none max-sm:translate-x-0 max-sm:translate-y-0 max-sm:rounded-b-none max-sm:rounded-t-[1.75rem] max-sm:pb-[max(1.25rem,env(safe-area-inset-bottom))] max-sm:data-open:slide-in-from-bottom-full">
+        <span aria-hidden="true" className="mx-auto -mt-2 h-1 w-10 rounded-full bg-muted-foreground/30 sm:hidden" />
         <DialogHeader>
           <DialogTitle>{t("dashboard.customize.title")}</DialogTitle>
           <DialogDescription>{t("dashboard.customize.description")}</DialogDescription>

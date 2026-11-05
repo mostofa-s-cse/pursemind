@@ -50,8 +50,8 @@ export async function SpendHeatmap({ weeks, total }: { weeks: HeatCell[][]; tota
             <span
               key={c.date}
               title={c.future ? undefined : describe(c)}
-              className={cn("aspect-square w-full rounded-[0.3rem]", c.future ? "bg-transparent" : `heat-${c.level}`)}
-              style={{ gridColumn: w + 2, gridRow: d + 2 }}
+              className={cn("aspect-square w-full rounded-[0.3rem]", c.future ? "bg-transparent" : `pop-in heat-${c.level}`)}
+              style={{ gridColumn: w + 2, gridRow: d + 2, "--d": `${Math.min(w * 22 + d * 8, 700)}ms` } as React.CSSProperties}
             />
           )),
         )}

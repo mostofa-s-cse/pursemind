@@ -52,7 +52,7 @@ export async function GoalsCard({ goals }: { goals: GoalProgress[] }) {
                   aria-valuenow={Math.round(g.percent)}
                   className="h-1.5 overflow-hidden rounded-full bg-muted"
                 >
-                  <div className="h-full rounded-full" style={{ width: `${g.percent}%`, backgroundImage: `linear-gradient(90deg, color-mix(in oklch, ${g.color} 70%, white), ${g.color})` }} />
+                  <div className="bar-grow h-full rounded-full" style={{ width: `${g.percent}%`, backgroundImage: `linear-gradient(90deg, color-mix(in oklch, ${g.color} 70%, white), ${g.color})` }} />
                 </div>
                 <p className="num text-xs text-muted-foreground">
                   <Amount value={g.current_amount} locale={lng} className="font-normal" /> / <Amount value={g.target_amount} locale={lng} className="font-normal" />

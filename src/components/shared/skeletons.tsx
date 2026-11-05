@@ -122,12 +122,12 @@ export function TableSkeleton({ rows = 8, cols = 4 }: { rows?: number; cols?: nu
   );
 }
 
-/** A row of filter pills / selects. */
+/** A row of filter chips (period filter, view tabs): same size and scroll behaviour as the real chips. */
 export function FiltersSkeleton({ count = 5 }: { count?: number }) {
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className="no-scrollbar -mx-4 flex gap-2 overflow-hidden px-4 py-0.5 sm:mx-0 sm:flex-wrap sm:px-0">
       {Array.from({ length: count }, (_, i) => (
-        <Skeleton key={i} className="h-10 w-28 rounded-full" />
+        <Skeleton key={i} className="h-9 w-24 shrink-0 rounded-xl" />
       ))}
     </div>
   );

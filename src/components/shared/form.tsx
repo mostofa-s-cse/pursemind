@@ -85,7 +85,7 @@ export function Segmented<T extends string>({
     <div
       role="radiogroup"
       aria-label={label}
-      className={cn("grid auto-cols-fr grid-flow-col gap-1 rounded-xl bg-muted p-1", className)}
+      className={cn("grid auto-cols-fr grid-flow-col gap-2", className)}
     >
       {options.map((o) => {
         const active = o.value === value;
@@ -97,8 +97,10 @@ export function Segmented<T extends string>({
             aria-checked={active}
             onClick={() => onChange(o.value)}
             className={cn(
-              "h-9 rounded-lg px-3 text-sm font-medium transition-all",
-              active ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
+              "h-10 rounded-xl border px-3 text-sm font-medium backdrop-blur-md transition-all active:scale-95",
+              active
+                ? "border-primary bg-primary text-primary-foreground shadow-sm dark:border-primary"
+                : "border-foreground/10 bg-foreground/[0.04] text-muted-foreground hover:text-foreground dark:border-white/10 dark:bg-white/[0.06]",
             )}
           >
             {o.label}

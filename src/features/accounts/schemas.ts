@@ -74,7 +74,7 @@ export const TYPE_ICONS: Record<(typeof ACCOUNT_TYPES)[number], string> = {
   cash: "banknote",
   bank: "landmark",
   mobile_wallet: "smartphone",
-  savings: "piggy-bank",
+  savings: "vault",
   other: "wallet",
 };
 

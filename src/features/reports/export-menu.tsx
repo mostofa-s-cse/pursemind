@@ -27,6 +27,9 @@ export function ExportMenu({ from, to }: { from: string; to: string }) {
       if (res.status !== 202) return fail(res.status === 429 && started.error === "rate_limited" ? "rate_limited" : enqueueFailureCode(res.status, started.error));
       const outcome = await pollJob(started.jobId, 240_000);
       if (!outcome.ok) return fail(outcome.code);
+      // A file with only the header row looks like a broken export: say why there is nothing instead.
+      const rows = (outcome.result as { rows?: number } | null)?.rows;
+      if (rows === 0) return void toast.info(t("export.empty"), { id: toastId, duration: 8000 });
       // Mobile browsers often block a download started after a long wait (no tap behind it), so also offer a tap.
       const url = `/api/jobs/${started.jobId}/download`;
       toast.success(t("export.ready"), { id: toastId, duration: 30_000, action: { label: t("export.download"), onClick: () => window.location.assign(url) } });

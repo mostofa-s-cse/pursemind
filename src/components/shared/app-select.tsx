@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select";
+import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 type Option = { value: string; label: React.ReactNode; disabled?: boolean };
@@ -44,6 +45,7 @@ export function AppSelect({
   disabled,
   placeholder,
   className,
+  icon: Icon,
   children,
   "aria-invalid": ariaInvalid,
   "aria-label": ariaLabel,
@@ -57,6 +59,8 @@ export function AppSelect({
   disabled?: boolean;
   placeholder?: string;
   className?: string;
+  /** A small icon shown at the start of the field, like the search box and the date pickers have. */
+  icon?: LucideIcon;
   children: React.ReactNode;
   "aria-invalid"?: boolean;
   "aria-label"?: string;
@@ -68,6 +72,7 @@ export function AppSelect({
   // with buttons and inputs beside it.
   return (
     <div className="relative [&>input]:absolute [&>input]:bottom-0 [&>input]:start-0">
+      {Icon && <Icon className="pointer-events-none absolute start-3 top-1/2 z-10 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />}
       <Select
         name={name}
         items={items}
@@ -81,7 +86,7 @@ export function AppSelect({
           onBlur={onBlur}
           aria-invalid={ariaInvalid}
           aria-label={ariaLabel}
-          className={cn("h-10 w-full bg-background px-3 data-[size=default]:h-10 dark:bg-input/30", className)}
+          className={cn("h-10 w-full bg-background px-3 data-[size=default]:h-10 dark:bg-input/30", Icon && "ps-9", className)}
         >
           <SelectValue placeholder={placeholder} />
         </SelectTrigger>

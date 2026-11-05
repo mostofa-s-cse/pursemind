@@ -34,8 +34,8 @@ export async function UpcomingCard({ items }: { items: UpcomingItem[] }) {
             const Icon = i.kind === "bill" ? RepeatIcon : HandCoinsIcon;
             return (
               <li key={i.id}>
-                <Link href={i.kind === "bill" ? "/recurring" : "/debts"} className="-mx-2 flex items-center gap-3 rounded-xl px-2 py-2 transition-colors hover:bg-muted/60">
-                  <span className={cn("grid size-10 shrink-0 place-items-center rounded-xl", i.direction === "in" ? "bg-income/14 text-income" : "bg-expense/14 text-expense")}>
+                <Link href={i.kind === "bill" ? "/recurring" : "/debts"} className="press -mx-2 flex items-center gap-3 rounded-xl px-2 py-2 transition-colors hover:bg-muted/60">
+                  <span className={cn("icon-anim grid size-10 shrink-0 place-items-center rounded-xl", i.direction === "in" ? "bg-income/14 text-income" : "bg-expense/14 text-expense")}>
                     <Icon className="size-4.5" aria-hidden="true" />
                   </span>
                   <span className="min-w-0 flex-1">

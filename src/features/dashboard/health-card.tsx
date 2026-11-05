@@ -36,7 +36,9 @@ export async function HealthCard({ score, factors }: { score: number; factors: H
               stroke={color}
               strokeWidth="9"
               strokeLinecap="round"
-              strokeDasharray={`${(score / 100) * C} ${C}`}
+              pathLength={100}
+              strokeDasharray={`${score} 100`}
+              className="ring-draw"
             />
           </svg>
           <div className="absolute inset-0 grid place-items-center text-center">
@@ -62,13 +64,14 @@ export async function HealthCard({ score, factors }: { score: number; factors: H
               <span className="num text-muted-foreground">{detail(f)}</span>
             </div>
             <div className="h-1.5 overflow-hidden rounded-full bg-muted" role="presentation">
-              <div className="h-full rounded-full" style={{ width: `${(f.score / f.max) * 100}%`, backgroundColor: color }} />
+              <div className="bar-grow h-full rounded-full" style={{ width: `${(f.score / f.max) * 100}%`, backgroundColor: color }} />
             </div>
           </li>
         ))}
       </ul>
 
-      <p className="mt-auto flex items-start gap-2.5 rounded-xl bg-muted/60 p-3 text-xs leading-relaxed text-muted-foreground">
+      <div className="min-h-5 flex-1" aria-hidden="true" />
+      <p className="flex items-start gap-2.5 rounded-xl bg-muted/60 p-3 text-xs leading-relaxed text-muted-foreground">
         <LightbulbIcon className="mt-0.5 size-4 shrink-0 text-gold" aria-hidden="true" />
         <span>{t(`dashboard.health.tip.${tip}`)}</span>
       </p>

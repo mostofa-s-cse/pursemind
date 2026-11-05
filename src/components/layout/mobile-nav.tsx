@@ -3,11 +3,17 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useT } from "next-i18next/client";
-import { MenuIcon } from "lucide-react";
+import { MenuIcon, XIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { MOBILE_TABS, PRIMARY_NAV, SECONDARY_NAV } from "./nav";
 import { useIsActive } from "./nav-links";
+
+/** App-icon tints for the More sheet, like the home screen of a phone. */
+const TINT: Record<string, string> = {
+  "/transfers": "#0ea5e9", "/budgets": "#f59e0b", "/goals": "#ef4444", "/debts": "#8b5cf6", "/recurring": "#14b8a6",
+  "/calendar": "#f97316", "/reports": "#6366f1", "/ai": "#ec4899", "/notifications": "#dc2626", "/settings": "#64748b",
+};
 
 export function MobileNav({ addSlot, unread }: { addSlot: React.ReactNode; unread: number }) {
   const { t } = useT("common");
@@ -20,17 +26,17 @@ export function MobileNav({ addSlot, unread }: { addSlot: React.ReactNode; unrea
 
   const tab = (active: boolean) =>
     cn(
-      "flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 text-[0.68rem] font-medium transition-colors",
-      active ? "text-primary" : "text-muted-foreground",
+      "press my-1.5 flex min-h-12 flex-1 flex-col items-center justify-center gap-0.5 rounded-full text-[0.65rem] transition-colors [&_svg]:transition-all",
+      active ? "font-semibold text-primary [&_svg]:stroke-[2.3]" : "font-medium text-muted-foreground",
     );
 
   return (
     <>
       <nav
         aria-label={t("nav.main")}
-        className="fixed inset-x-0 bottom-0 z-40 border-t bg-background/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg md:hidden"
+        className="pointer-events-none fixed inset-x-0 bottom-0 z-40 px-3 pb-[max(0.5rem,env(safe-area-inset-bottom))] md:hidden"
       >
-        <div className="mx-auto flex max-w-xl items-center">
+        <div className="pointer-events-auto mx-auto flex max-w-xl items-center rounded-full bg-background/55 px-1.5 shadow-[0_8px_30px_-8px_rgb(0_0_0/0.3),inset_0_1px_0_0_rgb(255_255_255/0.12)] ring-1 ring-white/20 backdrop-blur-xl backdrop-saturate-150 dark:bg-white/[0.08] dark:ring-white/12">
           {tabs.slice(0, 2).map(({ href, key, icon: Icon }) => (
             <Link key={href} href={href} className={tab(isActive(href))} aria-current={isActive(href) ? "page" : undefined}>
               <Icon className="size-5" aria-hidden="true" />
@@ -55,23 +61,40 @@ export function MobileNav({ addSlot, unread }: { addSlot: React.ReactNode; unrea
       </nav>
 
       <Sheet open={open} onOpenChange={setOpen}>
-        <SheetContent side="bottom" className="max-h-[80dvh] rounded-t-2xl">
-          <SheetHeader>
-            <SheetTitle>{t("nav.more")}</SheetTitle>
+        <SheetContent
+          side="bottom"
+          showCloseButton={false}
+          className="max-h-[85dvh] gap-0 rounded-t-[1.75rem] border-t-0 bg-background/85 pb-[max(1.25rem,env(safe-area-inset-bottom))] backdrop-blur-md"
+        >
+          <span className="mx-auto mt-2.5 h-1 w-10 shrink-0 rounded-full bg-muted-foreground/30" aria-hidden="true" />
+          <SheetHeader className="flex-row items-center justify-between px-5 pb-2 pt-4">
+            <SheetTitle className="text-2xl font-bold tracking-tight">{t("nav.more")}</SheetTitle>
+            <SheetClose
+              aria-label={t("actions.close")}
+              className="press grid size-9 place-items-center rounded-full bg-foreground/10 text-muted-foreground transition-colors hover:text-foreground"
+            >
+              <XIcon className="size-4" aria-hidden="true" />
+            </SheetClose>
           </SheetHeader>
-          <ul className="grid grid-cols-3 gap-2 overflow-y-auto px-4 pb-6">
+          <ul className="grid grid-cols-4 gap-x-2 gap-y-5 overflow-y-auto px-4 pb-4 pt-3">
             {more.map(({ href, key, icon: Icon }) => (
               <li key={href}>
                 <Link
                   href={href}
                   onClick={() => setOpen(false)}
-                  className={cn(
-                    "flex min-h-20 flex-col items-center justify-center gap-2 rounded-xl border bg-card p-3 text-center text-xs font-medium",
-                    isActive(href) && "border-primary/50 bg-primary/5 text-primary",
-                  )}
+                  aria-current={isActive(href) ? "page" : undefined}
+                  className="press flex flex-col items-center gap-1.5 text-center text-[0.7rem] font-medium leading-tight"
                 >
-                  <Icon className="size-5" aria-hidden="true" />
-                  {t(`nav.${key}`)}
+                  <span
+                    className={cn(
+                      "grid size-14 place-items-center rounded-[1.1rem] text-white shadow-md shadow-black/15 ring-1 ring-inset ring-white/20",
+                      isActive(href) && "ring-2 ring-primary ring-offset-2 ring-offset-background",
+                    )}
+                    style={{ backgroundImage: `linear-gradient(145deg, ${TINT[href] ?? "#64748b"}, color-mix(in oklab, ${TINT[href] ?? "#64748b"} 70%, black))` }}
+                  >
+                    <Icon className="size-6" aria-hidden="true" />
+                  </span>
+                  <span className={cn("line-clamp-2 max-w-full", isActive(href) && "font-semibold text-primary")}>{t(`nav.${key}`)}</span>
                 </Link>
               </li>
             ))}

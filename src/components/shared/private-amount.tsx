@@ -46,7 +46,7 @@ export function PrivateAmount({ children, className }: { children: React.ReactNo
       ) : (
         <>
           <span className="num tracking-widest" aria-hidden="true">••••••</span>
-          <EyeIcon className="size-[0.8em] opacity-70" aria-hidden="true" />
+          <EyeIcon className="size-[min(0.8em,1.1rem)] shrink-0 -translate-y-[0.1em] opacity-60" aria-hidden="true" />
         </>
       )}
     </span>

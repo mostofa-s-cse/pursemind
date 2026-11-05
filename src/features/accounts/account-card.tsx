@@ -77,7 +77,7 @@ export async function AccountCard({
                 <BrandLogo brand={brand} alt="" className="size-9 ring-white/40" />
               ) : (
                 <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-white/15 ring-1 ring-white/25 backdrop-blur-sm">
-                  <Icon name={account.icon} className="size-[1.1rem]" />
+                  <Icon name={account.type === "savings" && account.icon === "piggy-bank" ? "vault" : account.icon} className="size-[1.1rem]" />
                 </span>
               )}
               <div className="min-w-0">

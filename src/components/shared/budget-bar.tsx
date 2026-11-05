@@ -28,7 +28,7 @@ export function BudgetBar({
       aria-valuenow={Math.min(Math.round(percent), 100)}
       className={cn("h-2 overflow-hidden rounded-full bg-muted", className)}
     >
-      <div className={cn("h-full rounded-full transition-[width] duration-500", BAR[status])} style={{ width: `${Math.min(percent, 100)}%` }} />
+      <div className={cn("bar-grow h-full rounded-full transition-[width] duration-500", BAR[status])} style={{ width: `${Math.min(percent, 100)}%` }} />
     </div>
   );
 }

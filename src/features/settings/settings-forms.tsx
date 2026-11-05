@@ -5,7 +5,7 @@ import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { useChangeLanguage, useT } from "next-i18next/client";
-import { DownloadIcon, Loader2Icon, LogOutIcon, PlusIcon, Trash2Icon, UploadIcon } from "lucide-react";
+import { CheckIcon, DownloadIcon, LanguagesIcon, Loader2Icon, LogOutIcon, PlusIcon, Trash2Icon, UploadIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -24,12 +24,23 @@ type Errors = Record<string, string>;
 
 export function ProfileForm({ name, locale }: { name: string; locale: string }) {
   const { t } = useT("settings");
-  const { t: tc } = useT("common");
+  const { t: tc, i18n } = useT("common");
   const changeLanguage = useChangeLanguage();
   const [pending, startTransition] = useTransition();
   const [errors, setErrors] = useState<Errors>({});
   const [fullName, setFullName] = useState(name);
-  const [lang, setLang] = useState(locale);
+  // The language in use right now (the header used to switch it without saving), not only what the profile stored.
+  const lang = i18n.resolvedLanguage ?? locale;
+  const [switching, startSwitch] = useTransition();
+
+  const pickLanguage = (next: string) => {
+    if (next === lang || switching) return;
+    startSwitch(async () => {
+      const res = await guard(() => updateProfile({ fullName: fullName.trim() || name, locale: next }));
+      if (!res.ok && !res.fieldErrors) return void toast.error(tc(res.error));
+      await guard(() => changeLanguage(next));
+    });
+  };
 
   return (
     <form
@@ -42,7 +53,6 @@ export function ProfileForm({ name, locale }: { name: string; locale: string }) 
           if (res.ok) {
             setErrors({});
             toast.success(tc("state.saved"));
-            if (lang !== locale) await guard(() => changeLanguage(lang));
           } else if (res.fieldErrors) setErrors(res.fieldErrors);
           else toast.error(tc(res.error));
         });
@@ -52,10 +62,30 @@ export function ProfileForm({ name, locale }: { name: string; locale: string }) 
         <Input id="set-name" className="h-10" value={fullName} maxLength={80} onChange={(e) => setFullName(e.target.value)} />
       </Field>
       <Field id="set-lang" label={tc("language.label")}>
-        <AppSelect id="set-lang" value={lang} onValueChange={(v) => setLang(v)}>
-          <option value="en">{tc("language.en")}</option>
-          <option value="bn">{tc("language.bn")}</option>
-        </AppSelect>
+        <div role="radiogroup" aria-label={tc("language.label")} className="grid grid-cols-2 gap-2">
+          {(["en", "bn"] as const).map((l) => {
+            const active = lang === l;
+            return (
+              <button
+                key={l}
+                type="button"
+                role="radio"
+                aria-checked={active}
+                disabled={switching}
+                onClick={() => pickLanguage(l)}
+                className={cn(
+                  "flex h-11 items-center justify-center gap-2 rounded-xl border px-3 text-sm font-medium backdrop-blur-md transition-all active:scale-95",
+                  active
+                    ? "border-primary bg-primary text-primary-foreground shadow-sm dark:border-primary"
+                    : "border-foreground/10 bg-foreground/[0.04] text-muted-foreground hover:text-foreground dark:border-white/10 dark:bg-white/[0.06]",
+                )}
+              >
+                {active ? <CheckIcon className="size-4" aria-hidden="true" /> : <LanguagesIcon className="size-4" aria-hidden="true" />}
+                <span lang={l}>{tc(`language.${l}`)}</span>
+              </button>
+            );
+          })}
+        </div>
       </Field>
       <p className="text-xs text-muted-foreground">{t("profile.currencyNote")}</p>
       <Button type="submit" size="lg" disabled={pending}>

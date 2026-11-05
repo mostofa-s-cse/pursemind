@@ -19,7 +19,8 @@ export async function CalendarHeader({ month, prev, next, todayHref, isCurrent, 
 }) {
   const { t, lng } = await getT("finance");
   const { t: tc } = await getT("common");
-  const nav = "grid size-10 place-items-center rounded-xl border bg-background transition-colors hover:bg-muted";
+  const glass = "border-foreground/10 bg-foreground/[0.05] backdrop-blur-md dark:border-white/10 dark:bg-white/[0.06]";
+  const nav = cn("grid size-10 shrink-0 place-items-center rounded-xl border transition-colors hover:bg-foreground/10", glass);
   const chips = [
     { key: "income", icon: <ArrowDownLeftIcon />, label: tc("kind.income"), value: <Amount value={summary.income} locale={lng} tone="income" className="font-semibold" />, tone: "bg-income/14 text-income" },
     { key: "expense", icon: <ArrowUpRightIcon />, label: tc("kind.expense"), value: <Amount value={summary.expense} locale={lng} tone="expense" className="font-semibold" />, tone: "bg-expense/14 text-expense" },
@@ -28,17 +29,17 @@ export async function CalendarHeader({ month, prev, next, todayHref, isCurrent, 
 
   return (
     <section className="panel-surface fade-up rounded-2xl border p-3 sm:p-4">
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
+      <div className="flex items-center justify-between gap-2 sm:gap-3">
+        <div className="flex min-w-0 flex-1 items-center gap-1.5 sm:flex-none sm:gap-2">
           <Link href={prev} aria-label={t("budgets.month")} className={nav} scroll={false}>
             <ChevronLeftIcon className="size-5 rtl:rotate-180" aria-hidden="true" />
           </Link>
-          <h2 className="min-w-36 text-center text-lg font-semibold tracking-tight sm:min-w-44 sm:text-xl" aria-live="polite">{formatMonth(month, lng)}</h2>
+          <h2 className="min-w-0 flex-1 truncate text-center text-base font-semibold tracking-tight sm:min-w-44 sm:flex-none sm:text-xl" aria-live="polite">{formatMonth(month, lng)}</h2>
           <Link href={next} aria-label={t("budgets.month")} className={nav} scroll={false}>
             <ChevronRightIcon className="size-5 rtl:rotate-180" aria-hidden="true" />
           </Link>
         </div>
-        <Link href={todayHref} aria-current={isCurrent ? "date" : undefined} className={cn("inline-flex h-10 items-center rounded-xl border px-4 text-sm font-medium transition-colors", isCurrent ? "pointer-events-none bg-muted text-muted-foreground" : "bg-background hover:bg-muted")}>
+        <Link href={todayHref} aria-current={isCurrent ? "date" : undefined} className={cn("inline-flex h-10 shrink-0 items-center rounded-xl border px-3.5 text-sm font-medium transition-colors", glass, isCurrent ? "pointer-events-none text-muted-foreground" : "hover:bg-foreground/10")}>
           {t("calendar.today")}
         </Link>
       </div>

@@ -48,13 +48,18 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
       : customRange;
 
   const tabs = (
-    <nav aria-label={t("title")} className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1">
+    <nav aria-label={t("title")} className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 py-0.5 sm:mx-0 sm:flex-wrap sm:px-0">
       {VIEWS.map((v) => (
         <Link
           key={v}
           href={`/reports?view=${v}`}
           aria-current={v === view ? "page" : undefined}
-          className={cn("h-9 shrink-0 rounded-full border px-3.5 text-sm font-medium leading-9 transition-colors", v === view ? "border-primary bg-primary text-primary-foreground" : "bg-card text-muted-foreground hover:bg-muted hover:text-foreground")}
+          className={cn(
+            "inline-flex h-9 shrink-0 items-center justify-center rounded-xl border px-4 pt-0.5 text-[0.82rem] font-medium leading-none backdrop-blur-md transition-all active:scale-95",
+            v === view
+              ? "border-primary bg-primary text-primary-foreground shadow-sm dark:border-primary"
+              : "border-foreground/10 bg-foreground/[0.04] text-muted-foreground hover:text-foreground dark:border-white/10 dark:bg-white/[0.06]",
+          )}
         >
           {t(`views.${v}`)}
         </Link>
@@ -112,6 +117,14 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
                   </tr>
                 ))}
               </tbody>
+              <tfoot>
+                <tr className="border-t-2">
+                  <th scope="row" className="py-3 pe-3 text-start font-semibold">{t("total")}</th>
+                  <td className="px-3 py-3 text-end"><Amount value={totals.income} locale={lng} tone="income" /></td>
+                  <td className="px-3 py-3 text-end"><Amount value={totals.expense} locale={lng} tone="expense" /></td>
+                  <td className="ps-3 py-3 text-end"><Amount value={subMoney(totals.income, totals.expense)} locale={lng} tone="auto" /></td>
+                </tr>
+              </tfoot>
             </table>
           </div>
         </Panel>
@@ -152,6 +165,14 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
                     </tr>
                   ))}
                 </tbody>
+                <tfoot>
+                  <tr className="border-t-2">
+                    <th scope="row" className="py-3 text-start font-semibold">{t("total")}</th>
+                    <td className="num px-3 py-3 text-end font-semibold">{formatNumber(data.reduce((a, d) => a + d.count, 0), lng, 0)}</td>
+                    <td className="num px-3 py-3 text-end text-muted-foreground">{formatPercent(100, lng)}</td>
+                    <td className="py-3 text-end"><Amount value={total} locale={lng} tone={kind} /></td>
+                  </tr>
+                </tfoot>
               </table>
             </div>
           )}
@@ -190,6 +211,22 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
                   );
                 })}
               </tbody>
+              <tfoot>
+                {(() => {
+                  const sum = (f: (a: (typeof accounts)[number]) => number) => sumMoney(accounts.map(f));
+                  const inc = sum((a) => totals[a.id]?.income ?? 0);
+                  const exp = sum((a) => totals[a.id]?.expense ?? 0);
+                  return (
+                    <tr className="border-t-2">
+                      <th scope="row" className="py-3 text-start font-semibold">{t("total")}</th>
+                      <td className="px-3 py-3 text-end"><Amount value={sum((a) => a.current_balance)} locale={lng} /></td>
+                      <td className="px-3 py-3 text-end"><Amount value={inc} locale={lng} tone="income" /></td>
+                      <td className="px-3 py-3 text-end"><Amount value={exp} locale={lng} tone="expense" /></td>
+                      <td className="py-3 text-end"><Amount value={subMoney(inc, exp)} locale={lng} tone="auto" /></td>
+                    </tr>
+                  );
+                })()}
+              </tfoot>
             </table>
           </div>
         </Panel>

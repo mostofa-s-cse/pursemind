@@ -3,7 +3,7 @@
 import { useId } from "react";
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { formatAxis, formatMoney } from "@/lib/money";
-import { AXIS_STYLE, ChartTable, ChartTooltip } from "./chart-parts";
+import { AXIS_STYLE, ChartTable, ChartTooltip, chartMotion, usePrefersReducedMotion } from "./chart-parts";
 
 export type TrendDatum = { label: string; value: number };
 
@@ -25,6 +25,7 @@ export function TrendArea({
   periodLabel: string;
   height?: number;
 }) {
+  const motion = chartMotion(usePrefersReducedMotion());
   const gradientId = useId();
   return (
     <div>
@@ -65,7 +66,7 @@ export function TrendArea({
               fill={`url(#${gradientId})`}
               dot={data.length <= 12 ? { r: 3, fill: color, strokeWidth: 0 } : false}
               activeDot={{ r: 5 }}
-              isAnimationActive={false}
+              {...motion}
             />
           </AreaChart>
         </ResponsiveContainer>

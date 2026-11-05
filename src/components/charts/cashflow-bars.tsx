@@ -3,7 +3,7 @@
 import { useId } from "react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { formatAxis, formatMoney } from "@/lib/money";
-import { AXIS_STYLE, ChartTable, ChartTooltip } from "./chart-parts";
+import { AXIS_STYLE, ChartTable, ChartTooltip, chartMotion, usePrefersReducedMotion } from "./chart-parts";
 
 export type CashflowDatum = { label: string; income: number; expense: number };
 
@@ -21,6 +21,7 @@ export function CashflowBars({
   /** Grow to fill the card (the parent must be a flex column). Otherwise the chart has a fixed height. */
   fill?: boolean;
 }) {
+  const motion = chartMotion(usePrefersReducedMotion());
   const uid = useId();
   const gIncome = `${uid}-income`;
   const gExpense = `${uid}-expense`;
@@ -63,8 +64,8 @@ export function CashflowBars({
                 />
               )}
             />
-            <Bar dataKey="income" name={labels.income} fill={`url(#${gIncome})`} radius={[6, 6, 2, 2]} maxBarSize={24} isAnimationActive={false} />
-            <Bar dataKey="expense" name={labels.expense} fill={`url(#${gExpense})`} radius={[6, 6, 2, 2]} maxBarSize={24} isAnimationActive={false} />
+            <Bar dataKey="income" name={labels.income} fill={`url(#${gIncome})`} radius={[6, 6, 2, 2]} maxBarSize={24} {...motion} />
+            <Bar dataKey="expense" name={labels.expense} fill={`url(#${gExpense})`} radius={[6, 6, 2, 2]} maxBarSize={24} {...motion} />
           </BarChart>
         </ResponsiveContainer>
       </div>

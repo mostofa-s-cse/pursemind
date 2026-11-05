@@ -1,4 +1,4 @@
-import { BanknoteIcon, BrainCircuitIcon, PiggyBankIcon, SparklesIcon, WalletIcon, WifiIcon } from "lucide-react";
+import { BanknoteIcon, BrainCircuitIcon, ChartPieIcon, SparklesIcon, WalletIcon, WifiIcon } from "lucide-react";
 import { getT } from "@/i18n/server";
 import { formatMoney } from "@/lib/money";
 import { CountUp } from "@/features/landing/count-up";
@@ -15,7 +15,7 @@ export async function AuthShowcase() {
   const { t: tl, lng } = await getT("landing");
   const points = [
     { icon: WalletIcon, hue: "var(--hue-emerald)", text: t("hero.points.wallets") },
-    { icon: PiggyBankIcon, hue: "var(--hue-gold)", text: t("hero.points.budgets") },
+    { icon: ChartPieIcon, hue: "var(--hue-gold)", text: t("hero.points.budgets") },
     { icon: BrainCircuitIcon, hue: "var(--hue-violet)", text: t("hero.points.ai") },
   ];
 

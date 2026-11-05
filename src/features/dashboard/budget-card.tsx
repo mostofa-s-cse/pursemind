@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { AlertTriangleIcon, PiggyBankIcon } from "lucide-react";
+import { AlertTriangleIcon, ChartPieIcon } from "lucide-react";
 import { getT } from "@/i18n/server";
 import { BudgetBar } from "@/components/shared/budget-bar";
 import { Amount } from "@/components/shared/amount";
@@ -37,7 +37,7 @@ export async function BudgetCard({
       {usage.length === 0 ? (
         <div className="flex items-center gap-3 rounded-2xl bg-muted/50 p-3.5">
           <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-primary/12 text-primary">
-            <PiggyBankIcon className="size-5" aria-hidden="true" />
+            <ChartPieIcon className="size-5" aria-hidden="true" />
           </span>
           <div className="min-w-0 flex-1">
             <p className="text-sm font-medium">{t("dashboard.noBudget")}</p>

@@ -1,5 +1,6 @@
 "use client";
 
+import { useSyncExternalStore } from "react";
 import { formatMoney } from "@/lib/money";
 
 export type TooltipRow = { name: string; value: number; color: string };
@@ -74,3 +75,20 @@ export function ChartTable({
 }
 
 export const AXIS_STYLE = { fontSize: 11, fill: "var(--muted-foreground)" } as const;
+
+const REDUCED = "(prefers-reduced-motion: reduce)";
+/** True when the person asked their device for less motion; charts then draw at once instead of animating in. */
+export function usePrefersReducedMotion(): boolean {
+  return useSyncExternalStore(
+    (cb) => {
+      const m = window.matchMedia(REDUCED);
+      m.addEventListener("change", cb);
+      return () => m.removeEventListener("change", cb);
+    },
+    () => window.matchMedia(REDUCED).matches,
+    () => false,
+  );
+}
+
+/** Shared settings for a chart's entrance animation. */
+export const chartMotion = (reduced: boolean) => ({ isAnimationActive: !reduced, animationDuration: 800, animationEasing: "ease-out" as const });

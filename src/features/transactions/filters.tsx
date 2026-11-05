@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useT } from "next-i18next/client";
-import { SearchIcon, XIcon } from "lucide-react";
+import { ArrowLeftRightIcon, ArrowUpDownIcon, SearchIcon, TagIcon, WalletIcon, XIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { Account, Category } from "@/types/domain";
@@ -67,7 +67,7 @@ export function TransactionFilters({
       </div>
 
       <div className="grid grid-cols-2 gap-2 md:grid-cols-3 xl:grid-cols-6">
-        <AppSelect aria-label={t("transactions.account")} value={params.get("account") ?? ""} onValueChange={(v) => update({ account: v || null })}>
+        <AppSelect icon={WalletIcon} aria-label={t("transactions.account")} value={params.get("account") ?? ""} onValueChange={(v) => update({ account: v || null })}>
           <option value="">{t("transactions.allAccounts")}</option>
           {accounts.map((a) => (
             <option key={a.id} value={a.id}>
@@ -75,7 +75,7 @@ export function TransactionFilters({
             </option>
           ))}
         </AppSelect>
-        <AppSelect aria-label={t("transactions.category")} value={params.get("category") ?? ""} onValueChange={(v) => update({ category: v || null })}>
+        <AppSelect icon={TagIcon} aria-label={t("transactions.category")} value={params.get("category") ?? ""} onValueChange={(v) => update({ category: v || null })}>
           <option value="">{t("transactions.allCategories")}</option>
           {categories.map((c) => (
             <option key={c.id} value={c.id}>
@@ -83,7 +83,7 @@ export function TransactionFilters({
             </option>
           ))}
         </AppSelect>
-        <AppSelect aria-label={t("transactions.type")} value={params.get("type") ?? ""} onValueChange={(v) => update({ type: v || null })}>
+        <AppSelect icon={ArrowLeftRightIcon} aria-label={t("transactions.type")} value={params.get("type") ?? ""} onValueChange={(v) => update({ type: v || null })}>
           <option value="">{t("transactions.allTypes")}</option>
           {(["income", "expense", "transfer", "adjustment"] as const).map((k) => (
             <option key={k} value={k}>
@@ -94,6 +94,7 @@ export function TransactionFilters({
         <DatePicker aria-label={tc("period.from")} placeholder={tc("period.from")} clearable value={params.get("from") ?? ""} max={params.get("to") ?? undefined} onChange={(v) => update({ from: v || null })} />
         <DatePicker aria-label={tc("period.to")} placeholder={tc("period.to")} clearable value={params.get("to") ?? ""} min={params.get("from") ?? undefined} onChange={(v) => update({ to: v || null })} />
         <AppSelect
+          icon={ArrowUpDownIcon}
           aria-label={t("transactions.sort")}
           value={sort}
           onValueChange={(v) => {

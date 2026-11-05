@@ -1,6 +1,6 @@
 import {
-  BellIcon, BrainCircuitIcon, CalendarDaysIcon, ChartNoAxesCombinedIcon, HandCoinsIcon,
-  LayoutDashboardIcon, PiggyBankIcon, TargetIcon, RepeatIcon, ArrowLeftRightIcon, ReceiptTextIcon,
+  BellIcon, BrainCircuitIcon, CalendarDaysIcon, ChartNoAxesCombinedIcon, ChartPieIcon, HandCoinsIcon,
+  LayoutDashboardIcon, TargetIcon, RepeatIcon, ArrowLeftRightIcon, ReceiptTextIcon,
   SettingsIcon, WalletIcon, type LucideIcon,
 } from "lucide-react";
 
@@ -11,7 +11,7 @@ export const PRIMARY_NAV: NavItem[] = [
   { href: "/transactions", key: "transactions", icon: ReceiptTextIcon },
   { href: "/accounts", key: "accounts", icon: WalletIcon },
   { href: "/transfers", key: "transfers", icon: ArrowLeftRightIcon },
-  { href: "/budgets", key: "budgets", icon: PiggyBankIcon },
+  { href: "/budgets", key: "budgets", icon: ChartPieIcon },
   { href: "/goals", key: "goals", icon: TargetIcon },
   { href: "/debts", key: "debts", icon: HandCoinsIcon },
   { href: "/recurring", key: "recurring", icon: RepeatIcon },

@@ -132,5 +132,11 @@
   "passwordInput": {
     "show": "Show password",
     "hide": "Hide password"
+  },
+  "greet": {
+    "morning": "Good morning",
+    "afternoon": "Good afternoon",
+    "evening": "Good evening",
+    "night": "Good night"
   }
 }

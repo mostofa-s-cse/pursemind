@@ -30,7 +30,7 @@ export function PeriodFilter({ current, from, to }: { current: Period; from: str
 
   return (
     <div className="space-y-3">
-      <div role="group" aria-label={t("actions.filter")} className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1">
+      <div role="group" aria-label={t("actions.filter")} className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 py-0.5 sm:mx-0 sm:flex-wrap sm:px-0">
         {PERIODS.map((p) => (
           <button
             key={p}
@@ -38,10 +38,10 @@ export function PeriodFilter({ current, from, to }: { current: Period; from: str
             aria-pressed={current === p}
             onClick={() => (p === "custom" ? push({ period: "custom", from: customFrom, to: customTo }) : push({ period: p, from: null, to: null }))}
             className={cn(
-              "h-9 shrink-0 rounded-full border px-3.5 text-sm font-medium transition-colors",
+              "h-9 shrink-0 rounded-xl border px-4 text-[0.82rem] font-medium backdrop-blur-md transition-all duration-200 active:scale-95",
               current === p
-                ? "border-primary bg-primary text-primary-foreground"
-                : "bg-card text-muted-foreground hover:bg-muted hover:text-foreground",
+                ? "border-primary bg-primary text-primary-foreground shadow-sm dark:border-primary"
+                : "border-foreground/10 bg-foreground/[0.04] text-muted-foreground hover:text-foreground dark:border-white/10 dark:bg-white/[0.06]",
             )}
           >
             {t(`period.${p}`)}

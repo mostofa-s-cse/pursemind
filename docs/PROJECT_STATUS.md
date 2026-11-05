@@ -381,3 +381,16 @@ Measured first, on a production build against the local database, with a heavy u
 - Auth: JWT expiry in Supabase Auth settings sets how long a ban or sign-out can go unnoticed; token refreshes (about one per active user per hour) still reach the auth server.
 - A user with tens of thousands of transactions pays the full fetch and decrypt on every cache miss. If that becomes common, keep an encrypted balance snapshot per account instead.
 - Deploy order: migration 033 can go before or after the code (without it nothing is cached, nothing breaks).
+
+## Motion, glass look and phone app feel (2026-11-05)
+
+UI only, no migration, no new setting.
+
+- **Motion** (`globals.css`): cards fade up in turn, bars and sparklines grow, rings draw, heatmap and calendar cells pop in, icons lift on hover, bell rings when there is unread. All CSS, all off under `prefers-reduced-motion`; Recharts charts use `usePrefersReducedMotion` + `chartMotion` (`components/charts/chart-parts.tsx`). `app/(app)/template.tsx` fades each page in.
+- **Glass look**: the page has a dark-mode indigo glow (`body::before`, kept low on purpose: stronger looked loud). Cards (`[data-slot=card]`, `.panel-surface`, and any `rounded-xl/2xl/3xl bg-card`), dialogs, sheets, menus, popovers are translucent and blurred. Rules are **unlayered** at the end of `globals.css` so they beat the `bg-card`/`bg-popover` utilities; status boxes (`role=status`) and calendar cells (`.pop-in`) are left out on purpose (cost of blur). The dialog footer is almost opaque, because it sits over the scrolling form.
+- **Phone shell**: floating glass bottom bar with the raised green "+" (More opens an app-icon grid sheet with a close button). Header: avatar + clock-based greeting on the dashboard (`header-greeting.tsx`, updates every minute from the device hour), back button + page title on every other page (`header-lead.tsx`). The language switcher is hidden on phones: language is a chip choice in Settings, Profile (it applies at once and is also saved to the profile).
+- **Chips**: every tab-like filter (period filter, Settings tabs, Reports views, Notifications, transaction type) uses the same chips: glass when idle, solid green when active.
+- **Reports**: Total rows in the breakdown, category and account tables; a skeleton that mirrors the page; an export with no rows says so instead of giving a header-only file (CSV had looked "empty" for a period with no transactions).
+- Savings accounts show a vault icon (the stored `piggy-bank` name is mapped at display time; no data change). `AppSelect` takes an `icon` prop.
+- Traps: after editing `globals.css` run `rm -rf .next` and restart dev (stale CSS otherwise: the glass or glow change looked like it did nothing). `pnpm build` clobbers a running dev server's `.next`.
+- Not checked by eye: light mode for the glass cards and modals, the real loading skeletons, a staff account's two-step notice.

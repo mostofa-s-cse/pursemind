@@ -4,7 +4,7 @@ import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 import { formatMoney, formatPercent } from "@/lib/money";
 import { PrivateAmount } from "@/components/shared/private-amount";
 import { DeltaBadge } from "@/features/dashboard/delta-badge";
-import { ChartTable, ChartTooltip } from "./chart-parts";
+import { ChartTable, ChartTooltip, chartMotion, usePrefersReducedMotion } from "./chart-parts";
 
 export type DonutSlice = { name: string; value: number; color: string; /** Change against the period before (percent), null when there is nothing to compare. */ delta?: number | null };
 
@@ -21,6 +21,7 @@ export function CategoryDonut({
   tableCaption: string;
   columns: [string, string];
 }) {
+  const motion = chartMotion(usePrefersReducedMotion());
   const total = data.reduce((a, d) => a + d.value, 0);
 
   return (
@@ -38,7 +39,7 @@ export function CategoryDonut({
                 paddingAngle={data.length > 1 ? 2 : 0}
                 stroke="none"
                 cornerRadius={6}
-                isAnimationActive={false}
+                {...motion}
               >
                 {data.map((d) => (
                   <Cell key={d.name} fill={d.color} />
@@ -80,7 +81,7 @@ export function CategoryDonut({
                   <span className="num min-w-20 text-end font-medium"><PrivateAmount>{formatMoney(d.value, locale)}</PrivateAmount></span>
                 </div>
                 <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden="true">
-                  <div className="h-full rounded-full" style={{ width: `${Math.max(pct, 2)}%`, backgroundColor: d.color }} />
+                  <div className="bar-grow h-full rounded-full" style={{ width: `${Math.max(pct, 2)}%`, backgroundColor: d.color }} />
                 </div>
               </li>
             );

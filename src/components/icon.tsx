@@ -5,7 +5,7 @@ import {
   LandmarkIcon, LaptopIcon, MoonStarIcon, MusicIcon, PercentIcon, PhoneIcon, PiggyBankIcon, PillIcon, PlaneIcon,
   ReceiptIcon, ScissorsIcon, ShieldCheckIcon, ShieldPlusIcon, ShirtIcon, ShoppingBagIcon, ShoppingBasketIcon,
   ShoppingCartIcon, SmartphoneIcon, SparklesIcon, StethoscopeIcon, StoreIcon, TagIcon, TargetIcon, TrainFrontIcon,
-  TrendingUpIcon, TruckIcon, TvIcon, UserIcon, UsersIcon, UtensilsIcon, WalletIcon, WifiIcon, WrenchIcon, ZapIcon,
+  TrendingUpIcon, TruckIcon, TvIcon, UserIcon, UsersIcon, UtensilsIcon, VaultIcon, WalletIcon, WifiIcon, WrenchIcon, ZapIcon,
   type LucideIcon,
 } from "lucide-react";
 
@@ -37,6 +37,7 @@ const ICONS: Record<string, LucideIcon> = {
   landmark: LandmarkIcon,
   smartphone: SmartphoneIcon,
   "piggy-bank": PiggyBankIcon,
+  vault: VaultIcon,
   target: TargetIcon,
   shield: ShieldCheckIcon,
   // More choices for custom categories (names are stored on the category row).

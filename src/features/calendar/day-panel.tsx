@@ -19,7 +19,7 @@ function DueList({ items, lng, showDate }: { items: DueItem[]; lng: string; show
         return (
           <li key={i.id}>
             <Link href={i.kind === "bill" ? "/recurring" : "/debts"} className="flex items-center gap-3 rounded-xl bg-warning/10 px-3 py-2.5 transition-colors hover:bg-warning/15">
-              <span className={cn("grid size-9 shrink-0 place-items-center rounded-lg", i.direction === "in" ? "bg-income/14 text-income" : "bg-expense/14 text-expense")}>
+              <span className={cn("icon-anim grid size-9 shrink-0 place-items-center rounded-lg", i.direction === "in" ? "bg-income/14 text-income" : "bg-expense/14 text-expense")}>
                 <Icon className="size-4" aria-hidden="true" />
               </span>
               <span className="min-w-0 flex-1">
