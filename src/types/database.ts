@@ -24,12 +24,13 @@ export type Database = {
           color: string
           created_at: string
           currency: string
-          current_balance: number
+          current_balance: number | null
           icon: string
           id: string
           is_active: boolean
           name: string
-          opening_balance: number
+          opening_balance: number | null
+          opening_balance_enc: string | null
           provider: string | null
           type: string
           updated_at: string
@@ -49,12 +50,13 @@ export type Database = {
           color?: string
           created_at?: string
           currency?: string
-          current_balance?: number
+          current_balance?: number | null
           icon?: string
           id?: string
           is_active?: boolean
           name: string
-          opening_balance?: number
+          opening_balance?: number | null
+          opening_balance_enc?: string | null
           provider?: string | null
           type: string
           updated_at?: string
@@ -74,12 +76,13 @@ export type Database = {
           color?: string
           created_at?: string
           currency?: string
-          current_balance?: number
+          current_balance?: number | null
           icon?: string
           id?: string
           is_active?: boolean
           name?: string
-          opening_balance?: number
+          opening_balance?: number | null
+          opening_balance_enc?: string | null
           provider?: string | null
           type?: string
           updated_at?: string
@@ -646,7 +649,8 @@ export type Database = {
       recurring_transactions: {
         Row: {
           account_id: string
-          amount: number
+          amount: number | null
+          amount_enc: string | null
           category_id: string | null
           created_at: string
           description: string
@@ -664,7 +668,8 @@ export type Database = {
         }
         Insert: {
           account_id: string
-          amount: number
+          amount?: number | null
+          amount_enc?: string | null
           category_id?: string | null
           created_at?: string
           description: string
@@ -682,7 +687,8 @@ export type Database = {
         }
         Update: {
           account_id?: string
-          amount?: number
+          amount?: number | null
+          amount_enc?: string | null
           category_id?: string | null
           created_at?: string
           description?: string
@@ -775,7 +781,8 @@ export type Database = {
       transactions: {
         Row: {
           account_id: string
-          amount: number
+          amount: number | null
+          amount_enc: string | null
           category_id: string | null
           client_request_id: string | null
           created_at: string
@@ -794,7 +801,8 @@ export type Database = {
         }
         Insert: {
           account_id: string
-          amount: number
+          amount?: number | null
+          amount_enc?: string | null
           category_id?: string | null
           client_request_id?: string | null
           created_at?: string
@@ -813,7 +821,8 @@ export type Database = {
         }
         Update: {
           account_id?: string
-          amount?: number
+          amount?: number | null
+          amount_enc?: string | null
           category_id?: string | null
           client_request_id?: string | null
           created_at?: string
@@ -870,11 +879,13 @@ export type Database = {
       }
       transfers: {
         Row: {
-          amount: number
+          amount: number | null
+          amount_enc: string | null
           client_request_id: string | null
           created_at: string
           description: string | null
-          fee: number
+          fee: number | null
+          fee_enc: string | null
           from_account_id: string
           id: string
           to_account_id: string
@@ -882,11 +893,13 @@ export type Database = {
           user_id: string
         }
         Insert: {
-          amount: number
+          amount?: number | null
+          amount_enc?: string | null
           client_request_id?: string | null
           created_at?: string
           description?: string | null
-          fee?: number
+          fee?: number | null
+          fee_enc?: string | null
           from_account_id: string
           id?: string
           to_account_id: string
@@ -894,11 +907,13 @@ export type Database = {
           user_id: string
         }
         Update: {
-          amount?: number
+          amount?: number | null
+          amount_enc?: string | null
           client_request_id?: string | null
           created_at?: string
           description?: string | null
-          fee?: number
+          fee?: number | null
+          fee_enc?: string | null
           from_account_id?: string
           id?: string
           to_account_id?: string

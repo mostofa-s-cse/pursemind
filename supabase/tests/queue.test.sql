@@ -132,7 +132,7 @@ set local role service_role;
 select pg_temp.check('batch creates every due occurrence (Aug, Sep, Oct)', public.process_recurring_all(date '2026-10-28') = 3);
 select pg_temp.check('running the batch again creates nothing (idempotent)', public.process_recurring_all(date '2026-10-28') = 0);
 reset role;
-select pg_temp.check('balance reflects exactly three charges', (select current_balance = 700 from public.accounts where id = 'cccccccc-0000-0000-0000-00000000000c'));
+select pg_temp.check('exactly three charges were created (the balance is worked out by the app, not stored)', (select count(*) = 3 from public.transactions where account_id = 'cccccccc-0000-0000-0000-00000000000c'));
 select pg_temp.check('rule moved to next month', (select next_run_date = date '2026-11-15' from public.recurring_transactions where description = 'qa rent'));
 
 -- ---- privileges on every new function -------------------------------------
