@@ -28,7 +28,6 @@ export async function saveAccount(rawId: unknown, input: unknown): Promise<Actio
     name: v.name,
     type: v.type,
     provider: v.type === "mobile_wallet" || v.type === "bank" ? v.provider : null,
-    opening_balance: null,
     opening_balance_enc: sealAmount("accounts", "opening_balance_enc", rowId, user.id, v.openingBalance),
     color: v.color,
     icon: v.icon,

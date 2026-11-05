@@ -27,7 +27,6 @@ export async function runRecurringForUser(supabase: SupabaseClient<Database>, us
         user_id: userId,
         account_id: rule.account_id,
         type: rule.type,
-        amount: null,
         amount_enc: encryptAmount(paisa, amountAad("transactions", "amount_enc", id, userId), key),
         category_id: rule.category_id,
         description: rule.description,

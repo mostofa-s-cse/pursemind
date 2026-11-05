@@ -25,10 +25,10 @@ select pg_temp.check('audit_log, admin_audit_log and jobs are read-only for auth
 
 -- data ----------------------------------------------------------------------
 insert into auth.users (id, email) values ('aaaaaaaa-0000-0000-0000-0000000000a1', 'rls-a@test.local'), ('bbbbbbbb-0000-0000-0000-0000000000b1', 'rls-b@test.local');
-insert into public.accounts (id, user_id, name, type, opening_balance) values
-  ('a0000000-0000-0000-0000-0000000000a1', 'aaaaaaaa-0000-0000-0000-0000000000a1', 'A wallet', 'cash', 100),
-  ('b0000000-0000-0000-0000-0000000000b1', 'bbbbbbbb-0000-0000-0000-0000000000b1', 'B wallet', 'cash', 200);
-insert into public.transactions (user_id, account_id, type, amount) values ('aaaaaaaa-0000-0000-0000-0000000000a1', 'a0000000-0000-0000-0000-0000000000a1', 'expense', 10);
+insert into public.accounts (id, user_id, name, type, opening_balance_enc) values
+  ('a0000000-0000-0000-0000-0000000000a1', 'aaaaaaaa-0000-0000-0000-0000000000a1', 'A wallet', 'cash', 'v1.x.y.z'),
+  ('b0000000-0000-0000-0000-0000000000b1', 'bbbbbbbb-0000-0000-0000-0000000000b1', 'B wallet', 'cash', 'v1.x.y.z');
+insert into public.transactions (user_id, account_id, type, amount_enc) values ('aaaaaaaa-0000-0000-0000-0000000000a1', 'a0000000-0000-0000-0000-0000000000a1', 'expense', 'v1.x.y.z');
 insert into public.savings_goals (id, user_id, name, target_amount) values ('a1000000-0000-0000-0000-0000000000a1', 'aaaaaaaa-0000-0000-0000-0000000000a1', 'G', 500);
 insert into public.goal_contributions (user_id, goal_id, amount, kind) values ('aaaaaaaa-0000-0000-0000-0000000000a1', 'a1000000-0000-0000-0000-0000000000a1', 50, 'deposit');
 insert into public.debts (id, user_id, person_name, direction, principal) values ('a2000000-0000-0000-0000-0000000000a1', 'aaaaaaaa-0000-0000-0000-0000000000a1', 'P', 'lent', 100);
@@ -71,12 +71,12 @@ select pg_temp.check('user B cannot read A''s profile', (select count(*) = 0 fro
 select pg_temp.check('user B still sees their own account', (select count(*) = 1 from public.accounts));
 
 do $$ begin
-  insert into public.accounts (user_id, name, type, opening_balance) values ('aaaaaaaa-0000-0000-0000-0000000000a1', 'planted', 'cash', 0);
+  insert into public.accounts (user_id, name, type, opening_balance_enc) values ('aaaaaaaa-0000-0000-0000-0000000000a1', 'planted', 'cash', 'v1.x.y.z');
   perform pg_temp.check('user B cannot create an account as user A', false);
 exception when others then perform pg_temp.check('user B cannot create an account as user A', true); end $$;
 
 do $$ begin
-  insert into public.transactions (user_id, account_id, type, amount) values ('bbbbbbbb-0000-0000-0000-0000000000b1', 'a0000000-0000-0000-0000-0000000000a1', 'income', 999);
+  insert into public.transactions (user_id, account_id, type, amount_enc) values ('bbbbbbbb-0000-0000-0000-0000000000b1', 'a0000000-0000-0000-0000-0000000000a1', 'income', 'v1.x.y.z');
   perform pg_temp.check('user B cannot book a transaction onto user A''s account', false);
 exception when others then perform pg_temp.check('user B cannot book a transaction onto user A''s account', true); end $$;
 

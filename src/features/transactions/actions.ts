@@ -32,7 +32,6 @@ export async function saveTransaction(rawId: unknown, input: unknown): Promise<A
   const row = {
     account_id: v.accountId,
     type: v.type,
-    amount: null,
     amount_enc: sealAmount("transactions", "amount_enc", rowId, user.id, v.amount),
     is_outflow: v.type === "adjustment" ? v.isOutflow : false,
     category_id: v.type === "adjustment" ? null : v.categoryId,

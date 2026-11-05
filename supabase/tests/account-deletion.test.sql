@@ -7,14 +7,14 @@ grant all on results to public;
 create or replace function pg_temp.check(name text, ok boolean) returns void language sql as $$ insert into results values (name, coalesce(ok, false)) $$;
 
 insert into auth.users (id, email) values ('dddddddd-0000-0000-0000-00000000000d', 'del@test.local'), ('eeeeeeee-0000-0000-0000-00000000000e', 'keep@test.local');
-insert into public.accounts (id, user_id, name, type, opening_balance) values
-  ('d0000000-0000-0000-0000-000000000001', 'dddddddd-0000-0000-0000-00000000000d', 'A', 'bank', 1000),
-  ('d0000000-0000-0000-0000-000000000002', 'dddddddd-0000-0000-0000-00000000000d', 'B', 'cash', 50),
-  ('e0000000-0000-0000-0000-000000000001', 'eeeeeeee-0000-0000-0000-00000000000e', 'Keep', 'bank', 700);
-insert into public.transactions (user_id, account_id, type, amount) values
-  ('dddddddd-0000-0000-0000-00000000000d', 'd0000000-0000-0000-0000-000000000001', 'expense', 10),
-  ('dddddddd-0000-0000-0000-00000000000d', 'd0000000-0000-0000-0000-000000000001', 'income', 99),
-  ('eeeeeeee-0000-0000-0000-00000000000e', 'e0000000-0000-0000-0000-000000000001', 'expense', 5);
+insert into public.accounts (id, user_id, name, type, opening_balance_enc) values
+  ('d0000000-0000-0000-0000-000000000001', 'dddddddd-0000-0000-0000-00000000000d', 'A', 'bank', 'v1.a.a.a'),
+  ('d0000000-0000-0000-0000-000000000002', 'dddddddd-0000-0000-0000-00000000000d', 'B', 'cash', 'v1.b.b.b'),
+  ('e0000000-0000-0000-0000-000000000001', 'eeeeeeee-0000-0000-0000-00000000000e', 'Keep', 'bank', 'v1.keep.k.k');
+insert into public.transactions (user_id, account_id, type, amount_enc) values
+  ('dddddddd-0000-0000-0000-00000000000d', 'd0000000-0000-0000-0000-000000000001', 'expense', 'v1.t.1.1'),
+  ('dddddddd-0000-0000-0000-00000000000d', 'd0000000-0000-0000-0000-000000000001', 'income', 'v1.t.2.2'),
+  ('eeeeeeee-0000-0000-0000-00000000000e', 'e0000000-0000-0000-0000-000000000001', 'expense', 'v1.t.3.3');
 select public.write_audit('login') from (select set_config('request.jwt.claim.sub', 'dddddddd-0000-0000-0000-00000000000d', true)) s;
 insert into public.savings_goals (id, user_id, name, target_amount) values ('d1000000-0000-0000-0000-000000000001', 'dddddddd-0000-0000-0000-00000000000d', 'G', 500);
 insert into public.goal_contributions (user_id, goal_id, amount, kind) values ('dddddddd-0000-0000-0000-00000000000d', 'd1000000-0000-0000-0000-000000000001', 100, 'deposit');
@@ -29,7 +29,7 @@ reset role;
 select pg_temp.check('user is gone', (select count(*) = 0 from auth.users where id = 'dddddddd-0000-0000-0000-00000000000d'));
 select pg_temp.check('profile, accounts, transactions are gone', (select (select count(*) from public.profiles where id = 'dddddddd-0000-0000-0000-00000000000d') + (select count(*) from public.accounts where user_id = 'dddddddd-0000-0000-0000-00000000000d') + (select count(*) from public.transactions where user_id = 'dddddddd-0000-0000-0000-00000000000d') = 0));
 select pg_temp.check('goals, contributions, debts, jobs, audit trail are gone', (select (select count(*) from public.savings_goals where user_id = 'dddddddd-0000-0000-0000-00000000000d') + (select count(*) from public.goal_contributions where user_id = 'dddddddd-0000-0000-0000-00000000000d') + (select count(*) from public.debts where user_id = 'dddddddd-0000-0000-0000-00000000000d') + (select count(*) from public.jobs where user_id = 'dddddddd-0000-0000-0000-00000000000d') + (select count(*) from public.audit_log where user_id = 'dddddddd-0000-0000-0000-00000000000d') = 0));
-select pg_temp.check('another user''s data and transactions are untouched', (select count(*) = 1 and bool_and(opening_balance = 700) from public.accounts where user_id = 'eeeeeeee-0000-0000-0000-00000000000e') and (select count(*) = 1 from public.transactions where user_id = 'eeeeeeee-0000-0000-0000-00000000000e'));
+select pg_temp.check('another user''s data and transactions are untouched', (select count(*) = 1 and bool_and(opening_balance_enc = 'v1.keep.k.k') from public.accounts where user_id = 'eeeeeeee-0000-0000-0000-00000000000e') and (select count(*) = 1 from public.transactions where user_id = 'eeeeeeee-0000-0000-0000-00000000000e'));
 select pg_temp.check('the other user still has their transaction', (select count(*) = 1 from public.transactions where user_id = 'eeeeeeee-0000-0000-0000-00000000000e'));
 
 select case when ok then 'PASS' else 'FAIL' end as result, name from results order by ok, name;

@@ -28,7 +28,7 @@ export async function getExportRows(range: DateRange, limit = 20000): Promise<Ex
     await allRows((from, to) =>
       supabase
         .from("transactions")
-        .select("id,user_id,transaction_date,type,is_outflow,amount,amount_enc,description,notes,account:accounts!transactions_account_id_user_id_fkey(name),category:categories!transactions_category_id_user_id_fkey(name)")
+        .select("id,user_id,transaction_date,type,is_outflow,amount_enc,description,notes,account:accounts!transactions_account_id_user_id_fkey(name),category:categories!transactions_category_id_user_id_fkey(name)")
         .gte("transaction_date", range.from)
         .lte("transaction_date", range.to)
         .order("transaction_date", { ascending: true })

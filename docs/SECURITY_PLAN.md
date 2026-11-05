@@ -17,6 +17,7 @@ Update the checkboxes as pieces ship and mirror the summary in `docs/PROJECT_STA
 - Users can export, back up and delete their account themselves.
 - `pnpm audit --prod --audit-level=high` runs in CI.
 - Receipt and transient storage buckets restrict size and file types.
+- Money amounts of transactions, transfers, recurring rules and account opening balances are AES-GCM ciphertext in the database (key `DATA_ENCRYPTION_KEY`, server and worker only). See `docs/PROJECT_STATUS.md`, "Encrypted money amounts, phase 1". Left: budgets, goals, debts (phase 2), key backup and rotation procedure, and a decision on whether the downloaded backup file should be encrypted.
 
 ## Tasks
 

@@ -125,15 +125,15 @@ exception when sqlstate 'P0001' then perform pg_temp.check('deep backlog sheds n
 -- ---- recurring batch ------------------------------------------------------
 reset role;
 delete from public.jobs;
-insert into public.accounts (id, user_id, name, type, opening_balance) values ('cccccccc-0000-0000-0000-00000000000c', 'aaaaaaaa-0000-0000-0000-00000000000a', 'QA', 'bank', 1000);
-insert into public.recurring_transactions (user_id, account_id, type, amount, description, frequency, start_date, next_run_date)
-values ('aaaaaaaa-0000-0000-0000-00000000000a', 'cccccccc-0000-0000-0000-00000000000c', 'expense', 100, 'qa rent', 'monthly', date '2026-08-15', date '2026-08-15');
+insert into public.accounts (id, user_id, name, type, opening_balance_enc) values ('cccccccc-0000-0000-0000-00000000000c', 'aaaaaaaa-0000-0000-0000-00000000000a', 'QA', 'bank', 'v1.x.y.z');
+insert into public.recurring_transactions (user_id, account_id, type, amount_enc, description, frequency, start_date, next_run_date)
+values ('aaaaaaaa-0000-0000-0000-00000000000a', 'cccccccc-0000-0000-0000-00000000000c', 'expense', 'v1.x.y.z', 'qa rent', 'monthly', date '2026-08-15', date '2026-08-15');
 set local role service_role;
-select pg_temp.check('batch creates every due occurrence (Aug, Sep, Oct)', public.process_recurring_all(date '2026-10-28') = 3);
-select pg_temp.check('running the batch again creates nothing (idempotent)', public.process_recurring_all(date '2026-10-28') = 0);
+select pg_temp.check('the worker is told which users have something due (ids only), and only when it is due',
+  (select count(*) = 1 from public.recurring_due_users(date '2026-10-28') u where u = 'aaaaaaaa-0000-0000-0000-00000000000a')
+  and (select count(*) = 0 from public.recurring_due_users(date '2026-08-14') u where u = 'aaaaaaaa-0000-0000-0000-00000000000a'));
 reset role;
-select pg_temp.check('exactly three charges were created (the balance is worked out by the app, not stored)', (select count(*) = 3 from public.transactions where account_id = 'cccccccc-0000-0000-0000-00000000000c'));
-select pg_temp.check('rule moved to next month', (select next_run_date = date '2026-11-15' from public.recurring_transactions where description = 'qa rent'));
+-- posting the occurrences themselves (and the encryption) is TypeScript now: src/lib/recurring/*.test.ts
 
 -- ---- privileges on every new function -------------------------------------
 -- public_settings() and signup_check() are meant for the signed-out web app and return nothing secret (see admin-settings.test.sql)

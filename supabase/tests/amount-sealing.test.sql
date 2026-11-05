@@ -23,10 +23,10 @@ select public.restore_backup(jsonb_build_object('app', 'pursemind', 'version', 1
   'transfers', jsonb_build_array(jsonb_build_object('id', '7d000000-0000-0000-0000-0000000000f1', 'from_account_id', '7d000000-0000-0000-0000-0000000000a1', 'to_account_id', '7d000000-0000-0000-0000-0000000000a2', 'amount', 50, 'fee', 1.25, 'transfer_date', '2026-10-01')),
   'transactions', jsonb_build_array(jsonb_build_object('account_id', '7d000000-0000-0000-0000-0000000000a1', 'type', 'income', 'amount', 12.34, 'transaction_date', '2026-10-02'))));
 
-select pg_temp.check('a restore writes markers in paisa, never a plaintext amount',
-  (select bool_and(amount_enc like 'plain:%' and amount is null) from public.transactions)
-  and (select opening_balance_enc = 'plain:100050' and opening_balance is null from public.accounts where name = 'A')
-  and (select amount_enc = 'plain:5000' and fee_enc = 'plain:125' and amount is null and fee is null from public.transfers)
+select pg_temp.check('a restore writes markers in paisa',
+  (select bool_and(amount_enc like 'plain:%') from public.transactions)
+  and (select opening_balance_enc = 'plain:100050' from public.accounts where name = 'A')
+  and (select amount_enc = 'plain:5000' and fee_enc = 'plain:125' from public.transfers)
   and (select amount_enc = 'plain:1234' from public.transactions where type = 'income'));
 
 insert into counts select 'seal_amounts swaps a marker for ciphertext', public.seal_amounts('transactions', (select jsonb_agg(jsonb_build_object('id', id, 'enc', 'v1.sealed.x.y')) from public.transactions where type = 'income'));

@@ -31,7 +31,6 @@ export async function saveRecurring(rawId: unknown, input: unknown): Promise<Act
     type: v.type,
     account_id: v.accountId,
     category_id: v.categoryId,
-    amount: null,
     amount_enc: sealAmount("recurring_transactions", "amount_enc", rowId, user.id, v.amount),
     description: v.description,
     frequency: v.frequency,

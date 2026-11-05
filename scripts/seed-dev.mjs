@@ -42,4 +42,7 @@ execFileSync("docker", ["exec", "-i", "supabase_db_hisabai", "psql", "-U", "post
   input: readFileSync(new URL("./seed-dev.sql", import.meta.url)),
   stdio: ["pipe", "inherit", "inherit"],
 });
-console.log("demo data loaded.");
+console.log("demo data loaded; encrypting the amounts...");
+// The SQL above leaves 'plain:<paisa>' markers (Postgres has no key); the backfill replaces each with ciphertext.
+execFileSync("pnpm", ["encrypt:backfill"], { stdio: "inherit" });
+console.log("done.");

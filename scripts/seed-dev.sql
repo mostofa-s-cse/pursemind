@@ -1,6 +1,10 @@
 -- Local demo data for the users created by scripts/seed-dev.mjs. Run by `pnpm seed:dev` (local database only).
 -- Idempotent per user: a user who already has accounts is skipped, so it never doubles up on a re-run.
--- Balances, goal totals and debt totals are kept right by the same triggers the app relies on.
+-- Amounts of accounts, transactions, transfers and recurring rules are written as 'plain:<paisa>' markers (Postgres has
+-- no encryption key); seed-dev.mjs then runs the backfill, which turns every marker into real ciphertext. Goal and debt
+-- totals are kept right by the same triggers the app relies on.
+
+create or replace function pg_temp.m(rupees numeric) returns text language sql immutable as $$ select 'plain:' || round(rupees * 100)::bigint $$;
 
 create or replace function pg_temp.seed_user(p_email text, p_scale numeric)
 returns void
@@ -20,38 +24,38 @@ begin
   if u is null then raise notice 'skip %: no such user', p_email; return; end if;
   if exists (select 1 from public.accounts where user_id = u) then raise notice 'skip %: already has data', p_email; return; end if;
 
-  insert into public.accounts (user_id, name, type, provider, opening_balance, color, icon) values
-    (u, 'Cash wallet', 'cash', null, 110000 * p_scale, '#f59e0b', 'wallet') returning id into a_cash;
-  insert into public.accounts (user_id, name, type, provider, opening_balance, account_last4, color, icon) values
-    (u, 'BRAC Bank', 'bank', null, 85000 * p_scale, '4821', '#0ea5e9', 'landmark') returning id into a_bank;
-  insert into public.accounts (user_id, name, type, provider, opening_balance, color, icon) values
-    (u, 'bKash', 'mobile_wallet', 'bkash', 110000 * p_scale, '#ec4899', 'smartphone') returning id into a_bkash;
-  insert into public.accounts (user_id, name, type, provider, opening_balance, color, icon) values
-    (u, 'DPS savings', 'savings', null, 120000 * p_scale, '#10b981', 'piggy-bank') returning id into a_save;
+  insert into public.accounts (user_id, name, type, provider, opening_balance_enc, color, icon) values
+    (u, 'Cash wallet', 'cash', null, pg_temp.m(110000 * p_scale), '#f59e0b', 'wallet') returning id into a_cash;
+  insert into public.accounts (user_id, name, type, provider, opening_balance_enc, account_last4, color, icon) values
+    (u, 'BRAC Bank', 'bank', null, pg_temp.m(85000 * p_scale), '4821', '#0ea5e9', 'landmark') returning id into a_bank;
+  insert into public.accounts (user_id, name, type, provider, opening_balance_enc, color, icon) values
+    (u, 'bKash', 'mobile_wallet', 'bkash', pg_temp.m(110000 * p_scale), '#ec4899', 'smartphone') returning id into a_bkash;
+  insert into public.accounts (user_id, name, type, provider, opening_balance_enc, color, icon) values
+    (u, 'DPS savings', 'savings', null, pg_temp.m(120000 * p_scale), '#10b981', 'piggy-bank') returning id into a_save;
 
   -- Recurring items (the app turns these into real transactions on their dates).
-  insert into public.recurring_transactions (user_id, account_id, category_id, type, amount, description, frequency, start_date, next_run_date)
-    values (u, a_bank, (select id from public.categories where user_id = u and slug = 'rent'), 'expense', 18000 * p_scale, 'House rent', 'monthly',
+  insert into public.recurring_transactions (user_id, account_id, category_id, type, amount_enc, description, frequency, start_date, next_run_date)
+    values (u, a_bank, (select id from public.categories where user_id = u and slug = 'rent'), 'expense', pg_temp.m(18000 * p_scale), 'House rent', 'monthly',
             date_trunc('month', current_date)::date, (date_trunc('month', current_date) + interval '1 month')::date) returning id into r_rent;
-  insert into public.recurring_transactions (user_id, account_id, category_id, type, amount, description, frequency, start_date, next_run_date)
-    values (u, a_bkash, (select id from public.categories where user_id = u and slug = 'internet'), 'expense', 1200 * p_scale, 'Home internet', 'monthly',
+  insert into public.recurring_transactions (user_id, account_id, category_id, type, amount_enc, description, frequency, start_date, next_run_date)
+    values (u, a_bkash, (select id from public.categories where user_id = u and slug = 'internet'), 'expense', pg_temp.m(1200 * p_scale), 'Home internet', 'monthly',
             (date_trunc('month', current_date) + interval '9 days')::date, (date_trunc('month', current_date) + interval '1 month 9 days')::date) returning id into r_net;
-  insert into public.recurring_transactions (user_id, account_id, category_id, type, amount, description, frequency, start_date, next_run_date)
-    values (u, a_bank, (select id from public.categories where user_id = u and slug = 'salary'), 'income', 75000 * p_scale, 'Monthly salary', 'monthly',
+  insert into public.recurring_transactions (user_id, account_id, category_id, type, amount_enc, description, frequency, start_date, next_run_date)
+    values (u, a_bank, (select id from public.categories where user_id = u and slug = 'salary'), 'income', pg_temp.m(75000 * p_scale), 'Monthly salary', 'monthly',
             date_trunc('month', current_date)::date, (date_trunc('month', current_date) + interval '1 month')::date) returning id into r_salary;
 
   -- Four months of history: salary, rent and bills each month, plus everyday spending spread over the days.
   for m in 0..3 loop
     d := (date_trunc('month', current_date) - make_interval(months => m))::date;
 
-    insert into public.transactions (user_id, account_id, type, amount, category_id, description, transaction_date, recurring_id) values
-      (u, a_bank, 'income', 75000 * p_scale, (select id from public.categories where user_id = u and slug = 'salary'), 'Monthly salary', d + 1, r_salary),
-      (u, a_bank, 'expense', 18000 * p_scale, (select id from public.categories where user_id = u and slug = 'rent'), 'House rent', d + 2, r_rent),
-      (u, a_bkash, 'expense', 1200 * p_scale, (select id from public.categories where user_id = u and slug = 'internet'), 'Home internet', d + 9, r_net),
-      (u, a_bkash, 'expense', (1400 + 300 * m) * p_scale, (select id from public.categories where user_id = u and slug = 'electricity'), 'DESCO prepaid', d + 11, null);
+    insert into public.transactions (user_id, account_id, type, amount_enc, category_id, description, transaction_date, recurring_id) values
+      (u, a_bank, 'income', pg_temp.m(75000 * p_scale), (select id from public.categories where user_id = u and slug = 'salary'), 'Monthly salary', d + 1, r_salary),
+      (u, a_bank, 'expense', pg_temp.m(18000 * p_scale), (select id from public.categories where user_id = u and slug = 'rent'), 'House rent', d + 2, r_rent),
+      (u, a_bkash, 'expense', pg_temp.m(1200 * p_scale), (select id from public.categories where user_id = u and slug = 'internet'), 'Home internet', d + 9, r_net),
+      (u, a_bkash, 'expense', pg_temp.m((1400 + 300 * m) * p_scale), (select id from public.categories where user_id = u and slug = 'electricity'), 'DESCO prepaid', d + 11, null);
     if m % 2 = 0 then
-      insert into public.transactions (user_id, account_id, type, amount, category_id, description, transaction_date)
-        values (u, a_bkash, 'income', (12000 + 2500 * m) * p_scale, (select id from public.categories where user_id = u and slug = 'freelancing'), 'Upwork payout', d + 15);
+      insert into public.transactions (user_id, account_id, type, amount_enc, category_id, description, transaction_date)
+        values (u, a_bkash, 'income', pg_temp.m((12000 + 2500 * m) * p_scale), (select id from public.categories where user_id = u and slug = 'freelancing'), 'Upwork payout', d + 15);
     end if;
 
     for c in
@@ -72,21 +76,21 @@ begin
       -- "every" N days within the month, never in the future.
       for i in 0..(28 / c.every) loop
         exit when d + c.every * i + 1 > current_date or c.every * i > 27;
-        insert into public.transactions (user_id, account_id, type, amount, category_id, description, transaction_date)
-          values (u, c.acct, 'expense', round((c.amt * p_scale * (0.75 + ((i * 37 + m * 11) % 50) / 100.0))::numeric, 0),
+        insert into public.transactions (user_id, account_id, type, amount_enc, category_id, description, transaction_date)
+          values (u, c.acct, 'expense', pg_temp.m(round((c.amt * p_scale * (0.75 + ((i * 37 + m * 11) % 50) / 100.0))::numeric, 0)),
                   (select id from public.categories where user_id = u and slug = c.slug), c.descr, d + c.every * i + 1);
       end loop;
     end loop;
   end loop;
 
   -- A transfer between own accounts (bank to bKash, with a fee).
-  insert into public.transfers (user_id, from_account_id, to_account_id, amount, fee, transfer_date, description)
-    values (u, a_bank, a_bkash, 5000 * p_scale, 18.5, current_date - 6, 'Top up bKash') returning id into t;
-  insert into public.transactions (user_id, account_id, type, amount, is_outflow, description, transaction_date, transfer_id) values
-    (u, a_bank, 'transfer', 5000 * p_scale, true, 'Top up bKash', current_date - 6, t),
-    (u, a_bkash, 'transfer', 5000 * p_scale, false, 'Top up bKash', current_date - 6, t);
-  insert into public.transactions (user_id, account_id, type, amount, category_id, description, transaction_date, transfer_id)
-    values (u, a_bank, 'expense', 18.5, (select id from public.categories where user_id = u and slug = 'transfer-fees'), 'Transfer fee', current_date - 6, t);
+  insert into public.transfers (user_id, from_account_id, to_account_id, amount_enc, fee_enc, transfer_date, description)
+    values (u, a_bank, a_bkash, pg_temp.m(5000 * p_scale), pg_temp.m(18.5), current_date - 6, 'Top up bKash') returning id into t;
+  insert into public.transactions (user_id, account_id, type, amount_enc, is_outflow, description, transaction_date, transfer_id) values
+    (u, a_bank, 'transfer', pg_temp.m(5000 * p_scale), true, 'Top up bKash', current_date - 6, t),
+    (u, a_bkash, 'transfer', pg_temp.m(5000 * p_scale), false, 'Top up bKash', current_date - 6, t);
+  insert into public.transactions (user_id, account_id, type, amount_enc, category_id, description, transaction_date, transfer_id)
+    values (u, a_bank, 'expense', pg_temp.m(18.5), (select id from public.categories where user_id = u and slug = 'transfer-fees'), 'Transfer fee', current_date - 6, t);
 
   -- Budgets for this month (some over, some under) and last month.
   for c in select * from (values ('groceries', 12000), ('food', 4000), ('transport', 3000), ('shopping', 2500), ('entertainment', 1500)) as v(slug, amt) loop

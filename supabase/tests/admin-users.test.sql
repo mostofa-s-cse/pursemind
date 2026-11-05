@@ -22,8 +22,8 @@ insert into auth.users (id, email) values
 update public.profiles set role = 'admin' where id in ('a0000000-0000-0000-0000-00000000ad01', 'a0000000-0000-0000-0000-00000000ad02');
 update public.profiles set role = 'support' where id = '50000000-0000-0000-0000-000000000501';
 update public.profiles set full_name = 'Alice' where id = '11000000-0000-0000-0000-000000000001';
-insert into public.accounts (id, user_id, name, type, opening_balance) values ('b0000000-0000-0000-0000-0000000000b1', '22000000-0000-0000-0000-000000000002', 'Bob wallet', 'cash', 900);
-insert into public.transactions (user_id, account_id, type, amount, notes) values ('22000000-0000-0000-0000-000000000002', 'b0000000-0000-0000-0000-0000000000b1', 'expense', 10, 'private note');
+insert into public.accounts (id, user_id, name, type, opening_balance_enc) values ('b0000000-0000-0000-0000-0000000000b1', '22000000-0000-0000-0000-000000000002', 'Bob wallet', 'cash', 'v1.x.y.z');
+insert into public.transactions (user_id, account_id, type, amount_enc, notes) values ('22000000-0000-0000-0000-000000000002', 'b0000000-0000-0000-0000-0000000000b1', 'expense', 'v1.x.y.z', 'private note');
 insert into auth.sessions (id, user_id) values (gen_random_uuid(), '22000000-0000-0000-0000-000000000002'), (gen_random_uuid(), '22000000-0000-0000-0000-000000000002');
 insert into public.audit_log (user_id, event, ip) values ('22000000-0000-0000-0000-000000000002', 'login', '198.51.100.7');
 

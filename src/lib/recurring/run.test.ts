@@ -40,10 +40,10 @@ describe("runRecurringForUser", () => {
     const n = await runRecurringForUser(client, U, "2026-10-28", key);
     assert.equal(n, 3);
     const up = calls.find((c) => c.op === "upsert")!;
-    const rows = up.payload as { id: string; amount_enc: string; amount: unknown; transaction_date: string; recurring_id: string }[];
+    const rows = up.payload as { id: string; amount_enc: string; transaction_date: string; recurring_id: string }[];
     assert.deepEqual(rows.map((r) => r.transaction_date), ["2026-08-15", "2026-09-15", "2026-10-15"]);
     for (const r of rows) {
-      assert.equal(r.amount, null);
+      assert.equal("amount" in r, false);
       assert.equal(r.recurring_id, "r1");
       assert.equal(decryptAmount(r.amount_enc, amountAad("transactions", "amount_enc", r.id, U), key), 100000);
     }

@@ -1,5 +1,5 @@
--- Encrypted amount columns (migration 027): a row can carry only ciphertext, nothing in the database adds amounts
--- up any more, and a row with no amount at all is refused. Rolled back at the end.
+-- Encrypted amount columns (migrations 027 and 030): money is stored only as ciphertext, no plaintext money column is
+-- left, nothing in the database adds amounts up, and a row with no amount at all is refused. Rolled back at the end.
 -- docker exec -i supabase_db_hisabai psql -U postgres -v ON_ERROR_STOP=1 -q < supabase/tests/amount-columns.test.sql
 begin;
 create temp table results (name text, ok boolean);
@@ -16,14 +16,20 @@ select pg_temp.as_user('7e000000-0000-0000-0000-000000000001');
 
 insert into public.accounts (id, user_id, name, type, opening_balance_enc)
 values ('7e000000-0000-0000-0000-0000000000a1', '7e000000-0000-0000-0000-000000000001', 'Enc', 'cash', 'v1.x.y.z');
-select pg_temp.check('an account can be created with only an encrypted opening balance',
-  (select opening_balance is null and opening_balance_enc = 'v1.x.y.z' from public.accounts where name = 'Enc'));
+select pg_temp.check('an account is created with an encrypted opening balance',
+  (select opening_balance_enc = 'v1.x.y.z' from public.accounts where name = 'Enc'));
+select pg_temp.check('no plaintext money column is left in the four tables',
+  (select count(*) = 0 from information_schema.columns
+    where table_schema = 'public' and (table_name, column_name) in
+      (('transactions', 'amount'), ('transactions', 'signed_amount'), ('transfers', 'amount'), ('transfers', 'fee'),
+       ('recurring_transactions', 'amount'), ('accounts', 'opening_balance'), ('accounts', 'current_balance'))));
+select pg_temp.check('the SQL that added up or copied amounts is gone',
+  (select count(*) = 0 from pg_proc where pronamespace = 'public'::regnamespace and proname in
+    ('category_totals', 'cashflow', 'account_totals', 'account_balance_history', 'net_worth_by_month', 'create_transfer', 'process_recurring', 'process_recurring_for', 'process_recurring_all')));
 
 select pg_temp.check('a transaction can carry only ciphertext',
   not pg_temp.denied($$insert into public.transactions (user_id, account_id, type, amount_enc)
     values ('7e000000-0000-0000-0000-000000000001', '7e000000-0000-0000-0000-0000000000a1', 'income', 'v1.a.b.c')$$));
-select pg_temp.check('inserting it does not move any stored balance (the balance trigger is gone)',
-  (select current_balance is null from public.accounts where name = 'Enc'));
 select pg_temp.check('a transaction with no amount at all is refused',
   pg_temp.denied($$insert into public.transactions (user_id, account_id, type)
     values ('7e000000-0000-0000-0000-000000000001', '7e000000-0000-0000-0000-0000000000a1', 'income')$$));
