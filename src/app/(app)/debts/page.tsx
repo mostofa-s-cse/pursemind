@@ -33,7 +33,7 @@ export default async function DebtsPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title={t("debts.title")} description={t("debts.subtitle")} actions={<DebtFormButton />} />
+      <PageHeader title={t("debts.title")} description={t("debts.subtitle")} actions={<DebtFormButton accounts={accounts} />} />
 
       <div className="grid gap-3 @xl/main:grid-cols-2 sm:gap-4">
         <div className="rounded-2xl border bg-card p-4 sm:p-5">
@@ -47,7 +47,7 @@ export default async function DebtsPage() {
       </div>
 
       {list.length === 0 ? (
-        <EmptyState icon={<HandCoinsIcon />} title={t("debts.empty")} description={t("debts.emptyHint")} action={<DebtFormButton />} />
+        <EmptyState icon={<HandCoinsIcon />} title={t("debts.empty")} description={t("debts.emptyHint")} action={<DebtFormButton accounts={accounts} />} />
       ) : (
         <ul className="grid gap-4 @2xl/main:grid-cols-2">
           {list.map((d) => {

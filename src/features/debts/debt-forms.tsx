@@ -2,7 +2,7 @@
 
 import { guard } from "@/lib/net/guard";
 import { useState, useTransition } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { useT } from "next-i18next/client";
@@ -18,7 +18,7 @@ import { recordPayment, saveDebt } from "./actions";
 import { debtSchema, paymentSchema, type DebtFormInput, type DebtValues, type PaymentFormInput, type PaymentValues } from "./schemas";
 import { FormSelect, FormDate } from "@/components/shared/form-controls";
 
-export function DebtFormButton({ debt, edit }: { debt?: Debt; edit?: boolean }) {
+export function DebtFormButton({ debt, edit, accounts = [] }: { debt?: Debt; edit?: boolean; accounts?: Account[] }) {
   const { t } = useT("finance");
   const [open, setOpen] = useState(false);
   return (
@@ -28,14 +28,14 @@ export function DebtFormButton({ debt, edit }: { debt?: Debt; edit?: boolean }) 
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-md">
-          {open && <DebtForm debt={debt} onDone={() => setOpen(false)} />}
+          {open && <DebtForm debt={debt} accounts={accounts} onDone={() => setOpen(false)} />}
         </DialogContent>
       </Dialog>
     </>
   );
 }
 
-function DebtForm({ debt, onDone }: { debt?: Debt; onDone: () => void }) {
+function DebtForm({ debt, accounts, onDone }: { debt?: Debt; accounts: Account[]; onDone: () => void }) {
   const { t } = useT("finance");
   const { t: tc } = useT("common");
   const [pending, startTransition] = useTransition();
@@ -47,9 +47,11 @@ function DebtForm({ debt, onDone }: { debt?: Debt; onDone: () => void }) {
       principal: debt ? String(debt.principal) : "",
       dueDate: debt?.due_date ?? "",
       notes: debt?.notes ?? "",
+      accountId: "",
     },
   });
   const { register, control, setError, getValues, handleSubmit, formState: { errors } } = form;
+  const direction = useWatch({ control, name: "direction" });
 
   const submit = () =>
     startTransition(async () => {
@@ -85,6 +87,14 @@ function DebtForm({ debt, onDone }: { debt?: Debt; onDone: () => void }) {
           <FormDate control={control} name="dueDate" id="debt-due" clearable />
         </Field>
       </div>
+      {!debt && (
+        <Field id="debt-account" label={t(direction === "borrowed" ? "debts.accountInto" : "debts.accountFrom")} hint={t("debts.accountNewHint")} optional>
+          <FormSelect control={control} name="accountId" id="debt-account">
+            <option value="">{t("debts.noAccount")}</option>
+            {accounts.map((a) => (<option key={a.id} value={a.id}>{a.name}</option>))}
+          </FormSelect>
+        </Field>
+      )}
       <Field id="debt-notes" label={t("transactions.notes")} optional>
         <Textarea id="debt-notes" rows={2} maxLength={500} {...register("notes")} />
       </Field>

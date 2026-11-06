@@ -5,6 +5,8 @@ import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/data/session";
 import { fieldErrors } from "@/lib/validation";
 import type { ActionResult } from "@/types/domain";
+import { sealAmount } from "@/lib/data/seal";
+import { today } from "@/lib/dates";
 import { debtSchema, paymentSchema } from "./schemas";
 
 const refresh = () => revalidatePath("/", "layout");
@@ -18,10 +20,34 @@ export async function saveDebt(rawId: unknown, input: unknown): Promise<ActionRe
   const v = parsed.data;
   const { supabase, user } = await requireUser();
   const row = { person_name: v.personName, direction: v.direction, principal: v.principal, due_date: v.dueDate, notes: v.notes };
-  const res = id
-    ? await supabase.from("debts").update(row).eq("id", id)
-    : await supabase.from("debts").insert({ ...row, user_id: user.id });
-  if (res.error) return { ok: false, error: "errors.generic" };
+  if (id) {
+    const { error } = await supabase.from("debts").update(row).eq("id", id);
+    if (error) return { ok: false, error: "errors.generic" };
+  } else {
+    const debtId = crypto.randomUUID();
+    const { error } = await supabase.from("debts").insert({ ...row, id: debtId, user_id: user.id });
+    if (error) return { ok: false, error: "errors.generic" };
+    // Lending takes money out of the account, borrowing puts it in. It moves cash but is not income or expense,
+    // so it is an adjustment (same as repayments).
+    if (v.accountId) {
+      const txId = crypto.randomUUID();
+      const { error: txError } = await supabase.from("transactions").insert({
+        id: txId,
+        user_id: user.id,
+        account_id: v.accountId,
+        type: "adjustment",
+        amount_enc: sealAmount("transactions", "amount_enc", txId, user.id, v.principal),
+        is_outflow: v.direction === "lent",
+        description: (v.direction === "lent" ? "Lent to " : "Borrowed from ") + v.personName,
+        transaction_date: today(),
+      });
+      if (txError) {
+        // Do not leave a debt that claims money moved when it did not.
+        await supabase.from("debts").delete().eq("id", debtId);
+        return { ok: false, error: "errors.generic" };
+      }
+    }
+  }
   refresh();
   return { ok: true };
 }

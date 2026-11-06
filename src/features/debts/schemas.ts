@@ -10,6 +10,8 @@ export const debtSchema = z.object({
     .optional()
     .transform((v) => (v ? v : null)),
   notes: optionalText(500),
+  // Only used when creating: the account the money leaves (lent) or enters (borrowed). Empty = no balance change.
+  accountId: optionalUuid,
 });
 
 export const paymentSchema = z.object({
