@@ -8,7 +8,6 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { PageHeader } from "@/components/shared/page-header";
 import { deleteDebt } from "@/features/debts/actions";
 import { DebtFormButton, PaymentButton } from "@/features/debts/debt-forms";
-import { listAccounts } from "@/lib/data/accounts";
 import { requireUser } from "@/lib/data/session";
 import { formatDate, today } from "@/lib/dates";
 import { percentOf, subMoney, sumMoney } from "@/lib/money";
@@ -21,10 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function DebtsPage() {
   const { t, lng } = await getT("finance");
   const { supabase } = await requireUser();
-  const [accounts, { data: debts }] = await Promise.all([
-    listAccounts(),
-    supabase.from("debts").select("*").order("is_settled").order("due_date", { ascending: true, nullsFirst: false }),
-  ]);
+  const { data: debts } = await supabase.from("debts").select("*").order("is_settled").order("due_date", { ascending: true, nullsFirst: false });
   const list = debts ?? [];
   const open = list.filter((d) => !d.is_settled);
   const remaining = (d: (typeof list)[number]) => subMoney(d.principal, d.paid_amount);
@@ -33,7 +29,7 @@ export default async function DebtsPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title={t("debts.title")} description={t("debts.subtitle")} actions={<DebtFormButton accounts={accounts} />} />
+      <PageHeader title={t("debts.title")} description={t("debts.subtitle")} actions={<DebtFormButton />} />
 
       <div className="grid gap-3 @xl/main:grid-cols-2 sm:gap-4">
         <div className="rounded-2xl border bg-card p-4 sm:p-5">
@@ -47,7 +43,7 @@ export default async function DebtsPage() {
       </div>
 
       {list.length === 0 ? (
-        <EmptyState icon={<HandCoinsIcon />} title={t("debts.empty")} description={t("debts.emptyHint")} action={<DebtFormButton accounts={accounts} />} />
+        <EmptyState icon={<HandCoinsIcon />} title={t("debts.empty")} description={t("debts.emptyHint")} action={<DebtFormButton />} />
       ) : (
         <ul className="grid gap-4 @2xl/main:grid-cols-2">
           {list.map((d) => {
@@ -88,7 +84,7 @@ export default async function DebtsPage() {
                   </p>
                 </div>
 
-                {!d.is_settled && <PaymentButton debt={d} accounts={accounts} />}
+                {!d.is_settled && <PaymentButton debt={d} />}
               </li>
             );
           })}

@@ -3,12 +3,21 @@
 import { idSchema, nullableIdSchema, receiptPathSchema } from "@/lib/schemas/common";
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/data/session";
+import { listAccountOptions, type AccountOption } from "@/lib/data/accounts";
+import { listCategories } from "@/lib/data/categories";
 import { fieldErrors } from "@/lib/validation";
-import type { ActionResult } from "@/types/domain";
+import type { ActionResult, Category } from "@/types/domain";
 import { sealAmount } from "@/lib/data/seal";
 import { transactionSchema } from "./schemas";
 
 const refresh = () => revalidatePath("/", "layout");
+
+/** What the add/edit dialog needs. Loaded when the dialog opens, so pages that never open it do not pay for these two queries. */
+export async function getTransactionFormOptions(): Promise<ActionResult<{ accounts: AccountOption[]; categories: Category[] }>> {
+  await requireUser();
+  const [accounts, categories] = await Promise.all([listAccountOptions(), listCategories()]);
+  return { ok: true, data: { accounts, categories } };
+}
 
 export async function saveTransaction(rawId: unknown, input: unknown): Promise<ActionResult<{ id: string }>> {
   const idResult = nullableIdSchema.safeParse(rawId);

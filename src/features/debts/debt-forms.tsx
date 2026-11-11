@@ -13,12 +13,13 @@ import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Field, MoneyInput } from "@/components/shared/form";
 import { today } from "@/lib/dates";
-import type { Account, Debt } from "@/types/domain";
+import type { Debt } from "@/types/domain";
+import { useAccountOptions } from "@/features/accounts/use-account-options";
 import { recordPayment, saveDebt } from "./actions";
 import { debtSchema, paymentSchema, type DebtFormInput, type DebtValues, type PaymentFormInput, type PaymentValues } from "./schemas";
 import { FormSelect, FormDate } from "@/components/shared/form-controls";
 
-export function DebtFormButton({ debt, edit, accounts = [] }: { debt?: Debt; edit?: boolean; accounts?: Account[] }) {
+export function DebtFormButton({ debt, edit }: { debt?: Debt; edit?: boolean }) {
   const { t } = useT("finance");
   const [open, setOpen] = useState(false);
   return (
@@ -28,15 +29,16 @@ export function DebtFormButton({ debt, edit, accounts = [] }: { debt?: Debt; edi
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-md">
-          {open && <DebtForm debt={debt} accounts={accounts} onDone={() => setOpen(false)} />}
+          {open && <DebtForm debt={debt} onDone={() => setOpen(false)} />}
         </DialogContent>
       </Dialog>
     </>
   );
 }
 
-function DebtForm({ debt, accounts, onDone }: { debt?: Debt; accounts: Account[]; onDone: () => void }) {
+function DebtForm({ debt, onDone }: { debt?: Debt; onDone: () => void }) {
   const { t } = useT("finance");
+  const accounts = useAccountOptions(!debt) ?? []; // fetched when the dialog opens; editing has no account field
   const { t: tc } = useT("common");
   const [pending, startTransition] = useTransition();
   const form = useForm<DebtFormInput, unknown, DebtValues>({
@@ -109,7 +111,7 @@ function DebtForm({ debt, accounts, onDone }: { debt?: Debt; accounts: Account[]
   );
 }
 
-export function PaymentButton({ debt, accounts }: { debt: Debt; accounts: Account[] }) {
+export function PaymentButton({ debt }: { debt: Debt }) {
   const { t } = useT("finance");
   const [open, setOpen] = useState(false);
   return (
@@ -120,15 +122,16 @@ export function PaymentButton({ debt, accounts }: { debt: Debt; accounts: Accoun
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="sm:max-w-md">
-          {open && <PaymentForm debt={debt} accounts={accounts} onDone={() => setOpen(false)} />}
+          {open && <PaymentForm debt={debt} onDone={() => setOpen(false)} />}
         </DialogContent>
       </Dialog>
     </>
   );
 }
 
-function PaymentForm({ debt, accounts, onDone }: { debt: Debt; accounts: Account[]; onDone: () => void }) {
+function PaymentForm({ debt, onDone }: { debt: Debt; onDone: () => void }) {
   const { t } = useT("finance");
+  const accounts = useAccountOptions() ?? []; // fetched when the dialog opens
   const { t: tc } = useT("common");
   const [pending, startTransition] = useTransition();
   const form = useForm<PaymentFormInput, unknown, PaymentValues>({

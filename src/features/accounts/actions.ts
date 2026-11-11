@@ -5,12 +5,19 @@ import { z } from "zod";
 import { booleanSchema, idSchema, nullableIdSchema } from "@/lib/schemas/common";
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/data/session";
+import { listAccountOptions, type AccountOption } from "@/lib/data/accounts";
 import { fieldErrors } from "@/lib/validation";
 import type { ActionResult } from "@/types/domain";
 import { sealAmount } from "@/lib/data/seal";
 import { accountSchema } from "./schemas";
 
 const refresh = () => revalidatePath("/", "layout");
+
+/** Id and name of the active accounts, for a dropdown inside a dialog. Called when the dialog opens, not with the page. */
+export async function getAccountOptions(): Promise<ActionResult<{ accounts: AccountOption[] }>> {
+  await requireUser();
+  return { ok: true, data: { accounts: await listAccountOptions() } };
+}
 
 export async function saveAccount(rawId: unknown, input: unknown): Promise<ActionResult<{ id: string }>> {
   const idResult = nullableIdSchema.safeParse(rawId);
