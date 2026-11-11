@@ -1155,8 +1155,10 @@ export type Database = {
         Args: {
           p_account?: string
           p_amount: number
+          p_amount_enc?: string
           p_date?: string
           p_debt: string
+          p_tx_id?: string
         }
         Returns: undefined
       }

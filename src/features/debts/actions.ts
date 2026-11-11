@@ -67,12 +67,15 @@ export async function recordPayment(input: unknown): Promise<ActionResult> {
   const parsed = paymentSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: "errors.generic", fieldErrors: fieldErrors(parsed.error) };
   const v = parsed.data;
-  const { supabase } = await requireUser();
+  const { supabase, user } = await requireUser();
+  // The repayment's transaction row needs its id before the insert, because the amount is sealed against it.
+  const txId = crypto.randomUUID();
   const { error } = await supabase.rpc("record_debt_payment", {
     p_debt: v.debtId,
     p_amount: v.amount,
     p_account: v.accountId ?? undefined,
     p_date: v.date,
+    ...(v.accountId ? { p_tx_id: txId, p_amount_enc: sealAmount("transactions", "amount_enc", txId, user.id, v.amount) } : {}),
   });
   if (error) {
     return /exceeds/.test(error.message)
