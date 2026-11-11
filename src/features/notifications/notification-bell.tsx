@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { markAllRead } from "./actions";
 import { ALL_READ_EVENT, NotificationList } from "./notification-list";
+import { NotificationSound } from "./notification-sound";
 
 /**
  * Header bell: opens a panel with the latest notifications (more load as you scroll), "mark all as read" and a link to
@@ -36,6 +37,7 @@ export function NotificationBell({ unread }: { unread: number }) {
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
+      <NotificationSound unread={unread} />
       <PopoverTrigger
         render={
           <Button variant="ghost" size="icon-lg" className="relative max-[379px]:size-8" aria-label={`${tc("nav.notifications")}${unread ? ` (${unread})` : ""}`} />
