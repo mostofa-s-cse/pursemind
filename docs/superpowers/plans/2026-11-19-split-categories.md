@@ -104,7 +104,7 @@
 - [x] **Step 1: Form**: for `type === "expense"` show a "Split by category" switch. On: the single category field is replaced by rows of category select + amount with add (max 20) and remove (min 2); the main amount field becomes read-only showing the live sum (use `useFieldArray`; the submitted `amount` equals the sum in paisa). Off: current behavior; turning it off on an edit clears `splits`. Editing a split transaction opens with the switch on and its lines. Category options exclude categories already used in another row.
 - [x] **Step 2: List row**: show the first line's category and a `+N` chip; details dialog lists every line with category and amount.
 - [x] **Step 3: Strings** for the switch, add-row button, remove, "split total", "+N" in both languages.
-- [ ] **Step 4: Browser check** (Playwright MCP against `pnpm build && pnpm start`, user `iqbal@test.com`): create an expense split Food 300 + Transport 200, see total 500 and both chips, filter by Food and by Transport (one row each time), open the report page and the dashboard donut, edit back to one category. No destructive actions on existing data. Commit `feat(transactions): split an expense across categories`.
+- [x] **Step 4: Browser check** (Playwright MCP against `pnpm build && pnpm start`, user `iqbal@test.com`): create an expense split Food 300 + Transport 200, see total 500 and both chips, filter by Food and by Transport (one row each time), open the report page and the dashboard donut, edit back to one category. No destructive actions on existing data. Commit `feat(transactions): split an expense across categories`.
 
 ### Task 6: Report export, docs, deploy guide
 

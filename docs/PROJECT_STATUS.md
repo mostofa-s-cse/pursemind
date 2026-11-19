@@ -428,4 +428,4 @@ Traps:
 - The category filter uses `transactions.split_category_ids`, maintained by the trigger on the lines table, not the parent's `category_id`.
 - A save is two calls (transaction write, then `replace_transaction_splits`). If the second fails on an edit, the new total sits with the old lines until the user retries; on a new row the row is deleted.
 - `mark_plain_amounts` is gone since migration 031; do not reintroduce plaintext amount columns for lines.
-- Not done: the browser check of the form (plan Task 5, step 4).
+- Browser check done 2026-11-19 against a production build on :3001 with the local DB migrated through 035: Food 300 + Transportation 200 created, list shows "Food & Dining +1", the category filter returns it once for either category, the by-category report shows Food 300 / Transportation 200, the details dialog lists both lines.

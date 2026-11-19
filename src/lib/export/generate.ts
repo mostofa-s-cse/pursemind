@@ -1,4 +1,5 @@
 import type { ExportRow } from "@/lib/data/report-data";
+import { UNCATEGORISED } from "@/lib/data/report-data-rows";
 import { APP_NAME } from "@/lib/brand";
 import { fromPaisa, toPaisa } from "@/lib/money";
 
@@ -69,7 +70,7 @@ export function summarize(rows: ExportRow[], topCategories = 8): Summary {
     if (r.type === "income") income += paisa;
     else if (r.type === "expense") {
       expense += paisa;
-      for (const part of r.splits?.length ? r.splits : [{ category: r.category || "Uncategorised", amount: r.amount }]) {
+      for (const part of r.splits?.length ? r.splits : [{ category: r.category || UNCATEGORISED, amount: r.amount }]) {
         byCat.set(part.category, (byCat.get(part.category) ?? 0) + toPaisa(part.amount));
       }
     }
