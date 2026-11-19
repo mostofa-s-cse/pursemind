@@ -82,7 +82,10 @@ export function SplitRows({
             </div>
             {(rowError?.categoryId || rowError?.amount) && (
               <p role="alert" className="text-xs text-destructive">
-                {t(rowError.categoryId ? messageKey(rowError.categoryId.message, "validation.categoryRequired") : messageKey(rowError.amount?.message, "validation.amountInvalid"))}
+                {[
+                  rowError.categoryId && t(messageKey(rowError.categoryId.message, "validation.categoryRequired")),
+                  rowError.amount && t(messageKey(rowError.amount.message, "validation.amountInvalid")),
+                ].filter(Boolean).join(" ")}
               </p>
             )}
           </div>

@@ -27,14 +27,14 @@ export const primaryCategory = (tx: Pick<TransactionWithRefs, "category" | "spli
 export const categoryLabel = (c: { name: string; name_bn: string | null } | null, locale: string) =>
   c ? (locale === "bn" && c.name_bn ? c.name_bn : c.name) : null;
 
-/** "+N" for the lines after the first one of a split transaction; nothing for a normal one. */
 export function SplitChip({ tx }: { tx: Pick<TransactionWithRefs, "splits"> }) {
   const { t } = useT("finance");
   const more = tx.splits.length - 1;
   if (more < 1) return null;
   return (
-    <Badge variant="secondary" className="shrink-0" aria-label={t("transactions.splitMoreLabel", { count: more })}>
-      {t("transactions.splitMore", { count: more })}
+    <Badge variant="secondary" className="shrink-0">
+      <span aria-hidden="true">{t("transactions.splitMore", { count: more })}</span>
+      <span className="sr-only">{t("transactions.splitMoreLabel", { count: more })}</span>
     </Badge>
   );
 }

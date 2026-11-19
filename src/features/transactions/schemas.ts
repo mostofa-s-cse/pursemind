@@ -1,7 +1,6 @@
 import { z } from "zod";
+import { toPaisa } from "@/lib/money";
 import { isoDate, moneyInput, optionalText, optionalUuid } from "@/lib/validation";
-
-const paisa = (n: number) => Math.round(n * 100);
 
 export const transactionSchema = z
   .object({
@@ -23,7 +22,7 @@ export const transactionSchema = z
     const fail = (message: string) => ctx.addIssue({ code: "custom", path: ["splits"], message });
     if (v.type !== "expense") fail("validation.categoryMismatch");
     else if (new Set(v.splits.map((s) => s.categoryId)).size !== v.splits.length) fail("validation.splitsDuplicate");
-    else if (v.splits.reduce((sum, s) => sum + paisa(s.amount), 0) !== paisa(v.amount)) fail("validation.splitsMismatch");
+    else if (v.splits.reduce((sum, s) => sum + toPaisa(s.amount), 0) !== toPaisa(v.amount)) fail("validation.splitsMismatch");
   });
 
 export type TransactionFormInput = z.input<typeof transactionSchema>;

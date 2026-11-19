@@ -28,8 +28,10 @@ describe("transaction splits", () => {
     const many = Array.from({ length: 21 }, (_, i) => ({ categoryId: crypto.randomUUID(), amount: i === 0 ? "480" : "1" }));
     assert.equal(parse({ splits: many }).success, false);
   });
-  it("rejects splits on income", () => {
-    assert.equal(parse({ type: "income", splits: [{ categoryId: A, amount: "300" }, { categoryId: B, amount: "200" }] }).success, false);
+  it("rejects splits on income and adjustment", () => {
+    const splits = [{ categoryId: A, amount: "300" }, { categoryId: B, amount: "200" }];
+    assert.equal(splitsError(parse({ type: "income", splits })), "validation.categoryMismatch");
+    assert.equal(splitsError(parse({ type: "adjustment", splits })), "validation.categoryMismatch");
   });
   it("allows a plain transaction without splits", () => {
     assert.equal(parse({}).success, true);
