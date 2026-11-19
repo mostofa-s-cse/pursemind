@@ -21,6 +21,10 @@ None.
 
 No changes.
 
+## Before deploying
+
+Apply all migrations (through `20261119000035`) before running `pnpm encrypt:backfill`: the seal job reads `transaction_splits` and fails with "Could not find the table 'public.transaction_splits' in the schema cache" on a database that has not applied 035.
+
 ## Deploy steps
 
 1. `supabase db push` (linked hosted project). Adds `transaction_splits`, `transactions.split_category_ids`, the sync trigger, `replace_transaction_splits`, and new versions of `seal_amounts`, `users_with_unsealed_amounts` and `restore_backup`. No backfill.
