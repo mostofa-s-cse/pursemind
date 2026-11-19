@@ -12,7 +12,7 @@ const csvCell = (v: string | number) => {
   return /[",\n\r]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
 };
 
-export const COLUMNS: { key: keyof ExportRow; label: string }[] = [
+export const COLUMNS: { key: Exclude<keyof ExportRow, "splits">; label: string }[] = [
   { key: "date", label: "Date" },
   { key: "type", label: "Type" },
   { key: "account", label: "Account" },
@@ -69,8 +69,9 @@ export function summarize(rows: ExportRow[], topCategories = 8): Summary {
     if (r.type === "income") income += paisa;
     else if (r.type === "expense") {
       expense += paisa;
-      const name = r.category || "Uncategorised";
-      byCat.set(name, (byCat.get(name) ?? 0) + paisa);
+      for (const part of r.splits?.length ? r.splits : [{ category: r.category || "Uncategorised", amount: r.amount }]) {
+        byCat.set(part.category, (byCat.get(part.category) ?? 0) + toPaisa(part.amount));
+      }
     }
   }
   const sorted = [...byCat.entries()].sort((a, b) => b[1] - a[1]);
