@@ -11,8 +11,10 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { Icon, IconChip } from "@/components/icon";
 import { Amount } from "@/components/shared/amount";
+import { Badge } from "@/components/ui/badge";
 import { guard } from "@/lib/net/guard";
 import { formatDate } from "@/lib/dates";
+import { formatNumber } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import type { TransactionWithRefs } from "@/types/domain";
 import { deleteTransaction, getReceiptUrl } from "./actions";
@@ -21,12 +23,31 @@ import { useTransactionForm } from "./transaction-form";
 export const toneOf = (tx: Pick<TransactionWithRefs, "type" | "is_outflow">) =>
   tx.type === "income" ? "income" : tx.type === "expense" ? "expense" : tx.is_outflow ? "expense" : "income";
 
+export const primaryCategory = (tx: Pick<TransactionWithRefs, "category" | "splits">) => tx.category ?? tx.splits[0]?.category ?? null;
+
+export const categoryLabel = (c: { name: string; name_bn: string | null } | null, locale: string) =>
+  c ? (locale === "bn" && c.name_bn ? c.name_bn : c.name) : null;
+
+export function SplitChip({ tx }: { tx: Pick<TransactionWithRefs, "splits"> }) {
+  const { t, i18n } = useT("finance");
+  const more = tx.splits.length - 1;
+  if (more < 1) return null;
+  const formatted = formatNumber(more, i18n.language, 0);
+  return (
+    <Badge variant="secondary" className="shrink-0">
+      <span aria-hidden="true">{t("transactions.splitMore", { count: more, formatted })}</span>
+      <span className="sr-only">{t("transactions.splitMoreLabel", { count: more, formatted })}</span>
+    </Badge>
+  );
+}
+
 /** Leading icon for a transaction: category colour chip, or a neutral chip for transfers, adjustments and uncategorised. */
 export function TxIcon({ tx, size = "size-10" }: { tx: TransactionWithRefs; size?: string }) {
   const plain = cn("grid shrink-0 place-items-center rounded-xl bg-muted text-muted-foreground", size);
   if (tx.type === "transfer") return <span className={plain}><ArrowLeftRightIcon className="size-[1.1rem]" aria-hidden="true" /></span>;
   if (tx.type === "adjustment") return <span className={plain}><SlidersHorizontalIcon className="size-[1.1rem]" aria-hidden="true" /></span>;
-  if (tx.category) return <IconChip name={tx.category.icon} color={tx.category.color} className={size} />;
+  const category = primaryCategory(tx);
+  if (category) return <IconChip name={category.icon} color={category.color} className={size} />;
   return <span className={plain}><Icon name="tag" className="size-[1.1rem]" /></span>;
 }
 
@@ -129,12 +150,12 @@ export function TransactionDetailsDialog({ tx, locale, onClose }: { tx: Transact
       } else toast.error(tc(res.error));
     });
 
-  const category = tx?.category ? (locale === "bn" && tx.category.name_bn ? tx.category.name_bn : tx.category.name) : null;
+  const category = tx ? categoryLabel(primaryCategory(tx), locale) : null;
   const rows: [string, React.ReactNode][] = tx
     ? [
         [t("transactions.type"), tc(`kind.${tx.type}`)],
         [t("transactions.account"), tx.account?.name ?? "—"],
-        [t("transactions.category"), category ?? "—"],
+        ...(tx.splits.length ? [] : ([[t("transactions.category"), category ?? "—"]] as [string, React.ReactNode][])),
         [t("transactions.date"), formatDate(tx.transaction_date, locale, "long")],
         [t("transactions.description"), tx.description || "—"],
         [t("transactions.notes"), tx.notes ? <span className="whitespace-pre-wrap break-words">{tx.notes}</span> : "—"],
@@ -170,6 +191,23 @@ export function TransactionDetailsDialog({ tx, locale, onClose }: { tx: Transact
                 </div>
               ))}
             </dl>
+
+            {tx.splits.length > 0 && (
+              <section className="space-y-1" aria-label={t("transactions.splitByCategory")}>
+                <h3 className="text-sm font-semibold">{t("transactions.splitLines")}</h3>
+                <ul className="divide-y text-sm">
+                  {tx.splits.map((line) => (
+                    <li key={line.id} className="flex items-center justify-between gap-4 py-2.5">
+                      <span className="flex min-w-0 items-center gap-2">
+                        {line.category && <IconChip name={line.category.icon} color={line.category.color} className="size-6" />}
+                        <span className="truncate">{categoryLabel(line.category, locale) ?? t("transactions.uncategorized")}</span>
+                      </span>
+                      <Amount value={line.amount} locale={locale} tone={toneOf(tx)} className="shrink-0" />
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
 
             {tx.receipt_url && <ReceiptPreview path={tx.receipt_url} />}
 

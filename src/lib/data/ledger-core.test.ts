@@ -19,7 +19,7 @@ function fake(tables: Record<string, Record<string, unknown>[]>, fail?: string, 
         order: () => q,
         range: (a: number, b: number) => {
           ranges.push(`${name}:${a}-${b}`);
-          return Promise.resolve(fail === name ? { data: null, count: null, error: { message: "boom" } } : { data: tables[name].slice(a, b + 1), count: counted ? tables[name].length : null, error: null });
+          return Promise.resolve(fail === name ? { data: null, count: null, error: { message: "boom" } } : { data: (tables[name] ?? []).slice(a, b + 1), count: counted ? (tables[name] ?? []).length : null, error: null });
         },
       };
       return q;
@@ -32,6 +32,10 @@ const account = (id: string, openingPaisa: number, extra = {}) => ({
 });
 const tx = (id: string, account_id: string, type: string, paisa: number) => ({
   id, user_id: U, account_id, category_id: null, type, is_outflow: false, transaction_date: "2026-10-01", amount_enc: enc("transactions", "amount_enc", id, paisa),
+});
+
+const split = (id: string, transaction_id: string, category_id: string | null, paisa: number, extra = {}) => ({
+  id, user_id: U, transaction_id, category_id, amount_enc: enc("transaction_splits", "amount_enc", id, paisa), ...extra,
 });
 
 describe("loadLedgerFrom", () => {
@@ -59,6 +63,21 @@ describe("loadLedgerFrom", () => {
     assert.equal(l.txs.length, 3200);
     assert.equal(new Set(l.txs.map((t) => t.id)).size, 3200);
     assert.deepEqual(ranges.filter((r) => r.startsWith("transactions")), ["transactions:0-999", "transactions:1000-1999", "transactions:2000-2999", "transactions:3000-3999"]);
+  });
+  it("attaches decrypted split lines to their parent, ignores lines of unknown parents, and leaves balances on the parent total", async () => {
+    const l = await loadLedgerFrom(fake({
+      accounts: [account("a1", 1000)],
+      transactions: [tx("t1", "a1", "expense", 500), tx("t2", "a1", "expense", 100)],
+      transaction_splits: [split("s1", "t1", "food", 300), split("s2", "t1", null, 200), split("s3", "gone", "food", 9)],
+    }), key);
+    assert.deepEqual(l.txs.find((t) => t.id === "t1")?.lines, [{ category_id: "food", paisa: 300 }, { category_id: null, paisa: 200 }]);
+    assert.equal(l.txs.find((t) => t.id === "t2")?.lines, undefined);
+    assert.equal(l.accounts[0].current_balance, 4);
+  });
+  it("throws when a split line is not encrypted or cannot be decrypted", async () => {
+    const base = { accounts: [account("a1", 0)], transactions: [tx("t1", "a1", "expense", 5)] };
+    await assert.rejects(loadLedgerFrom(fake({ ...base, transaction_splits: [split("s1", "t1", "food", 5, { amount_enc: null })] }), key), /empty/);
+    await assert.rejects(loadLedgerFrom(fake({ ...base, transaction_splits: [split("s1", "t1", "food", 5, { amount_enc: enc("transaction_splits", "amount_enc", "other", 5) })] }), key));
   });
   it("throws instead of showing a wrong balance when a row cannot be decrypted, is not encrypted, or the query fails", async () => {
     const bad = { ...tx("t1", "a1", "income", 5), amount_enc: enc("transactions", "amount_enc", "other-row", 5) };

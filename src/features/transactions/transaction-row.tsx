@@ -5,7 +5,7 @@ import { PaperclipIcon } from "lucide-react";
 import { Amount } from "@/components/shared/amount";
 import { formatDate } from "@/lib/dates";
 import type { TransactionWithRefs } from "@/types/domain";
-import { toneOf, TransactionDetailsDialog, TxIcon } from "./transaction-details";
+import { categoryLabel, primaryCategory, SplitChip, toneOf, TransactionDetailsDialog, TxIcon } from "./transaction-details";
 
 export const transactionTone = toneOf;
 
@@ -20,7 +20,7 @@ export function TransactionRow({
   labels: { transfer: string; adjustment: string; fallback: string };
 }) {
   const [open, setOpen] = useState(false);
-  const category = tx.category ? (locale === "bn" && tx.category.name_bn ? tx.category.name_bn : tx.category.name) : null;
+  const category = categoryLabel(primaryCategory(tx), locale);
   const sub = [category ?? (tx.type === "transfer" ? labels.transfer : tx.type === "adjustment" ? labels.adjustment : null), tx.account?.name]
     .filter(Boolean)
     .join(" · ");
@@ -38,6 +38,7 @@ export function TransactionRow({
           <p className="flex items-center gap-1.5 truncate text-sm font-medium">
             <span className="truncate">{tx.description || category || labels.fallback}</span>
             {tx.receipt_url && <PaperclipIcon className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />}
+            <SplitChip tx={tx} />
           </p>
           <p className="truncate text-xs text-muted-foreground">
             {sub} · {formatDate(tx.transaction_date, locale, "short")}

@@ -8,7 +8,7 @@ import { toBackupRow } from "@/lib/data/backup-export";
 export const runtime = "nodejs";
 
 const TABLES = [
-  "accounts", "categories", "transfers", "recurring_transactions", "transactions",
+  "accounts", "categories", "transfers", "recurring_transactions", "transactions", "transaction_splits",
   "budgets", "savings_goals", "goal_contributions", "debts", "debt_payments",
 ] as const;
 

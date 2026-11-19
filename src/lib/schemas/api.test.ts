@@ -53,6 +53,11 @@ describe("backup file", () => {
     assert.equal("user_id" in r.accounts[0], false);
     assert.equal("evil" in r.accounts[0], false);
   });
+  it("bounds a restored split position to the smallint column", () => {
+    const split = (position: number) => ({ ...minimal, transaction_splits: [{ transaction_id: U(1), category_id: null, amount: 10, position }] });
+    assert.equal(backupSchema.safeParse(split(0)).success, true);
+    assert.equal(backupSchema.safeParse(split(40000)).success, false);
+  });
   it("rejects wrong app/version, bad ids, bad dates, bad enums, wrong money type", () => {
     assert.equal(backupSchema.safeParse({ app: "other", version: 1 }).success, false);
     assert.equal(backupSchema.safeParse({ app: "pursemind", version: 2 }).success, false);

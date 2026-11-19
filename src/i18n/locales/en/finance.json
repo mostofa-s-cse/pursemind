@@ -7,6 +7,8 @@
     "accountRequired": "Choose an account.",
     "categoryRequired": "Choose a category.",
     "categoryMismatch": "This category doesn’t match the transaction type.",
+    "splitsMismatch": "The split amounts must add up to the total.",
+    "splitsDuplicate": "Use each category only once in a split.",
     "nameRequired": "Enter a name.",
     "tooLong": "That’s too long.",
     "sameAccount": "Choose a different destination account.",
@@ -21,7 +23,8 @@
     "passwordSame": "Choose a password different from the current one.",
     "accountNumber": "Use 4 to 34 letters or digits.",
     "cardNumber": "Enter the full card number (12 to 19 digits).",
-    "cardExpiry": "Use MM/YY, for example 09/29."
+    "cardExpiry": "Use MM/YY, for example 09/29.",
+    "splitsMin": "Add at least two categories to split."
   },
   "dashboard": {
     "greeting": "Hello, {{name}}",
@@ -300,7 +303,18 @@
     "receiptBadType": "Only JPG, PNG, WebP or PDF files can be attached.",
     "openReceipt": "Open full size",
     "receiptUnavailable": "Couldn’t load the receipt. Try again in a moment.",
-    "addedOn": "Added on"
+    "addedOn": "Added on",
+    "splitByCategory": "Split by category",
+    "splitTotal": "Total (sum of the split)",
+    "splitAddRow": "Add category",
+    "splitRemoveRow": "Remove category {{n}}",
+    "splitRowCategory": "Category {{n}}",
+    "splitRowAmount": "Amount for category {{n}}",
+    "splitSelectCategory": "Choose a category",
+    "splitMore": "+{{formatted}}",
+    "splitMoreLabel_one": "and {{formatted}} more category",
+    "splitMoreLabel_other": "and {{formatted}} more categories",
+    "splitLines": "Split"
   },
   "transfers": {
     "title": "Transfers",
