@@ -38,6 +38,7 @@ const nextConfig: NextConfig = {
     // Going back to a page seen in the last 30 s shows it at once instead of waiting for the server. Saving anything
     // clears this cache (server actions call revalidatePath), so edited data never shows stale.
     staleTimes: { dynamic: 30, static: 180 },
+    agentUpgrade: "security",
   },
   async headers() {
     return [
