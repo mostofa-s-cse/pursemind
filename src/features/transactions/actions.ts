@@ -28,8 +28,13 @@ export async function saveTransaction(rawId: unknown, input: unknown): Promise<A
   const v = parsed.data;
   const { supabase, user } = await requireUser();
 
-  // Only expense categories on expenses and income categories on income.
-  if (v.categoryId) {
+  if (v.splits) {
+    const ids = v.splits.map((l) => l.categoryId);
+    const { data: cats } = await supabase.from("categories").select("id").in("id", ids).eq("kind", "expense");
+    if ((cats?.length ?? 0) !== ids.length) {
+      return { ok: false, error: "errors.generic", fieldErrors: { splits: "validation.categoryMismatch" } };
+    }
+  } else if (v.categoryId) {
     const { data: cat } = await supabase.from("categories").select("kind").eq("id", v.categoryId).maybeSingle();
     if (!cat || (v.type !== "adjustment" && cat.kind !== v.type)) {
       return { ok: false, error: "errors.generic", fieldErrors: { categoryId: "validation.categoryMismatch" } };
@@ -43,7 +48,7 @@ export async function saveTransaction(rawId: unknown, input: unknown): Promise<A
     type: v.type,
     amount_enc: sealAmount("transactions", "amount_enc", rowId, user.id, v.amount),
     is_outflow: v.type === "adjustment" ? v.isOutflow : false,
-    category_id: v.type === "adjustment" ? null : v.categoryId,
+    category_id: v.type === "adjustment" || v.splits ? null : v.categoryId,
     description: v.description,
     transaction_date: v.date,
     notes: v.notes,
@@ -60,6 +65,18 @@ export async function saveTransaction(rawId: unknown, input: unknown): Promise<A
     return { ok: true };
   }
   if (res.error) return { ok: false, error: "errors.generic" };
+
+  if (v.splits || id) {
+    const lines = (v.splits ?? []).map((l, position) => {
+      const lineId = crypto.randomUUID();
+      return { id: lineId, category_id: l.categoryId, amount_enc: sealAmount("transaction_splits", "amount_enc", lineId, user.id, l.amount), position };
+    });
+    const { error } = await supabase.rpc("replace_transaction_splits", { p_transaction_id: rowId, p_lines: lines });
+    if (error) {
+      if (!id) await supabase.from("transactions").delete().eq("id", rowId);
+      return { ok: false, error: "errors.generic" };
+    }
+  }
   refresh();
   return { ok: true, data: { id: res.data.id } };
 }

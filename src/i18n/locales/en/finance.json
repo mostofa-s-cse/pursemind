@@ -7,6 +7,8 @@
     "accountRequired": "Choose an account.",
     "categoryRequired": "Choose a category.",
     "categoryMismatch": "This category doesn’t match the transaction type.",
+    "splitsMismatch": "The split amounts must add up to the total.",
+    "splitsDuplicate": "Use each category only once in a split.",
     "nameRequired": "Enter a name.",
     "tooLong": "That’s too long.",
     "sameAccount": "Choose a different destination account.",
