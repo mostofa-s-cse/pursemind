@@ -11,6 +11,7 @@ const TABLES = [
   { table: "accounts", col: "opening_balance_enc" },
   { table: "recurring_transactions", col: "amount_enc" },
   { table: "transfers", col: "amount_enc", col2: "fee_enc" },
+  { table: "transaction_splits", col: "amount_enc" },
 ] as const;
 
 const paisaOf = (marker: unknown): number => {
