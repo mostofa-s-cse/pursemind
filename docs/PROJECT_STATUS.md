@@ -406,3 +406,26 @@ UI only, no migration.
 - **Landing page:** on phones a glass bar with "Create your account" / "Sign in" appears once the hero buttons scroll away (`features/landing/sticky-cta.tsx`).
 - Header on phones shows the full name. Not done: a fuller landing redesign, the hero's floating cards on phones (hidden below `sm`).
 - Trap again: after editing `globals.css`, `rm -rf .next` and restart dev, or the change looks like it did nothing.
+
+## Split categories (2026-11-19, branch `feat/split-categories`)
+
+One expense can be split across categories (Food 300 + Transport 200 = 500). Migration `20261119000035_transaction_splits.sql`; deploy steps in `docs/deployment/feat-split-categories.md`.
+
+| Piece | Where |
+|---|---|
+| Table `transaction_splits` (encrypted `amount_enc`, `position`, FK to category, RLS) | migration 035 |
+| `transactions.split_category_ids uuid[]` kept by trigger, GIN index, used by the category filter | migration 035 |
+| `replace_transaction_splits(p_transaction_id, p_lines)` | migration 035 |
+| Backup, restore, seal markers | `restore_backup`, `seal_amounts`, `users_with_unsealed_amounts` replaced in 035 |
+| Read path (`splits` in `TX_SELECT`, `plainTransaction`) | `src/lib/data/transactions.ts`, `row-mappers.ts` |
+| Category totals (reports, dashboard, budgets, AI) | `categoryTotals` in `aggregates.ts`, lines on `TxP` |
+| Export | `report-data-rows.ts`: category cell `Food 300; Transport 200`, summary spreads lines |
+
+Rules: the parent has `category_id = null` and amount = total; 2 to 20 lines; line sum equals the total; expense only; categories must be expense categories and unique within the transaction. A line whose category was deleted keeps its amount and counts as uncategorised (`Uncategorised` in exports).
+
+Traps:
+- Restore needs `transactions.id` in the backup file (it maps old ids to new ones to re-attach lines); lines whose transaction has no id are skipped.
+- The category filter uses `transactions.split_category_ids`, maintained by the trigger on the lines table, not the parent's `category_id`.
+- A save is two calls (transaction write, then `replace_transaction_splits`). If the second fails on an edit, the new total sits with the old lines until the user retries; on a new row the row is deleted.
+- `mark_plain_amounts` is gone since migration 031; do not reintroduce plaintext amount columns for lines.
+- Not done: the browser check of the form (plan Task 5, step 4).
