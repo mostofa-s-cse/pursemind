@@ -15,6 +15,7 @@ create table public.transaction_splits (
 );
 create index transaction_splits_transaction_idx on public.transaction_splits (transaction_id);
 create index transaction_splits_category_idx on public.transaction_splits (category_id);
+create index transaction_splits_user_tx_idx on public.transaction_splits (user_id, transaction_id, position, id);
 
 alter table public.transaction_splits enable row level security;
 create policy transaction_splits_owner on public.transaction_splits for all to authenticated
