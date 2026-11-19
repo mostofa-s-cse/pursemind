@@ -23,7 +23,8 @@
     "passwordSame": "বর্তমান পাসওয়ার্ড থেকে আলাদা পাসওয়ার্ড বাছুন।",
     "accountNumber": "৪ থেকে ৩৪টি অক্ষর বা সংখ্যা দিন।",
     "cardNumber": "পুরো কার্ড নম্বর দিন (১২ থেকে ১৯ সংখ্যা)।",
-    "cardExpiry": "MM/YY ফরম্যাটে দিন, যেমন 09/29।"
+    "cardExpiry": "MM/YY ফরম্যাটে দিন, যেমন 09/29।",
+    "splitsMin": "ভাগ করতে অন্তত দুটি ক্যাটাগরি যোগ করুন।"
   },
   "dashboard": {
     "greeting": "হ্যালো, {{name}}",
@@ -302,7 +303,17 @@
     "receiptBadType": "শুধু JPG, PNG, WebP বা পিডিএফ ফাইল যোগ করা যাবে।",
     "openReceipt": "বড় করে খুলুন",
     "receiptUnavailable": "রসিদটি লোড করা যায়নি। একটু পর আবার চেষ্টা করুন।",
-    "addedOn": "যোগ করা হয়েছে"
+    "addedOn": "যোগ করা হয়েছে",
+    "splitByCategory": "ক্যাটাগরি অনুযায়ী ভাগ করুন",
+    "splitTotal": "মোট (ভাগগুলোর যোগফল)",
+    "splitAddRow": "ক্যাটাগরি যোগ করুন",
+    "splitRemoveRow": "ক্যাটাগরি {{n}} সরান",
+    "splitRowCategory": "ক্যাটাগরি {{n}}",
+    "splitRowAmount": "ক্যাটাগরি {{n}}-এর অঙ্ক",
+    "splitSelectCategory": "ক্যাটাগরি বেছে নিন",
+    "splitMore": "+{{count}}",
+    "splitMoreLabel": "আরও {{count}}টি ক্যাটাগরি",
+    "splitLines": "ভাগ"
   },
   "transfers": {
     "title": "ট্রান্সফার",

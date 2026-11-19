@@ -9,12 +9,16 @@ import { useT } from "next-i18next/client";
 import { Loader2Icon, PaperclipIcon, SparklesIcon, XIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Field, MoneyInput, Segmented } from "@/components/shared/form";
 import { RECEIPT_TYPES, receiptProblem } from "@/lib/receipt";
 import type { Category, Transaction } from "@/types/domain";
 import { saveTransaction } from "./actions";
+import { SplitRows } from "./split-rows";
+import { collapseSplits, seedSplits } from "./split-math";
 import { transactionSchema, type TransactionFormInput, type TransactionValues } from "./schemas";
 import { AppSelect } from "@/components/shared/app-select";
 import { FormSelect, FormDate } from "@/components/shared/form-controls";
@@ -49,8 +53,12 @@ export function TransactionForm({
   const [receiptError, setReceiptError] = useState<string | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
 
+  const [split, setSplit] = useState(!!initial.splits?.length);
+  const splitRef = useRef(split);
+  const validator = zodResolver(transactionSchema);
+
   const form = useForm<TransactionFormInput, unknown, TransactionValues>({
-    resolver: zodResolver(transactionSchema),
+    resolver: (values, context, options) => validator(splitRef.current ? values : { ...values, splits: undefined }, context, options),
     defaultValues: initial,
   });
   const { register, control, watch, setValue, setError, getValues, handleSubmit, formState } = form;
@@ -63,6 +71,20 @@ export function TransactionForm({
 
   // Include archived accounts only when editing a row that already uses one.
   const accountOptions = accounts;
+
+  const changeSplit = (on: boolean) => {
+    if (on === splitRef.current) return;
+    splitRef.current = on;
+    setSplit(on);
+    if (on) {
+      setValue("splits", seedSplits(getValues("categoryId") ?? "", getValues("amount") ?? ""));
+      return;
+    }
+    const single = collapseSplits(getValues("splits") ?? []);
+    setValue("categoryId", single.categoryId);
+    setValue("amount", single.amount);
+    setValue("splits", undefined);
+  };
 
   const label = (c: Category) => (locale === "bn" && c.name_bn ? c.name_bn : c.name);
 
@@ -105,11 +127,11 @@ export function TransactionForm({
         toast.error(t(res.status === 503 ? "transactions.scanUnavailable" : "transactions.scanFailed"));
         return;
       }
-      if (data.total) setValue("amount", String(data.total), { shouldValidate: true });
+      if (data.total && !split) setValue("amount", String(data.total), { shouldValidate: true });
       if (data.date) setValue("date", data.date, { shouldValidate: true });
       if (data.merchant && !getValues("description")) setValue("description", data.merchant);
       const match = categories.find((c) => c.kind === "expense" && c.name === data.suggestedCategory);
-      if (match) {
+      if (match && !split) {
         setValue("type", "expense");
         setValue("categoryId", match.id);
       }
@@ -123,7 +145,7 @@ export function TransactionForm({
 
   const submit = () =>
     startTransition(async () => {
-      const res = await guard(() => saveTransaction(editing?.id ?? null, getValues()));
+      const res = await guard(() => saveTransaction(editing?.id ?? null, { ...getValues(), splits: splitRef.current ? getValues("splits") : undefined }));
       if (res.ok) {
         toast.success(tc("state.saved"));
         onDone();
@@ -154,6 +176,7 @@ export function TransactionForm({
             value={field.value}
             onChange={(v) => {
               field.onChange(v);
+              if (v !== "expense") changeSplit(false);
               setValue("categoryId", "");
             }}
             options={[
@@ -166,8 +189,8 @@ export function TransactionForm({
       />
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field id="tx-amount" label={t("transactions.amount")} error={errors.amount?.message}>
-          <MoneyInput id="tx-amount" aria-invalid={!!errors.amount} autoFocus {...register("amount")} />
+        <Field id="tx-amount" label={split ? t("transactions.splitTotal") : t("transactions.amount")} error={errors.amount?.message}>
+          <MoneyInput id="tx-amount" aria-invalid={!!errors.amount} readOnly={split} autoFocus={!split} {...register("amount")} />
         </Field>
         <Field id="tx-date" label={t("transactions.date")} error={errors.date?.message}>
           <FormDate control={control} name="date" id="tx-date" />
@@ -205,7 +228,7 @@ export function TransactionForm({
               )}
             />
           </Field>
-        ) : (
+        ) : split ? null : (
           <Field id="tx-category" label={t("transactions.category")} error={errors.categoryId?.message} optional>
             <FormSelect control={control} name="categoryId" id="tx-category">
                 <option value="">{t("transactions.noCategory")}</option>
@@ -218,6 +241,26 @@ export function TransactionForm({
           </Field>
         )}
       </div>
+
+      {type === "expense" && (
+        <div className="space-y-3">
+          <div className="flex items-center justify-between gap-3 rounded-lg border px-3 py-2">
+            <Label htmlFor="tx-split">{t("transactions.splitByCategory")}</Label>
+            <Switch id="tx-split" checked={split} onCheckedChange={changeSplit} />
+          </div>
+          {split && (
+            <SplitRows
+              control={control}
+              register={register}
+              setValue={setValue}
+              errors={errors}
+              categories={visibleCategories}
+              label={label}
+              validate={formState.isSubmitted}
+            />
+          )}
+        </div>
+      )}
 
       <Field id="tx-description" label={t("transactions.description")} error={errors.description?.message} optional>
         <Input id="tx-description" className="h-10" maxLength={200} {...register("description")} />
