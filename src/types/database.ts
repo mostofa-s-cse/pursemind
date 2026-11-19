@@ -775,6 +775,58 @@ export type Database = {
           },
         ]
       }
+      transaction_splits: {
+        Row: {
+          amount_enc: string
+          category_id: string | null
+          created_at: string
+          id: string
+          position: number
+          transaction_id: string
+          user_id: string
+        }
+        Insert: {
+          amount_enc: string
+          category_id?: string | null
+          created_at?: string
+          id?: string
+          position: number
+          transaction_id: string
+          user_id: string
+        }
+        Update: {
+          amount_enc?: string
+          category_id?: string | null
+          created_at?: string
+          id?: string
+          position?: number
+          transaction_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "transaction_splits_category_id_user_id_fkey"
+            columns: ["category_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id", "user_id"]
+          },
+          {
+            foreignKeyName: "transaction_splits_transaction_id_user_id_fkey"
+            columns: ["transaction_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "transactions"
+            referencedColumns: ["id", "user_id"]
+          },
+          {
+            foreignKeyName: "transaction_splits_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       transactions: {
         Row: {
           account_id: string
@@ -788,6 +840,7 @@ export type Database = {
           notes: string | null
           receipt_url: string | null
           recurring_id: string | null
+          split_category_ids: string[]
           transaction_date: string
           transfer_id: string | null
           type: string
@@ -806,6 +859,7 @@ export type Database = {
           notes?: string | null
           receipt_url?: string | null
           recurring_id?: string | null
+          split_category_ids?: string[]
           transaction_date?: string
           transfer_id?: string | null
           type: string
@@ -824,6 +878,7 @@ export type Database = {
           notes?: string | null
           receipt_url?: string | null
           recurring_id?: string | null
+          split_category_ids?: string[]
           transaction_date?: string
           transfer_id?: string | null
           type?: string
@@ -1139,6 +1194,7 @@ export type Database = {
       create_transfer_rows: { Args: { p_legs: Json; p_transfer: Json }; Returns: string }
       mark_plain_amounts: { Args: never; Returns: number }
       recurring_due_users: { Args: { p_today?: string }; Returns: string[] }
+      replace_transaction_splits: { Args: { p_lines: Json; p_transaction_id: string }; Returns: undefined }
       seal_amounts: { Args: { p_rows: Json; p_table: string }; Returns: number }
       users_with_unsealed_amounts: { Args: never; Returns: string[] }
       queue_depth: {
