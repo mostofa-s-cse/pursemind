@@ -32,6 +32,10 @@ describe("accountBalances", () => {
     assert.equal(b.get("a2"), 7000 + 30);
     assert.equal(b.get("a3"), 99);
   });
+  it("moves a split expense by its parent total only", () => {
+    const split = tx({ type: "expense", paisa: 500, transaction_date: "2026-10-04", lines: [{ category_id: "food", paisa: 300 }, { category_id: "bus", paisa: 200 }] });
+    assert.equal(accountBalances([{ id: "a1", opening_paisa: 1000, is_active: true }], [split]).get("a1"), 500);
+  });
   it("is exact to the paisa", () => {
     const b = accountBalances([{ id: "a1", opening_paisa: 0, is_active: true }], [
       tx({ type: "income", paisa: 10, transaction_date: "2026-01-01" }),
@@ -52,6 +56,17 @@ describe("categoryTotals", () => {
   it("respects the account and the date range (both ends inclusive)", () => {
     assert.deepEqual(categoryTotals(txs, { from: "2026-10-02", to: "2026-10-02", kind: "expense", accountId: "a1" }).map((r) => r.total), [2020, 500]);
     assert.deepEqual(categoryTotals(txs, { from: "2026-10-01", to: "2026-10-31", kind: "expense", accountId: "a2" }), []);
+  });
+  it("counts a split expense once per line and not under the parent category", () => {
+    const split = tx({ type: "expense", paisa: 500, transaction_date: "2026-10-04", category_id: null, lines: [{ category_id: "food", paisa: 300 }, { category_id: "bus", paisa: 200 }] });
+    const r = categoryTotals([split], { from: "2026-10-01", to: "2026-10-31", kind: "expense" });
+    assert.deepEqual(r, [{ categoryId: "food", total: 300, count: 1 }, { categoryId: "bus", total: 200, count: 1 }]);
+  });
+  it("puts a line whose category was deleted in the uncategorized bucket and still filters the parent", () => {
+    const split = tx({ type: "expense", paisa: 500, transaction_date: "2026-10-04", lines: [{ category_id: "food", paisa: 300 }, { category_id: null, paisa: 200 }] });
+    assert.deepEqual(categoryTotals([split], { from: "2026-10-01", to: "2026-10-31", kind: "expense" }), [{ categoryId: "food", total: 300, count: 1 }, { categoryId: null, total: 200, count: 1 }]);
+    assert.deepEqual(categoryTotals([split], { from: "2026-11-01", to: "2026-11-30", kind: "expense" }), []);
+    assert.deepEqual(categoryTotals([split], { from: "2026-10-01", to: "2026-10-31", kind: "expense", accountId: "a2" }), []);
   });
 });
 
