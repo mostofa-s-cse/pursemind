@@ -47,6 +47,10 @@ export function categoryTotals(
   return [...by.entries()].map(([categoryId, v]) => ({ categoryId, ...v })).sort((a, b) => b.total - a.total);
 }
 
+export function transactionCount(txs: TxP[], o: { from: string; to: string; kind: "income" | "expense"; accountId?: string }): number {
+  return txs.filter((t) => t.type === o.kind && inRange(t, o.from, o.to) && (!o.accountId || t.account_id === o.accountId)).length;
+}
+
 const bucketOf = (date: string, bucket: Bucket) =>
   bucket === "day" ? date : bucket === "week" ? iso(startOfWeek(parseISO(date), { weekStartsOn: 1 })) : iso(startOfMonth(parseISO(date)));
 

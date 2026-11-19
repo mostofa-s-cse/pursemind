@@ -311,9 +311,9 @@
     "splitRowCategory": "ক্যাটাগরি {{n}}",
     "splitRowAmount": "ক্যাটাগরি {{n}}-এর অঙ্ক",
     "splitSelectCategory": "ক্যাটাগরি বেছে নিন",
-    "splitMore": "+{{count}}",
-    "splitMoreLabel_one": "আরও {{count}}টি ক্যাটাগরি",
-    "splitMoreLabel_other": "আরও {{count}}টি ক্যাটাগরি",
+    "splitMore": "+{{formatted}}",
+    "splitMoreLabel_one": "আরও {{formatted}}টি ক্যাটাগরি",
+    "splitMoreLabel_other": "আরও {{formatted}}টি ক্যাটাগরি",
     "splitLines": "ভাগ"
   },
   "transfers": {

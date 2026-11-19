@@ -14,6 +14,7 @@ import { Amount } from "@/components/shared/amount";
 import { Badge } from "@/components/ui/badge";
 import { guard } from "@/lib/net/guard";
 import { formatDate } from "@/lib/dates";
+import { formatNumber } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import type { TransactionWithRefs } from "@/types/domain";
 import { deleteTransaction, getReceiptUrl } from "./actions";
@@ -28,13 +29,14 @@ export const categoryLabel = (c: { name: string; name_bn: string | null } | null
   c ? (locale === "bn" && c.name_bn ? c.name_bn : c.name) : null;
 
 export function SplitChip({ tx }: { tx: Pick<TransactionWithRefs, "splits"> }) {
-  const { t } = useT("finance");
+  const { t, i18n } = useT("finance");
   const more = tx.splits.length - 1;
   if (more < 1) return null;
+  const formatted = formatNumber(more, i18n.language, 0);
   return (
     <Badge variant="secondary" className="shrink-0">
-      <span aria-hidden="true">{t("transactions.splitMore", { count: more })}</span>
-      <span className="sr-only">{t("transactions.splitMoreLabel", { count: more })}</span>
+      <span aria-hidden="true">{t("transactions.splitMore", { count: more, formatted })}</span>
+      <span className="sr-only">{t("transactions.splitMoreLabel", { count: more, formatted })}</span>
     </Badge>
   );
 }

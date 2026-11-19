@@ -311,9 +311,9 @@
     "splitRowCategory": "Category {{n}}",
     "splitRowAmount": "Amount for category {{n}}",
     "splitSelectCategory": "Choose a category",
-    "splitMore": "+{{count}}",
-    "splitMoreLabel_one": "and {{count}} more category",
-    "splitMoreLabel_other": "and {{count}} more categories",
+    "splitMore": "+{{formatted}}",
+    "splitMoreLabel_one": "and {{formatted}} more category",
+    "splitMoreLabel_other": "and {{formatted}} more categories",
     "splitLines": "Split"
   },
   "transfers": {

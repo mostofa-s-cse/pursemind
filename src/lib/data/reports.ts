@@ -1,6 +1,6 @@
 import "server-only";
 import { addDays, addMonths, addWeeks, format, parseISO, startOfMonth, startOfWeek } from "date-fns";
-import { cashflow, categoryTotals } from "./aggregates";
+import { cashflow, categoryTotals, transactionCount } from "./aggregates";
 import { loadLedger } from "./ledger";
 import { daysInclusive, type DateRange } from "@/lib/dates";
 import { fromPaisa, toPaisa } from "@/lib/money";
@@ -53,4 +53,9 @@ export async function getCategoryTotals(
 ): Promise<CategoryTotal[]> {
   const { txs } = await loadLedger();
   return categoryTotals(txs, { from: range.from, to: range.to, kind, accountId }).map((r) => ({ categoryId: r.categoryId, total: r.total / 100, count: r.count }));
+}
+
+export async function getTransactionCount(range: DateRange, kind: "income" | "expense" = "expense", accountId?: string): Promise<number> {
+  const { txs } = await loadLedger();
+  return transactionCount(txs, { from: range.from, to: range.to, kind, accountId });
 }

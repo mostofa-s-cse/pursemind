@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { balanceSeries, accountBalanceHistory, accountBalances, accountTotals, cashflow, categoryTotals, netWorthByMonth, type TxP } from "./aggregates";
+import { balanceSeries, accountBalanceHistory, accountBalances, accountTotals, cashflow, categoryTotals, netWorthByMonth, transactionCount, type TxP } from "./aggregates";
 
 let n = 0;
 const tx = (o: Partial<TxP> & { type: string; paisa: number; transaction_date: string }): TxP => ({
@@ -67,6 +67,19 @@ describe("categoryTotals", () => {
     assert.deepEqual(categoryTotals([split], { from: "2026-10-01", to: "2026-10-31", kind: "expense" }), [{ categoryId: "food", total: 300, count: 1 }, { categoryId: null, total: 200, count: 1 }]);
     assert.deepEqual(categoryTotals([split], { from: "2026-11-01", to: "2026-11-30", kind: "expense" }), []);
     assert.deepEqual(categoryTotals([split], { from: "2026-10-01", to: "2026-10-31", kind: "expense", accountId: "a2" }), []);
+  });
+});
+
+describe("transactionCount", () => {
+  it("counts a split expense once while categoryTotals counts each line", () => {
+    const split = tx({ type: "expense", paisa: 500, transaction_date: "2026-10-04", lines: [{ category_id: "food", paisa: 300 }, { category_id: "bus", paisa: 200 }] });
+    const single = tx({ type: "expense", paisa: 100, transaction_date: "2026-10-05", category_id: "rent" });
+    const o = { from: "2026-10-01", to: "2026-10-31", kind: "expense" as const };
+    assert.deepEqual(categoryTotals([split, single], o).map((r) => r.count), [1, 1, 1]);
+    assert.equal(transactionCount([split, single], o), 2);
+    assert.equal(transactionCount([split, single], { ...o, accountId: "a2" }), 0);
+    assert.equal(transactionCount([split, single], { ...o, kind: "income" }), 0);
+    assert.equal(transactionCount([split, single], { ...o, from: "2026-11-01", to: "2026-11-30" }), 0);
   });
 });
 

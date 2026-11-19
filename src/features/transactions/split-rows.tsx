@@ -7,6 +7,7 @@ import { MinusIcon, PlusIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { MoneyInput } from "@/components/shared/form";
 import { FormSelect } from "@/components/shared/form-controls";
+import { formatNumber } from "@/lib/money";
 import type { Category } from "@/types/domain";
 import type { TransactionFormInput, TransactionValues } from "./schemas";
 import { formatPaisa, MAX_SPLIT_ROWS, MIN_SPLIT_ROWS, sumPaisa } from "./split-math";
@@ -30,7 +31,7 @@ export function SplitRows({
   label: (c: Category) => string;
   validate: boolean;
 }) {
-  const { t } = useT("finance");
+  const { t, i18n } = useT("finance");
   const { fields, append, remove } = useFieldArray({ control, name: "splits" });
   const rows = useWatch({ control, name: "splits" }) ?? [];
   const total = formatPaisa(sumPaisa(rows));
@@ -52,7 +53,7 @@ export function SplitRows({
               <FormSelect
                 control={control}
                 name={`splits.${i}.categoryId`}
-                aria-label={t("transactions.splitRowCategory", { n: i + 1 })}
+                aria-label={t("transactions.splitRowCategory", { n: formatNumber(i + 1, i18n.language, 0) })}
                 aria-invalid={!!rowError?.categoryId}
               >
                 <option value="" disabled>
@@ -65,7 +66,7 @@ export function SplitRows({
                 ))}
               </FormSelect>
               <MoneyInput
-                aria-label={t("transactions.splitRowAmount", { n: i + 1 })}
+                aria-label={t("transactions.splitRowAmount", { n: formatNumber(i + 1, i18n.language, 0) })}
                 aria-invalid={!!rowError?.amount}
                 {...register(`splits.${i}.amount`)}
               />
@@ -74,7 +75,7 @@ export function SplitRows({
                 variant="ghost"
                 size="icon"
                 disabled={fields.length <= MIN_SPLIT_ROWS}
-                aria-label={t("transactions.splitRemoveRow", { n: i + 1 })}
+                aria-label={t("transactions.splitRemoveRow", { n: formatNumber(i + 1, i18n.language, 0) })}
                 onClick={() => remove(i)}
               >
                 <MinusIcon />
