@@ -7,14 +7,13 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Amount } from "@/components/shared/amount";
 import { formatDate } from "@/lib/dates";
 import type { TransactionWithRefs } from "@/types/domain";
-import { toneOf, TransactionDetailsDialog, TxIcon } from "./transaction-details";
+import { categoryLabel, primaryCategory, SplitChip, toneOf, TransactionDetailsDialog, TxIcon } from "./transaction-details";
 
 export function TransactionList({ rows, locale }: { rows: TransactionWithRefs[]; locale: string }) {
   const { t } = useT("finance");
   const { t: tc } = useT("common");
   const [selected, setSelected] = useState<TransactionWithRefs | null>(null);
-  const categoryName = (tx: TransactionWithRefs) =>
-    tx.category ? (locale === "bn" && tx.category.name_bn ? tx.category.name_bn : tx.category.name) : null;
+  const categoryName = (tx: TransactionWithRefs) => categoryLabel(primaryCategory(tx), locale);
 
   return (
     <>
@@ -35,6 +34,7 @@ export function TransactionList({ rows, locale }: { rows: TransactionWithRefs[];
                   <p className="flex items-center gap-1.5 truncate text-sm font-medium">
                     <span className="truncate">{tx.description || cat || t("transactions.untitled")}</span>
                     {tx.receipt_url && <PaperclipIcon className="size-3.5 shrink-0 text-muted-foreground" aria-label={t("transactions.receiptAttached")} />}
+                    <SplitChip tx={tx} />
                   </p>
                   <p className="truncate text-xs text-muted-foreground">
                     {[cat ?? tc(`kind.${tx.type}`), tx.account?.name].filter(Boolean).join(" · ")}
@@ -82,7 +82,12 @@ export function TransactionList({ rows, locale }: { rows: TransactionWithRefs[];
                       {tx.receipt_url && <PaperclipIcon className="size-3.5 shrink-0 text-muted-foreground" aria-label={t("transactions.receiptAttached")} />}
                     </span>
                   </TableCell>
-                  <TableCell className="text-muted-foreground">{cat ?? tc(`kind.${tx.type}`)}</TableCell>
+                  <TableCell className="text-muted-foreground">
+                    <span className="flex items-center gap-1.5">
+                      {cat ?? tc(`kind.${tx.type}`)}
+                      <SplitChip tx={tx} />
+                    </span>
+                  </TableCell>
                   <TableCell className="text-muted-foreground">{tx.account?.name ?? "—"}</TableCell>
                   <TableCell className="pe-4 text-end">
                     <Amount value={tx.amount} locale={locale} tone={toneOf(tx)} signed className="text-sm font-semibold" />

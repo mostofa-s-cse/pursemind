@@ -14,6 +14,8 @@ export type TxP = {
   transaction_date: string;
   /** The decrypted amount, always positive. */
   paisa: number;
+  /** Split expense: one entry per line; the parent's own category_id is then null. */
+  lines?: { category_id: string | null; paisa: number }[];
 };
 export type AccountP = { id: string; opening_paisa: number; is_active: boolean };
 export type Bucket = "day" | "week" | "month";
@@ -37,10 +39,16 @@ export function categoryTotals(
   const by = new Map<string | null, { total: number; count: number }>();
   for (const t of txs) {
     if (t.type !== o.kind || !inRange(t, o.from, o.to) || (o.accountId && t.account_id !== o.accountId)) continue;
-    const cur = by.get(t.category_id) ?? { total: 0, count: 0 };
-    by.set(t.category_id, { total: cur.total + t.paisa, count: cur.count + 1 });
+    for (const l of t.lines?.length ? t.lines : [{ category_id: t.category_id, paisa: t.paisa }]) {
+      const cur = by.get(l.category_id) ?? { total: 0, count: 0 };
+      by.set(l.category_id, { total: cur.total + l.paisa, count: cur.count + 1 });
+    }
   }
   return [...by.entries()].map(([categoryId, v]) => ({ categoryId, ...v })).sort((a, b) => b.total - a.total);
+}
+
+export function transactionCount(txs: TxP[], o: { from: string; to: string; kind: "income" | "expense"; accountId?: string }): number {
+  return txs.filter((t) => t.type === o.kind && inRange(t, o.from, o.to) && (!o.accountId || t.account_id === o.accountId)).length;
 }
 
 const bucketOf = (date: string, bucket: Bucket) =>

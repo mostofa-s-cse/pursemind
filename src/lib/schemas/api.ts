@@ -63,10 +63,11 @@ export const backupSchema = z.object({
     start_date: date, next_run_date: date, end_date: nullableDate, remind_days_before: z.number().int().min(0).max(30).optional(), is_active: z.boolean().optional(),
   })),
   transactions: rows(z.object({
-    account_id: uuid, type: z.enum(["income", "expense", "transfer", "adjustment"]), amount: money, is_outflow: z.boolean().optional(),
+    id: uuid.optional(), account_id: uuid, type: z.enum(["income", "expense", "transfer", "adjustment"]), amount: money, is_outflow: z.boolean().optional(),
     category_id: nullableUuid, description: nullableText(500), transaction_date: date, notes: nullableText(2000),
     receipt_url: nullableText(300), transfer_id: nullableUuid, recurring_id: nullableUuid,
   })),
+  transaction_splits: rows(z.object({ transaction_id: uuid, category_id: nullableUuid, amount: money, position: z.number().int().min(0).max(32767) })),
   budgets: rows(z.object({ category_id: uuid, month: date, amount: money })),
   savings_goals: rows(z.object({
     id: uuid, name: text(80).min(1), target_amount: money, target_date: nullableDate, color: color.optional(), icon: text(40).optional(),

@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { useT } from "next-i18next/client";
 import { guard } from "@/lib/net/guard";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
-import type { Category, Transaction } from "@/types/domain";
+import type { Category, Transaction, TransactionSplitLine } from "@/types/domain";
 import { today } from "@/lib/dates";
 import type { TransactionFormInput } from "./schemas";
 import { getTransactionFormOptions } from "./actions";
@@ -27,7 +27,7 @@ type Defaults = Partial<Pick<TransactionFormInput, "type" | "accountId" | "categ
 
 type Ctx = {
   openCreate: (defaults?: Defaults) => void;
-  openEdit: (tx: Transaction) => void;
+  openEdit: (tx: Transaction & { splits?: TransactionSplitLine[] }) => void;
 };
 
 const TransactionFormContext = createContext<Ctx | null>(null);
@@ -104,7 +104,7 @@ export function TransactionFormProvider({
     [],
   );
 
-  const openEdit = useCallback((tx: Transaction) => {
+  const openEdit = useCallback((tx: Transaction & { splits?: TransactionSplitLine[] }) => {
     setEditing(tx);
     setInitial({
       type: tx.type === "income" || tx.type === "adjustment" ? tx.type : "expense",
@@ -117,6 +117,7 @@ export function TransactionFormProvider({
       receiptPath: tx.receipt_url ?? "",
       isOutflow: tx.is_outflow,
       requestId: undefined,
+      splits: tx.splits?.length ? tx.splits.map((l) => ({ categoryId: l.category_id ?? "", amount: String(l.amount) })) : undefined,
     });
     setOptions(null);
     setNonce((n) => n + 1);

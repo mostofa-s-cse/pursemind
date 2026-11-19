@@ -8,6 +8,12 @@ const row = (over: Partial<Parameters<typeof toCsv>[0][number]> = {}) => ({
 const range = { from: "2026-01-01", to: "2026-12-31" };
 
 describe("export generation", () => {
+  it("summary spreads a split expense over its lines", () => {
+    const split = row({ amount: 500, category: "Food 300; Transport 200", splits: [{ category: "Food", amount: 300 }, { category: "Transport", amount: 200 }] });
+    const s = summarize([split]);
+    assert.deepEqual(s.categories.map((c) => [c.name, c.amount]), [["Food", 300], ["Transport", 200]]);
+    assert.equal(s.expense, 500);
+  });
   it("csv starts with a BOM, quotes commas/quotes/newlines", () => {
     const csv = toCsv([row({ description: 'say "hi", ok\nnext' })]);
     assert.equal(csv.charCodeAt(0), 0xfeff);

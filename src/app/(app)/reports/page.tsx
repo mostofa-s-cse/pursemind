@@ -15,7 +15,7 @@ import { ExportMenu } from "@/features/reports/export-menu";
 import { getAccountTotals, listAccounts } from "@/lib/data/accounts";
 import { categoryLabel, listCategories } from "@/lib/data/categories";
 import { getNetWorth, getSavingsReport } from "@/lib/data/report-data";
-import { getCashflow, getCategoryTotals, sumCashflow, type Bucket, type CashflowPoint } from "@/lib/data/reports";
+import { getCashflow, getCategoryTotals, getTransactionCount, sumCashflow, type Bucket, type CashflowPoint } from "@/lib/data/reports";
 import { formatDate, formatMonthShort, monthEnd, monthStart, resolveRange, shiftDay, shiftMonth, today } from "@/lib/dates";
 import { parseSearch, REPORT_VIEWS, reportsSearchSchema } from "@/lib/schemas/search";
 import { formatNumber, formatPercent, percentOf, subMoney, sumMoney } from "@/lib/money";
@@ -131,9 +131,15 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
       </>
     );
   } else if (view === "categories") {
-    const [cats, expense, income] = await Promise.all([listCategories(), getCategoryTotals(range, "expense"), getCategoryTotals(range, "income")]);
+    const [cats, expense, income, expenseCount, incomeCount] = await Promise.all([
+      listCategories(),
+      getCategoryTotals(range, "expense"),
+      getCategoryTotals(range, "income"),
+      getTransactionCount(range, "expense"),
+      getTransactionCount(range, "income"),
+    ]);
     const by = new Map(cats.map((c) => [c.id, c]));
-    const section = (rows: typeof expense, kind: "expense" | "income") => {
+    const section = (rows: typeof expense, kind: "expense" | "income", txCount: number) => {
       const total = sumMoney(rows.map((r) => r.total));
       const data = rows.map((r) => {
         const c = r.categoryId ? by.get(r.categoryId) : undefined;
@@ -168,7 +174,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
                 <tfoot>
                   <tr className="border-t-2">
                     <th scope="row" className="py-3 text-start font-semibold">{t("total")}</th>
-                    <td className="num px-3 py-3 text-end font-semibold">{formatNumber(data.reduce((a, d) => a + d.count, 0), lng, 0)}</td>
+                    <td className="num px-3 py-3 text-end font-semibold">{formatNumber(txCount, lng, 0)}</td>
                     <td className="num px-3 py-3 text-end text-muted-foreground">{formatPercent(100, lng)}</td>
                     <td className="py-3 text-end"><Amount value={total} locale={lng} tone={kind} /></td>
                   </tr>
@@ -179,7 +185,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
         </Panel>
       );
     };
-    body = (<><PeriodFilter current={sp.period} from={range.from} to={range.to} /><div className="grid gap-4 @4xl/main:grid-cols-2">{section(expense, "expense")}{section(income, "income")}</div></>);
+    body = (<><PeriodFilter current={sp.period} from={range.from} to={range.to} /><div className="grid gap-4 @4xl/main:grid-cols-2">{section(expense, "expense", expenseCount)}{section(income, "income", incomeCount)}</div></>);
   } else if (view === "accounts") {
     const [accounts, totals] = await Promise.all([listAccounts({ includeInactive: true }), getAccountTotals(range.from, range.to)]);
     body = (

@@ -61,9 +61,27 @@ export async function loadLedgerFrom(supabase: Client, key?: string): Promise<Le
       .order("id")
       .range(from, to),
   );
+  const splitRows = await allRowsParallel((from, to) =>
+    supabase
+      .from("transaction_splits")
+      .select("id,user_id,transaction_id,category_id,amount_enc", { count: "exact" })
+      .order("transaction_id")
+      .order("position")
+      .order("id")
+      .range(from, to),
+  );
+  const linesByTx = new Map<string, NonNullable<TxP["lines"]>>();
+  for (const r of splitRows) {
+    if (typeof r.amount_enc !== "string") throw new Error(`transaction_splits.amount_enc is empty for row ${r.id}`);
+    const paisa = decryptAmount(r.amount_enc, amountAad("transaction_splits", "amount_enc", r.id, r.user_id), key);
+    const lines = linesByTx.get(r.transaction_id) ?? [];
+    lines.push({ category_id: r.category_id, paisa });
+    linesByTx.set(r.transaction_id, lines);
+  }
 
   const txs: TxP[] = txRows.map((r) => {
     if (typeof r.amount_enc !== "string") throw new Error(`transactions.amount_enc is empty for row ${r.id}`);
+    const lines = linesByTx.get(r.id);
     return {
       id: r.id,
       account_id: r.account_id,
@@ -72,6 +90,7 @@ export async function loadLedgerFrom(supabase: Client, key?: string): Promise<Le
       is_outflow: r.is_outflow,
       transaction_date: r.transaction_date,
       paisa: decryptAmount(r.amount_enc, amountAad("transactions", "amount_enc", r.id, r.user_id), key),
+      ...(lines && { lines }),
     };
   });
   const accountsP: AccountP[] = accRows.map((a) => {

@@ -20,9 +20,10 @@ export function toBackupRow(table: string, row: Row, key?: string): Record<strin
     out.opening_balance = plain(table, "opening_balance_enc", row, key);
     delete out.opening_balance_enc;
     delete out.current_balance;
-  } else if (table === "transactions" || table === "recurring_transactions") {
+  } else if (table === "transactions" || table === "recurring_transactions" || table === "transaction_splits") {
     out.amount = plain(table, "amount_enc", row, key);
     delete out.amount_enc;
+    delete out.split_category_ids;
   } else if (table === "transfers") {
     out.amount = plain(table, "amount_enc", row, key);
     out.fee = plain(table, "fee_enc", row, key);

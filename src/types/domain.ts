@@ -28,9 +28,14 @@ export type AccountType = (typeof ACCOUNT_TYPES)[number];
 export type Provider = (typeof PROVIDERS)[number];
 export type TransactionType = (typeof TRANSACTION_TYPES)[number];
 
+type CategoryRef = Pick<Category, "id" | "name" | "name_bn" | "color" | "icon">;
+
+export type TransactionSplitLine = { id: string; category_id: string | null; amount: number; category: CategoryRef | null };
+
 export type TransactionWithRefs = Transaction & {
   account: Pick<Account, "id" | "name" | "color" | "icon"> | null;
-  category: Pick<Category, "id" | "name" | "name_bn" | "color" | "icon"> | null;
+  category: CategoryRef | null;
+  splits: TransactionSplitLine[];
 };
 
 /** Result shape for every server action. */

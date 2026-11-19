@@ -6,20 +6,13 @@ import { allRows } from "./ledger-core";
 import { loadLedger } from "./ledger";
 import { netWorthByMonth } from "./aggregates";
 import { plainTransaction } from "./row-mappers";
+import { toExportRow } from "./report-data-rows";
+import type { ExportRow } from "./report-data-rows";
 import { today } from "@/lib/dates";
 import type { DateRange } from "@/lib/dates";
 import { fromPaisa, subMoney, sumMoney, toPaisa } from "@/lib/money";
 
-export type ExportRow = {
-  date: string;
-  type: string;
-  account: string;
-  category: string;
-  description: string;
-  amount: number;
-  signed: number;
-  notes: string;
-};
+export type { ExportRow };
 
 /** All transactions in range with readable names, for CSV/Excel/PDF exports. */
 export async function getExportRows(range: DateRange, limit = 20000): Promise<ExportRow[]> {
@@ -28,7 +21,7 @@ export async function getExportRows(range: DateRange, limit = 20000): Promise<Ex
     await allRows((from, to) =>
       supabase
         .from("transactions")
-        .select("id,user_id,transaction_date,type,is_outflow,amount_enc,description,notes,account:accounts!transactions_account_id_user_id_fkey(name),category:categories!transactions_category_id_user_id_fkey(name)")
+        .select("id,user_id,transaction_date,type,is_outflow,amount_enc,description,notes,account:accounts!transactions_account_id_user_id_fkey(name),category:categories!transactions_category_id_user_id_fkey(name),splits:transaction_splits(id,user_id,category_id,amount_enc,position,category:categories!transaction_splits_category_id_user_id_fkey(name))")
         .gte("transaction_date", range.from)
         .lte("transaction_date", range.to)
         .order("transaction_date", { ascending: true })
@@ -36,19 +29,7 @@ export async function getExportRows(range: DateRange, limit = 20000): Promise<Ex
         .range(from, to),
     )
   ).slice(0, limit);
-  return data.map((r) => {
-    const x = { ...plainTransaction(r), account: r.account, category: r.category } as unknown as { account: { name: string } | null; category: { name: string } | null; transaction_date: string; type: string; is_outflow: boolean; amount: number; description: string | null; notes: string | null };
-    return {
-      date: x.transaction_date,
-      type: x.type,
-      account: x.account?.name ?? "",
-      category: x.category?.name ?? "",
-      description: x.description ?? "",
-      amount: Number(x.amount),
-      signed: x.type === "income" ? x.amount : x.type === "expense" ? -x.amount : x.is_outflow ? -x.amount : x.amount,
-      notes: x.notes ?? "",
-    };
-  });
+  return data.map((r) => toExportRow({ ...plainTransaction(r), account: r.account, category: r.category } as unknown as Parameters<typeof toExportRow>[0]));
 }
 
 export async function getNetWorth() {
