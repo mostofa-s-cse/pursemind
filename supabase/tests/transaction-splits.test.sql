@@ -31,6 +31,15 @@ select pg_temp.check('split_category_ids holds both line categories',
   (select split_category_ids @> array['7f500000-0000-0000-0000-0000000000c1', '7f500000-0000-0000-0000-0000000000c2']::uuid[] and cardinality(split_category_ids) = 2
    from public.transactions where id = '7f500000-0000-0000-0000-0000000000b1'));
 
+insert into public.transactions (id, user_id, account_id, type, amount_enc, category_id, transaction_date) values
+  ('7f500000-0000-0000-0000-0000000000b3', '7f500000-0000-0000-0000-000000000001', '7f500000-0000-0000-0000-0000000000a1', 'expense', 'v1.t.t.t', '7f500000-0000-0000-0000-0000000000c1', current_date);
+select pg_temp.check('the category filter returns a split transaction once for either of its categories',
+  (select count(*) = 1 from public.transactions where (category_id = '7f500000-0000-0000-0000-0000000000c1' or split_category_ids @> array['7f500000-0000-0000-0000-0000000000c1']::uuid[]) and id = '7f500000-0000-0000-0000-0000000000b1')
+  and (select count(*) = 1 from public.transactions where (category_id = '7f500000-0000-0000-0000-0000000000c2' or split_category_ids @> array['7f500000-0000-0000-0000-0000000000c2']::uuid[]) and id = '7f500000-0000-0000-0000-0000000000b1'));
+select pg_temp.check('the category filter returns split and single-category transactions together, each once',
+  (select count(*) = 2 and count(distinct id) = 2 and bool_and(id in ('7f500000-0000-0000-0000-0000000000b1', '7f500000-0000-0000-0000-0000000000b3'))
+   from public.transactions where category_id = '7f500000-0000-0000-0000-0000000000c1' or split_category_ids @> array['7f500000-0000-0000-0000-0000000000c1']::uuid[]));
+
 delete from public.transaction_splits where id = '7f500000-0000-0000-0000-0000000000d2';
 select pg_temp.check('deleting a line shrinks the array',
   (select split_category_ids = array['7f500000-0000-0000-0000-0000000000c1']::uuid[] from public.transactions where id = '7f500000-0000-0000-0000-0000000000b1'));
