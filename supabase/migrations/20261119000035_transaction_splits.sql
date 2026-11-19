@@ -32,7 +32,7 @@ declare
 begin
   select coalesce(array_agg(category_id order by position), '{}') into v_ids
     from public.transaction_splits where transaction_id = v_tx and category_id is not null;
-  update public.transactions set split_category_ids = v_ids where id = v_tx and split_category_ids is distinct from v_ids;
+  update public.transactions set split_category_ids = v_ids where id = v_tx;
   return null;
 end;
 $$;

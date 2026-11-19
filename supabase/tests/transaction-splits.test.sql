@@ -60,6 +60,13 @@ select pg_temp.check('seal_amounts seals a line marker',
 insert into counts select 'sealed lines are never overwritten', public.seal_amounts('transaction_splits', jsonb_build_array(jsonb_build_object('id', '7f500000-0000-0000-0000-0000000000d6', 'enc', 'v1.other.x.y')));
 select pg_temp.check('sealed lines are never overwritten', (select n = 0 from counts where k = 'sealed lines are never overwritten'));
 
+create temp table marks (v bigint);
+grant all on marks to public;
+insert into marks select ledger_version from public.profiles where id = '7f500000-0000-0000-0000-000000000001';
+update public.transaction_splits set amount_enc = 'v1.new.x.y' where id = '7f500000-0000-0000-0000-0000000000d6';
+select pg_temp.check('changing only a line amount bumps the ledger version',
+  (select ledger_version > (select v from marks) from public.profiles where id = '7f500000-0000-0000-0000-000000000001'));
+
 select pg_temp.as_user('7f500000-0000-0000-0000-000000000002');
 select pg_temp.check('another user cannot see the lines', (select count(*) = 0 from public.transaction_splits));
 select pg_temp.check('another user cannot add a line to the transaction', pg_temp.denied($$insert into public.transaction_splits (user_id, transaction_id, amount_enc, position) values ('7f500000-0000-0000-0000-000000000002', '7f500000-0000-0000-0000-0000000000b1', 'v1.z.z.z', 0)$$));
@@ -85,8 +92,19 @@ select pg_temp.check('restore rebuilds the filter column from the remapped categ
 select pg_temp.check('a line whose transaction is missing from the backup is skipped',
   (select count(*) = 2 from public.transaction_splits));
 
+select pg_temp.as_user('7f500000-0000-0000-0000-000000000002');
+insert into public.accounts (id, user_id, name, type, opening_balance_enc) values ('7f500000-0000-0000-0000-0000000000a2', '7f500000-0000-0000-0000-000000000002', 'B', 'cash', 'v1.x.y.z');
+insert into public.transactions (id, user_id, account_id, type, amount_enc, transaction_date) values
+  ('7f500000-0000-0000-0000-0000000000b2', '7f500000-0000-0000-0000-000000000002', '7f500000-0000-0000-0000-0000000000a2', 'expense', 'v1.t.t.t', current_date);
+insert into public.transaction_splits (id, user_id, transaction_id, amount_enc, position) values
+  ('7f500000-0000-0000-0000-0000000000d7', '7f500000-0000-0000-0000-000000000002', '7f500000-0000-0000-0000-0000000000b2', 'plain:100', 0);
 reset role;
-select pg_temp.check('the worker finds users with unsealed lines', '7f500000-0000-0000-0000-000000000001' in (select public.users_with_unsealed_amounts()));
+select pg_temp.check('a line marker alone puts the user on the worker list', '7f500000-0000-0000-0000-000000000002' in (select public.users_with_unsealed_amounts()));
+set local role authenticated;
+select pg_temp.as_user('7f500000-0000-0000-0000-000000000002');
+select public.seal_amounts('transaction_splits', jsonb_build_array(jsonb_build_object('id', '7f500000-0000-0000-0000-0000000000d7', 'enc', 'v1.s.s.s')));
+reset role;
+select pg_temp.check('a sealed line takes the user off the worker list', '7f500000-0000-0000-0000-000000000002' not in (select public.users_with_unsealed_amounts()));
 
 select name, case when ok then 'PASS' else 'FAIL' end from results;
 do $$ begin if exists (select 1 from results where not ok) then raise exception 'transaction-splits checks failed'; end if; end $$;
