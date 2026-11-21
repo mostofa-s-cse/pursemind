@@ -115,7 +115,8 @@
       "inDays": "{{n}} দিন পর",
       "bill": "নিয়মিত",
       "debtOwed": "আপনার পাওনা",
-      "debtOwe": "আপনার দেনা"
+      "debtOwe": "আপনার দেনা",
+      "total": "মোট দেয়"
     },
     "allocation": "টাকা কোথায় আছে",
     "debtsTitle": "দেনা-পাওনা",
@@ -179,7 +180,12 @@
         "weekday": "কোন দিন বেশি খরচ হয়"
       },
       "done": "হয়েছে"
-    }
+    },
+    "cardHolder": "কার্ডধারী",
+    "cardAccounts": "অ্যাকাউন্ট",
+    "accountsCount_one": "{{formatted}}টি অ্যাকাউন্ট",
+    "accountsCount_other": "{{formatted}}টি অ্যাকাউন্ট",
+    "last6Months": "গত ৬ মাস"
   },
   "accounts": {
     "title": "অ্যাকাউন্ট ও ওয়ালেট",

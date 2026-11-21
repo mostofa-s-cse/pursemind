@@ -1,6 +1,7 @@
 import { Children } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { cookies } from "next/headers";
 import { ArrowDownLeftIcon, ArrowUpRightIcon, PiggyBankIcon, ScaleIcon, ReceiptTextIcon } from "lucide-react";
 import { getT } from "@/i18n/server";
 import { Amount } from "@/components/shared/amount";
@@ -16,6 +17,8 @@ import { BudgetCard } from "@/features/dashboard/budget-card";
 import { GoalsCard } from "@/features/dashboard/goals-card";
 import { HealthCard } from "@/features/dashboard/health-card";
 import { HeroCard } from "@/features/dashboard/hero-card";
+import { BazaarDashboard } from "@/features/dashboard/bazaar-dashboard";
+import { parseSkin, SKIN_COOKIE } from "@/lib/skin";
 import { DebtsCard } from "@/features/dashboard/debts-card";
 import { DeltaBadge } from "@/features/dashboard/delta-badge";
 import { InsightsStrip } from "@/features/dashboard/insights-strip";
@@ -78,6 +81,18 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const hasAnyData = data.accounts.length > 0;
   const hidden = parseHidden(profile?.dashboard_widgets);
   const show = (id: WidgetId) => !hidden.includes(id);
+
+  // Sunrise Bazaar skin: the design's own dashboard layout, filled with the same data.
+  if (hasAnyData && parseSkin((await cookies()).get(SKIN_COOKIE)?.value) === "bazaar") {
+    return (
+      <BazaarDashboard
+        data={data}
+        categories={categories}
+        greeting={firstName ? t(greeting, { name: firstName }) : tc("nav.dashboard")}
+        userName={profile?.full_name ?? ""}
+      />
+    );
+  }
 
   const trendPanel = (
     <Panel title={t("dashboard.spendingTrend")}>

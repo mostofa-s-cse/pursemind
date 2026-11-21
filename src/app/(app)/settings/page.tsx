@@ -11,6 +11,9 @@ import { MfaSettings } from "@/features/auth/mfa-forms";
 import { isSupport } from "@/lib/admin/roles";
 import { AvatarUpload } from "@/features/settings/avatar-upload";
 import { getAvatarUrl } from "@/lib/data/avatar";
+import { cookies } from "next/headers";
+import { AppearanceSettings } from "@/features/settings/appearance";
+import { parseSkin, SKIN_COOKIE } from "@/lib/skin";
 import { SettingsTabs } from "@/features/settings/settings-tabs";
 import { parseSettingsTab } from "@/features/settings/tabs";
 
@@ -30,6 +33,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
   ]);
   const factorId = factors?.totp.find((f) => f.status === "verified")?.id ?? null;
   const staff = isSupport(profile);
+  const skin = parseSkin((await cookies()).get(SKIN_COOKIE)?.value);
   const query = await searchParams;
   const mfaRequired = staff || query.mfa === "required";
   const initial = query.mfa === "required" ? "security" : parseSettingsTab(query.tab);
@@ -39,7 +43,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
       <PageHeader title={t("title")} description={t("subtitle")} />
       <SettingsTabs
         initial={initial}
-        labels={{ profile: t("profile.title"), security: t("security.title"), categories: t("categories.title"), backup: t("backup.title"), danger: t("danger.title") }}
+        labels={{ profile: t("profile.title"), appearance: t("appearance.title"), security: t("security.title"), categories: t("categories.title"), backup: t("backup.title"), danger: t("danger.title") }}
         panels={{
           profile: (
       <div className="grid gap-4 @4xl/main:grid-cols-2">
@@ -52,6 +56,11 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
           <PasswordForm />
         </Panel>
       </div>
+          ),
+          appearance: (
+      <Panel title={t("appearance.title")}>
+        <AppearanceSettings initialSkin={skin} />
+      </Panel>
           ),
           security: (
       <Panel title={t("security.title")}>

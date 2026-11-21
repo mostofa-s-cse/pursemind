@@ -1,6 +1,6 @@
 {
   "title": "Settings",
-  "subtitle": "Your profile, categories and data.",
+  "subtitle": "Your profile, appearance, categories and data.",
   "profile": {
     "title": "Profile",
     "name": "Full name",
@@ -117,5 +117,22 @@
     "cancel": "Cancel",
     "enabled": "Two-step sign-in is on",
     "disabled": "Two-step sign-in is off"
+  },
+  "appearance": {
+    "title": "Appearance",
+    "modeTitle": "Mode",
+    "modeHint": "Light, dark, or follow your device.",
+    "styleTitle": "Style",
+    "styleHint": "The look of the whole app. It is saved on this device.",
+    "lite": {
+      "name": "Lite",
+      "desc": "Calm emerald, ink and gold. The original look."
+    },
+    "bazaar": {
+      "name": "Sunrise Bazaar",
+      "desc": "Warm saffron, coral and teal with stitched cards and a market awning."
+    },
+    "current": "In use",
+    "applied": "Style changed to {{name}}"
   }
 }

@@ -11,6 +11,8 @@ import { AppSidebar } from "./app-sidebar";
 import { HeaderLead } from "./header-lead";
 import { AppFooter } from "./app-footer";
 import { MobileNav } from "./mobile-nav";
+import { BazaarShell } from "@/components/skin/bazaar-shell";
+import { parseSkin, SKIN_COOKIE } from "@/lib/skin";
 import { UserMenu } from "./user-menu";
 
 export async function AppShell({
@@ -31,7 +33,17 @@ export async function AppShell({
   const { t } = await getT("common");
   const { t: tl, lng } = await getT("landing");
   // shadcn's sidebar remembers expanded/collapsed in this cookie; read it so the first paint matches.
-  const defaultOpen = (await cookies()).get("sidebar_state")?.value !== "false";
+  const jar = await cookies();
+  const defaultOpen = jar.get("sidebar_state")?.value !== "false";
+
+  // "Sunrise Bazaar" skin: the design's top-bar layout instead of the sidebar.
+  if (parseSkin(jar.get(SKIN_COOKIE)?.value) === "bazaar") {
+    return (
+      <BazaarShell name={name} email={email} unread={unread} avatarUrl={avatarUrl} showAdmin={showAdmin}>
+        {children}
+      </BazaarShell>
+    );
+  }
 
   return (
     <SidebarProvider defaultOpen={defaultOpen}>

@@ -115,7 +115,8 @@
       "inDays": "In {{n}} days",
       "bill": "Recurring",
       "debtOwed": "Owes you",
-      "debtOwe": "You owe"
+      "debtOwe": "You owe",
+      "total": "Total due"
     },
     "allocation": "Where your money sits",
     "debtsTitle": "Lending and borrowing",
@@ -179,7 +180,12 @@
         "weekday": "Which days you spend most"
       },
       "done": "Done"
-    }
+    },
+    "cardHolder": "Card holder",
+    "cardAccounts": "Accounts",
+    "accountsCount_one": "{{formatted}} account",
+    "accountsCount_other": "{{formatted}} accounts",
+    "last6Months": "Last 6 months"
   },
   "accounts": {
     "title": "Accounts & Wallets",

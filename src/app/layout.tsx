@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import { headers } from "next/headers";
-import { Anek_Bangla, Geist_Mono, IBM_Plex_Sans, Plus_Jakarta_Sans } from "next/font/google";
+import { cookies, headers } from "next/headers";
+import { Anek_Bangla, Baloo_Da_2, Geist_Mono, Hind_Siliguri, IBM_Plex_Sans, Plus_Jakarta_Sans } from "next/font/google";
 import localFont from "next/font/local";
 import { I18nProvider } from "next-i18next/client";
 import { ThemeProvider } from "next-themes";
@@ -11,6 +11,8 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { getResources, getT } from "@/i18n/server";
 import { getSettings } from "@/lib/settings";
 import "./globals.css";
+import "./skin-bazaar.css";
+import { parseSkin, SKIN_COOKIE } from "@/lib/skin";
 import { APP_NAME } from "@/lib/brand";
 
 // Fewer weights and subsets mean fewer font files on every first visit; the browser uses the nearest weight for a missing one.
@@ -50,6 +52,23 @@ const display = Plus_Jakarta_Sans({
   preload: false, // marketing headlines only; the app does not use it
 });
 
+// Latin faces of the "Sunrise Bazaar" skin (Settings > Appearance); Bangla stays Anek Bangla in every skin. Not preloaded: the browser only downloads
+// them when the skin is on, because the default "lite" skin never references them.
+const baloo = Baloo_Da_2({
+  variable: "--font-baloo",
+  subsets: ["latin"], // Latin only: Bangla text falls through to Anek Bangla in the font stack
+  weight: ["500", "600", "700", "800"],
+  display: "swap",
+  preload: false,
+});
+const hind = Hind_Siliguri({
+  variable: "--font-hind",
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  display: "swap",
+  preload: false,
+});
+
 const CLIENT_NAMESPACES = ["common", "finance", "settings", "auth", "reports", "ai"];
 
 const mono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"], preload: false, display: "swap" });
@@ -75,11 +94,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const resources = getResources(i18n, CLIENT_NAMESPACES, [lng]);
   const nonce = (await headers()).get("x-nonce") ?? undefined;
   const { defaults } = await getSettings();
+  const skin = parseSkin((await cookies()).get(SKIN_COOKIE)?.value);
 
   // Extensions (Grammarly, ColorZilla, password managers) add attributes to <body> before React loads; that is not our bug.
   return (
     <I18nProvider language={lng} resources={resources}>
-      <html lang={lng} data-scroll-behavior="smooth" suppressHydrationWarning className={`${plex.variable} ${bengali.variable} ${bengaliDigits.variable} ${display.variable} ${mono.variable}`}>
+      <html lang={lng} data-skin={skin} data-scroll-behavior="smooth" suppressHydrationWarning className={`${plex.variable} ${bengali.variable} ${bengaliDigits.variable} ${display.variable} ${mono.variable} ${baloo.variable} ${hind.variable}`}>
         <body suppressHydrationWarning>
           <ThemeProvider attribute="class" defaultTheme={defaults.theme} enableSystem disableTransitionOnChange nonce={nonce}>
             <TooltipProvider delay={150}>

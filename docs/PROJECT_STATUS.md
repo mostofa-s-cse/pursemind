@@ -205,6 +205,19 @@ Plan and status in `docs/SECURITY_PLAN.md`. Done: recorded consent (migration 01
 
 Landing page: the owner kept the original design (dark aurora hero, phone mockup, wallet logos, cursor effects). The calm/midnight/bazaar alternatives were tried and removed; Terms and Privacy keep the shared `PublicHeader`/`PublicFooter` from `public-chrome.tsx`.
 
+## Skins: Lite and Sunrise Bazaar (2026-11-21, branch `feat/themes`, not committed yet)
+
+Two visual styles, independent of light/dark. **Lite** is the original look and the default. **Sunrise Bazaar** is a copy of `design/bazaar-v3-glass-lite.html` (saffron, coral, magenta, teal; Baloo Da 2 + Hind Siliguri; stitched cards; market awning; sun-over-the-river hero by day, moon and stars by night).
+
+- **Switch:** Settings > Appearance (mode light/dark/system, style Lite/Sunrise Bazaar). The choice is the cookie `pm-skin` (`src/lib/skin.ts`, `skin-client.ts`); the root layout reads it (`parseSkin`, unknown values fall back to `lite`) and sets `<html data-skin>`. After a change `router.refresh()` re-renders the server parts.
+- **Shell:** with the skin on, `AppShell` renders `BazaarShell` (`src/components/skin/`) instead of the sidebar: awning, brand, top nav (the design's five pages, the rest under More), language, theme, bell, user menu, Add transaction; a floating bottom bar with a round Add button on phones. Every page lives inside `<div class="bz">`.
+- **CSS:** `src/app/skin-bazaar-design.css` is GENERATED from the design by `node scripts/port-bazaar-css.mjs` (every selector scoped under `.bz`, dark = `html.dark .bz`, keyframes `bzd-*`, wrapped in `@layer components` so Tailwind utilities still win on other pages). Do not edit it by hand; change the design file or the script and re-run. `src/app/skin-bazaar.css` holds the token overrides (shadcn variables, light and dark) that restyle every other page, plus the extra rules the static design does not have. After editing CSS, `rm -rf .next`.
+- **Dashboard:** `src/features/dashboard/bazaar-dashboard.tsx` is the design's own layout filled with the user's data (hero with balance and wallet card, insight tickets, accounts, four KPI tiles, spending by category, 6-month income vs expenses, budgets, goal, coming up, recent transactions). It does **not** have the Lite extras (health score, heatmap, weekday and pace charts, customise widgets); the user's hidden-widget choices only apply in Lite.
+- **Not ported:** the animated page pattern picker, the manual morning/night switch of the hero (light = morning, dark = night), the design's interface-states section, split-detail expand in the transaction list (a row opens the normal details dialog).
+- **QA:** two reviewer passes. Fixed: card specificity against globals.css, dialog clicks bubbling into the transaction row, blank budget names, Lite FAB icon, layered design CSS, keyboard and Escape handling of the menus. Known: in the 521-1099 px layout the nav sits visually below the action buttons but first in the DOM (the design does the same).
+- **Checked in the browser** (prod build, local data): light and dark, 1440 and 390 px, English and Bangla, switching both ways, reload persistence, Lite untouched. Not checked: other pages (transactions, budgets, accounts...) in Bazaar beyond token colours, tablet widths.
+- Tests: `src/lib/skin.test.ts`. Lint 0 errors, 290 tests, i18n check, `next build` pass.
+
 ## Suggested next steps
 
 0a. **Admin role (resume here)**: phases 1-2 done. Phase 3 is built (migration 015, settings reader, enforcement, `/admin/settings` screen and `saveSetting`) and tested at unit/SQL level, but nothing has been checked in a browser yet. Follow "Resume here (phase 3)" in `docs/ADMIN_PLAN.md`. After that: the token_hash email flow for admin-sent reset emails, see `docs/ADMIN_PLAN.md` and tick its checkboxes as pieces ship. Need the first production admin's email.
