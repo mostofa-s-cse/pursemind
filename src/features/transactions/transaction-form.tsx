@@ -117,7 +117,7 @@ export function TransactionFormProvider({
       receiptPath: tx.receipt_url ?? "",
       isOutflow: tx.is_outflow,
       requestId: undefined,
-      splits: tx.splits?.length ? tx.splits.map((l) => ({ categoryId: l.category_id ?? "", amount: String(l.amount) })) : undefined,
+      splits: tx.splits?.length ? tx.splits.map((l) => ({ categoryId: l.category_id ?? "", accountId: l.account_id ?? tx.account_id, amount: String(l.amount) })) : undefined,
     });
     setOptions(null);
     setNonce((n) => n + 1);

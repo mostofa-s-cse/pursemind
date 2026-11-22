@@ -77,12 +77,13 @@ export function TransactionForm({
     splitRef.current = on;
     setSplit(on);
     if (on) {
-      setValue("splits", seedSplits(getValues("categoryId") ?? "", getValues("amount") ?? ""));
+      setValue("splits", seedSplits(getValues("categoryId") ?? "", getValues("amount") ?? "", getValues("accountId") ?? ""));
       return;
     }
     const single = collapseSplits(getValues("splits") ?? []);
     setValue("categoryId", single.categoryId);
     setValue("amount", single.amount);
+    if (single.accountId) setValue("accountId", single.accountId);
     setValue("splits", undefined);
   };
 
@@ -198,18 +199,20 @@ export function TransactionForm({
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field id="tx-account" label={t("transactions.account")} error={errors.accountId?.message}>
-          <FormSelect control={control} name="accountId" id="tx-account" aria-invalid={!!errors.accountId}>
-              <option value="" disabled>
-                {t("transactions.selectAccount")}
-              </option>
-              {accountOptions.map((a) => (
-                <option key={a.id} value={a.id}>
-                  {a.name}
+        {split ? null : (
+          <Field id="tx-account" label={t("transactions.account")} error={errors.accountId?.message}>
+            <FormSelect control={control} name="accountId" id="tx-account" aria-invalid={!!errors.accountId}>
+                <option value="" disabled>
+                  {t("transactions.selectAccount")}
                 </option>
-              ))}
-          </FormSelect>
-        </Field>
+                {accountOptions.map((a) => (
+                  <option key={a.id} value={a.id}>
+                    {a.name}
+                  </option>
+                ))}
+            </FormSelect>
+          </Field>
+        )}
 
         {type === "adjustment" ? (
           <Field id="tx-direction" label={t("transactions.direction")}>
@@ -255,6 +258,7 @@ export function TransactionForm({
               setValue={setValue}
               errors={errors}
               categories={visibleCategories}
+              accounts={accountOptions}
               label={label}
               validate={formState.isSubmitted}
             />

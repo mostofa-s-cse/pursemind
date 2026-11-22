@@ -407,6 +407,26 @@ UI only, no migration.
 - Header on phones shows the full name. Not done: a fuller landing redesign, the hero's floating cards on phones (hidden below `sm`).
 - Trap again: after editing `globals.css`, `rm -rf .next` and restart dev, or the change looks like it did nothing.
 
+## Split lines with their own account (2026-11-22, branch `feat/split-accounts`)
+
+Each line of a split expense picks its own account: bus fare from Cash, food from bKash, shopping on the card. Migration `20261122000036_split_accounts.sql`; SQL checks in `supabase/tests/split-accounts.test.sql`.
+
+| Piece | Where |
+|---|---|
+| `transaction_splits.account_id` (nullable, composite FK to accounts, cascade) | migration 036 |
+| `transactions.split_account_ids uuid[]` kept by the trigger, GIN index, used by the account filter | migration 036 |
+| `replace_transaction_splits` and `restore_backup` carry/remap the line account | migration 036 |
+| Deleting an account first deletes the split transactions that have a line on it (trigger `accounts_delete_split_transactions`) | migration 036 |
+| `expandByAccount` in `aggregates.ts`: `loadLedgerFrom` turns a multi-account split into one entry per account (same id, that account's lines and sum), so balances, cash flow, per-account reports and the account page chart need no special case | `ledger-core.ts` |
+| Form: account select under every line, the single Account field is hidden while splitting | `split-rows.tsx`, `transaction-form-body.tsx` |
+
+Rules and traps:
+- The parent row's `account_id` is the first line's account; the lines are the truth. Lines saved before this change have `account_id = null` and fall back to the parent's account.
+- `transactionCount` counts distinct ids, because a split paid from two accounts is two ledger entries but one transaction.
+- The transaction list filtered by account matches the parent account or any line account, and shows the whole amount, not that account's share. The details dialog lists each line with its account.
+- Deploy: apply migration 036, no backfill; the app reads old rows unchanged. Roll back by dropping the trigger, the two columns and restoring the 035 versions of `replace_transaction_splits`, `sync_split_category_ids`, `restore_backup`.
+- Browser check 2026-11-22 on the dev server: Transportation 50 Cash + Food 400 bKash + Groceries 200 BRAC saved, three lines with three accounts in the DB, details dialog lists them.
+
 ## Split categories (2026-11-19, branch `feat/split-categories`)
 
 One expense can be split across categories (Food 300 + Transport 200 = 500). Migration `20261119000035_transaction_splits.sql`; deploy steps in `docs/deployment/feat-split-categories.md`.

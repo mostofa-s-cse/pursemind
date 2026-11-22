@@ -777,6 +777,7 @@ export type Database = {
       }
       transaction_splits: {
         Row: {
+          account_id: string | null
           amount_enc: string
           category_id: string | null
           created_at: string
@@ -786,6 +787,7 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          account_id?: string | null
           amount_enc: string
           category_id?: string | null
           created_at?: string
@@ -795,6 +797,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          account_id?: string | null
           amount_enc?: string
           category_id?: string | null
           created_at?: string
@@ -804,6 +807,13 @@ export type Database = {
           user_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "transaction_splits_account_fkey"
+            columns: ["account_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "accounts"
+            referencedColumns: ["id", "user_id"]
+          },
           {
             foreignKeyName: "transaction_splits_category_id_user_id_fkey"
             columns: ["category_id", "user_id"]
@@ -840,6 +850,7 @@ export type Database = {
           notes: string | null
           receipt_url: string | null
           recurring_id: string | null
+          split_account_ids: string[]
           split_category_ids: string[]
           transaction_date: string
           transfer_id: string | null
@@ -859,6 +870,7 @@ export type Database = {
           notes?: string | null
           receipt_url?: string | null
           recurring_id?: string | null
+          split_account_ids?: string[]
           split_category_ids?: string[]
           transaction_date?: string
           transfer_id?: string | null
@@ -878,6 +890,7 @@ export type Database = {
           notes?: string | null
           receipt_url?: string | null
           recurring_id?: string | null
+          split_account_ids?: string[]
           split_category_ids?: string[]
           transaction_date?: string
           transfer_id?: string | null

@@ -310,6 +310,7 @@
     "splitRemoveRow": "Remove category {{n}}",
     "splitRowCategory": "Category {{n}}",
     "splitRowAmount": "Amount for category {{n}}",
+    "splitRowAccount": "Account for category {{n}}",
     "splitSelectCategory": "Choose a category",
     "splitMore": "+{{formatted}}",
     "splitMoreLabel_one": "and {{formatted}} more category",

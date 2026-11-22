@@ -20,6 +20,7 @@ export function SplitRows({
   setValue,
   errors,
   categories,
+  accounts,
   label,
   validate,
 }: {
@@ -28,6 +29,7 @@ export function SplitRows({
   setValue: UseFormSetValue<TransactionFormInput>;
   errors: FieldErrors<TransactionFormInput>;
   categories: Category[];
+  accounts: { id: string; name: string }[];
   label: (c: Category) => string;
   validate: boolean;
 }) {
@@ -81,10 +83,26 @@ export function SplitRows({
                 <MinusIcon />
               </Button>
             </div>
-            {(rowError?.categoryId || rowError?.amount) && (
+            <FormSelect
+              control={control}
+              name={`splits.${i}.accountId`}
+              aria-label={t("transactions.splitRowAccount", { n: formatNumber(i + 1, i18n.language, 0) })}
+              aria-invalid={!!rowError?.accountId}
+            >
+              <option value="" disabled>
+                {t("transactions.selectAccount")}
+              </option>
+              {accounts.map((a) => (
+                <option key={a.id} value={a.id}>
+                  {a.name}
+                </option>
+              ))}
+            </FormSelect>
+            {(rowError?.categoryId || rowError?.amount || rowError?.accountId) && (
               <p role="alert" className="text-xs text-destructive">
                 {[
                   rowError.categoryId && t(messageKey(rowError.categoryId.message, "validation.categoryRequired")),
+                  rowError.accountId && t(messageKey(rowError.accountId.message, "validation.accountRequired")),
                   rowError.amount && t(messageKey(rowError.amount.message, "validation.amountInvalid")),
                 ].filter(Boolean).join(" ")}
               </p>
@@ -102,7 +120,7 @@ export function SplitRows({
         variant="outline"
         size="sm"
         disabled={fields.length >= MAX_SPLIT_ROWS}
-        onClick={() => append({ categoryId: "", amount: "" })}
+        onClick={() => append({ categoryId: "", accountId: rows[rows.length - 1]?.accountId ?? "", amount: "" })}
       >
         <PlusIcon aria-hidden="true" />
         {t("transactions.splitAddRow")}

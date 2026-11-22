@@ -310,6 +310,7 @@
     "splitRemoveRow": "ক্যাটাগরি {{n}} সরান",
     "splitRowCategory": "ক্যাটাগরি {{n}}",
     "splitRowAmount": "ক্যাটাগরি {{n}}-এর অঙ্ক",
+    "splitRowAccount": "ক্যাটাগরি {{n}}-এর অ্যাকাউন্ট",
     "splitSelectCategory": "ক্যাটাগরি বেছে নিন",
     "splitMore": "+{{formatted}}",
     "splitMoreLabel_one": "আরও {{formatted}}টি ক্যাটাগরি",

@@ -67,7 +67,7 @@ export const backupSchema = z.object({
     category_id: nullableUuid, description: nullableText(500), transaction_date: date, notes: nullableText(2000),
     receipt_url: nullableText(300), transfer_id: nullableUuid, recurring_id: nullableUuid,
   })),
-  transaction_splits: rows(z.object({ transaction_id: uuid, category_id: nullableUuid, amount: money, position: z.number().int().min(0).max(32767) })),
+  transaction_splits: rows(z.object({ transaction_id: uuid, category_id: nullableUuid, account_id: nullableUuid.optional(), amount: money, position: z.number().int().min(0).max(32767) })),
   budgets: rows(z.object({ category_id: uuid, month: date, amount: money })),
   savings_goals: rows(z.object({
     id: uuid, name: text(80).min(1), target_amount: money, target_date: nullableDate, color: color.optional(), icon: text(40).optional(),

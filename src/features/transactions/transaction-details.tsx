@@ -154,8 +154,7 @@ export function TransactionDetailsDialog({ tx, locale, onClose }: { tx: Transact
   const rows: [string, React.ReactNode][] = tx
     ? [
         [t("transactions.type"), tc(`kind.${tx.type}`)],
-        [t("transactions.account"), tx.account?.name ?? "—"],
-        ...(tx.splits.length ? [] : ([[t("transactions.category"), category ?? "—"]] as [string, React.ReactNode][])),
+        ...(tx.splits.length ? [] : ([[t("transactions.account"), tx.account?.name ?? "—"], [t("transactions.category"), category ?? "—"]] as [string, React.ReactNode][])),
         [t("transactions.date"), formatDate(tx.transaction_date, locale, "long")],
         [t("transactions.description"), tx.description || "—"],
         [t("transactions.notes"), tx.notes ? <span className="whitespace-pre-wrap break-words">{tx.notes}</span> : "—"],
@@ -200,7 +199,10 @@ export function TransactionDetailsDialog({ tx, locale, onClose }: { tx: Transact
                     <li key={line.id} className="flex items-center justify-between gap-4 py-2.5">
                       <span className="flex min-w-0 items-center gap-2">
                         {line.category && <IconChip name={line.category.icon} color={line.category.color} className="size-6" />}
-                        <span className="truncate">{categoryLabel(line.category, locale) ?? t("transactions.uncategorized")}</span>
+                        <span className="min-w-0">
+                          <span className="block truncate">{categoryLabel(line.category, locale) ?? t("transactions.uncategorized")}</span>
+                          <span className="block truncate text-xs text-muted-foreground">{line.account?.name ?? tx.account?.name ?? "—"}</span>
+                        </span>
                       </span>
                       <Amount value={line.amount} locale={locale} tone={toneOf(tx)} className="shrink-0" />
                     </li>

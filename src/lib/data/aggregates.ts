@@ -15,7 +15,7 @@ export type TxP = {
   /** The decrypted amount, always positive. */
   paisa: number;
   /** Split expense: one entry per line; the parent's own category_id is then null. */
-  lines?: { category_id: string | null; paisa: number }[];
+  lines?: { category_id: string | null; account_id?: string | null; paisa: number }[];
 };
 export type AccountP = { id: string; opening_paisa: number; is_active: boolean };
 export type Bucket = "day" | "week" | "month";
@@ -25,6 +25,33 @@ const inRange = (t: TxP, from: string, to: string) => t.transaction_date >= from
 
 /** Effect on the account: income +, expense -, transfer and adjustment legs by direction. */
 export const signed = (t: TxP): number => (t.type === "income" ? t.paisa : t.type === "expense" ? -t.paisa : t.is_outflow ? -t.paisa : t.paisa);
+
+/**
+ * A split expense whose lines are paid from different accounts becomes one entry per account (same id, that account's
+ * lines, amount = their sum), so balances, cash flow and per-account reports need no special case. Lines without an
+ * account (saved before per-line accounts) use the transaction's own account.
+ */
+export function expandByAccount(txs: TxP[]): TxP[] {
+  const out: TxP[] = [];
+  for (const t of txs) {
+    if (!t.lines?.length) {
+      out.push(t);
+      continue;
+    }
+    const groups = new Map<string, NonNullable<TxP["lines"]>>();
+    for (const l of t.lines) {
+      const acc = l.account_id ?? t.account_id;
+      groups.set(acc, [...(groups.get(acc) ?? []), l]);
+    }
+    if (groups.size === 1) {
+      const [acc] = groups.keys();
+      out.push(acc === t.account_id ? t : { ...t, account_id: acc });
+      continue;
+    }
+    for (const [acc, lines] of groups) out.push({ ...t, account_id: acc, paisa: lines.reduce((n, l) => n + l.paisa, 0), lines });
+  }
+  return out;
+}
 
 export function accountBalances(accounts: AccountP[], txs: TxP[]): Map<string, number> {
   const out = new Map(accounts.map((a) => [a.id, a.opening_paisa]));
@@ -48,7 +75,8 @@ export function categoryTotals(
 }
 
 export function transactionCount(txs: TxP[], o: { from: string; to: string; kind: "income" | "expense"; accountId?: string }): number {
-  return txs.filter((t) => t.type === o.kind && inRange(t, o.from, o.to) && (!o.accountId || t.account_id === o.accountId)).length;
+  // A split paid from several accounts appears once per account, but it is still one transaction.
+  return new Set(txs.filter((t) => t.type === o.kind && inRange(t, o.from, o.to) && (!o.accountId || t.account_id === o.accountId)).map((t) => t.id)).size;
 }
 
 const bucketOf = (date: string, bucket: Bucket) =>

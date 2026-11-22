@@ -44,7 +44,8 @@ export async function saveTransaction(rawId: unknown, input: unknown): Promise<A
   // The row id is part of the ciphertext's authenticated data, so it exists before the insert.
   const rowId = id ?? crypto.randomUUID();
   const row = {
-    account_id: v.accountId,
+    // A split transaction keeps its first line's account here; the lines carry the real account of each part.
+    account_id: v.splits?.[0]?.accountId ?? v.accountId,
     type: v.type,
     amount_enc: sealAmount("transactions", "amount_enc", rowId, user.id, v.amount),
     is_outflow: v.type === "adjustment" ? v.isOutflow : false,
@@ -69,7 +70,7 @@ export async function saveTransaction(rawId: unknown, input: unknown): Promise<A
   if (v.splits || id) {
     const lines = (v.splits ?? []).map((l, position) => {
       const lineId = crypto.randomUUID();
-      return { id: lineId, category_id: l.categoryId, amount_enc: sealAmount("transaction_splits", "amount_enc", lineId, user.id, l.amount), position };
+      return { id: lineId, category_id: l.categoryId, account_id: l.accountId, amount_enc: sealAmount("transaction_splits", "amount_enc", lineId, user.id, l.amount), position };
     });
     const { error } = await supabase.rpc("replace_transaction_splits", { p_transaction_id: rowId, p_lines: lines });
     if (error) {
