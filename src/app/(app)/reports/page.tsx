@@ -6,11 +6,13 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { PageHeader } from "@/components/shared/page-header";
 import { PeriodFilter } from "@/components/shared/period-filter";
 import { CashflowBars } from "@/components/charts/cashflow-bars";
-import { KpiCard } from "@/features/dashboard/kpi-card";
-import { KpiRow } from "@/features/dashboard/kpi-row";
+import { GradientStat } from "@/components/shared/gradient-stat";
+import { PrivateAmount } from "@/components/shared/private-amount";
+import { BrandLogo, isBrand } from "@/components/brand-logo";
+import { Icon } from "@/components/icon";
 import { CategoryDonut } from "@/components/charts/category-donut";
 import { TrendArea } from "@/components/charts/trend-area";
-import { Panel, StatCard } from "@/features/dashboard/stat-card";
+import { Panel } from "@/features/dashboard/stat-card";
 import { ExportMenu } from "@/features/reports/export-menu";
 import { getAccountTotals, listAccounts } from "@/lib/data/accounts";
 import { categoryLabel, listCategories } from "@/lib/data/categories";
@@ -18,9 +20,9 @@ import { getNetWorth, getSavingsReport } from "@/lib/data/report-data";
 import { getCashflow, getCategoryTotals, getTransactionCount, sumCashflow, type Bucket, type CashflowPoint } from "@/lib/data/reports";
 import { formatDate, formatMonthShort, monthEnd, monthStart, resolveRange, shiftDay, shiftMonth, today } from "@/lib/dates";
 import { parseSearch, REPORT_VIEWS, reportsSearchSchema } from "@/lib/schemas/search";
-import { formatNumber, formatPercent, percentOf, subMoney, sumMoney } from "@/lib/money";
+import { formatMoney, formatNumber, formatPercent, percentOf, subMoney, sumMoney } from "@/lib/money";
 import { cn } from "@/lib/utils";
-import { ArrowDownLeftIcon, ArrowUpRightIcon, LandmarkIcon, PiggyBankIcon, ScaleIcon, WalletIcon } from "lucide-react";
+import { ArrowDownLeftIcon, ArrowUpRightIcon, CalendarDaysIcon, CalendarRangeIcon, CalendarIcon, ChartPieIcon, LandmarkIcon, PiggyBankIcon, ScaleIcon, TrendingUpIcon, VaultIcon, WalletIcon, type LucideIcon } from "lucide-react";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getT("common");
@@ -47,6 +49,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
       ? { from: monthStart(shiftMonth(now, -11)), to: monthEnd(now) }
       : customRange;
 
+  const TAB_ICON: Record<View, LucideIcon> = { daily: CalendarIcon, weekly: CalendarRangeIcon, monthly: CalendarDaysIcon, yearly: CalendarDaysIcon, categories: ChartPieIcon, accounts: WalletIcon, savings: VaultIcon, networth: TrendingUpIcon };
   const tabs = (
     <nav aria-label={t("title")} className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 py-0.5 sm:mx-0 sm:flex-wrap sm:px-0">
       {VIEWS.map((v) => (
@@ -55,20 +58,18 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
           href={`/reports?view=${v}`}
           aria-current={v === view ? "page" : undefined}
           className={cn(
-            "inline-flex h-9 shrink-0 items-center justify-center rounded-xl border px-4 pt-0.5 text-[0.82rem] font-medium leading-none backdrop-blur-md transition-all active:scale-95",
+            "inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full border px-4 text-[0.85rem] font-semibold leading-none transition-all active:scale-95",
             v === view
-              ? "border-primary bg-primary text-primary-foreground shadow-sm dark:border-primary"
-              : "border-foreground/10 bg-foreground/[0.04] text-muted-foreground hover:text-foreground dark:border-white/10 dark:bg-white/[0.06]",
+              ? "border-transparent bg-gradient-to-br from-[#1fb584] to-[#0b6b52] text-white shadow-[0_10px_20px_-12px_#1fb584]"
+              : "border-foreground/10 bg-card text-muted-foreground hover:text-foreground dark:border-white/10",
           )}
         >
+          {(() => { const I = TAB_ICON[v]; return <I className="size-4" aria-hidden="true" />; })()}
           {t(`views.${v}`)}
         </Link>
       ))}
     </nav>
   );
-
-  // A trend line needs a shape: with fewer than three non-zero points it would be a flat line with one spike.
-  const shaped = (xs: number[]) => (xs.filter((v) => v !== 0).length >= 3 ? xs : undefined);
 
   let body: React.ReactNode = null;
 
@@ -88,11 +89,11 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
     const totals = sumCashflow(points);
     body = (
       <>
-        <KpiRow cols={3}>
-          <KpiCard label={tc("kind.income")} tone="income" icon={<ArrowDownLeftIcon />} value={<Amount value={totals.income} locale={lng} tone="income" className="font-semibold" />} spark={shaped(points.map((p) => p.income))} />
-          <KpiCard label={tc("kind.expense")} tone="expense" icon={<ArrowUpRightIcon />} value={<Amount value={totals.expense} locale={lng} tone="expense" className="font-semibold" />} spark={shaped(points.map((p) => p.expense))} />
-          <KpiCard label={tf("dashboard.net")} tone="neutral" icon={<ScaleIcon />} value={<Amount value={subMoney(totals.income, totals.expense)} locale={lng} tone="auto" className="font-semibold" />} spark={shaped(points.map((p) => p.income - p.expense))} />
-        </KpiRow>
+        <div className="grid gap-3 @xl/main:grid-cols-3 sm:gap-4">
+          <GradientStat label={tc("kind.income")} icon={ArrowDownLeftIcon} palette="green"><PrivateAmount>{formatMoney(totals.income, lng)}</PrivateAmount></GradientStat>
+          <GradientStat label={tc("kind.expense")} icon={ArrowUpRightIcon} palette="red"><PrivateAmount>{formatMoney(totals.expense, lng)}</PrivateAmount></GradientStat>
+          <GradientStat label={tf("dashboard.net")} icon={ScaleIcon} palette="blue"><PrivateAmount>{formatMoney(subMoney(totals.income, totals.expense), lng)}</PrivateAmount></GradientStat>
+        </div>
         <Panel title={t(`views.${view}`)}>
           <CashflowBars data={points.map((p) => ({ label: label(p.bucket), income: p.income, expense: p.expense }))} locale={lng} labels={{ income: tc("kind.income"), expense: tc("kind.expense"), period: tf("dashboard.period") }} tableCaption={t(`views.${view}`)} />
         </Panel>
@@ -164,9 +165,16 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
                 <tbody className="divide-y">
                   {data.map((d) => (
                     <tr key={d.name}>
-                      <th scope="row" className="py-2.5 text-start font-normal">{d.name}</th>
+                      <th scope="row" className="py-3 text-start font-medium"><span className="flex items-center gap-2.5"><span className="size-3 shrink-0 rounded-full" style={{ background: d.color }} aria-hidden="true" />{d.name}</span></th>
                       <td className="num px-3 py-2.5 text-end text-muted-foreground">{formatNumber(d.count, lng, 0)}</td>
-                      <td className="num px-3 py-2.5 text-end text-muted-foreground">{formatPercent(percentOf(d.value, total), lng)}</td>
+                      <td className="num px-3 py-2.5 text-end text-muted-foreground">
+                        <span className="inline-flex items-center justify-end gap-2">
+                          <span className="hidden h-1.5 w-16 overflow-hidden rounded-full bg-muted sm:block" aria-hidden="true">
+                            <span className="block h-full rounded-full" style={{ width: `${Math.min(percentOf(d.value, total), 100)}%`, background: d.color }} />
+                          </span>
+                          {formatPercent(percentOf(d.value, total), lng)}
+                        </span>
+                      </td>
                       <td className="py-2.5 text-end"><Amount value={d.value} locale={lng} /></td>
                     </tr>
                   ))}
@@ -191,6 +199,11 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
     body = (
       <>
         <PeriodFilter current={sp.period} from={range.from} to={range.to} />
+        <div className="grid gap-3 @xl/main:grid-cols-3 sm:gap-4">
+          <GradientStat label={tf("accounts.currentBalance")} icon={WalletIcon} palette="blue"><PrivateAmount>{formatMoney(sumMoney(accounts.filter((a) => a.is_active).map((a) => a.current_balance)), lng)}</PrivateAmount></GradientStat>
+          <GradientStat label={tc("kind.income")} icon={ArrowDownLeftIcon} palette="green"><PrivateAmount>{formatMoney(sumMoney(accounts.map((a) => totals[a.id]?.income ?? 0)), lng)}</PrivateAmount></GradientStat>
+          <GradientStat label={tc("kind.expense")} icon={ArrowUpRightIcon} palette="red"><PrivateAmount>{formatMoney(sumMoney(accounts.map((a) => totals[a.id]?.expense ?? 0)), lng)}</PrivateAmount></GradientStat>
+        </div>
         <Panel title={t("views.accounts")}>
           <div className="overflow-x-auto">
             <table className="w-full min-w-[34rem] text-sm">
@@ -208,7 +221,16 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
                   const x = totals[a.id] ?? { income: 0, expense: 0 };
                   return (
                     <tr key={a.id}>
-                      <th scope="row" className="py-2.5 text-start font-normal">{a.name}{!a.is_active ? ` (${tf("accounts.archived")})` : ""}</th>
+                      <th scope="row" className="py-3 text-start font-medium">
+                        <span className="flex items-center gap-2.5">
+                          {isBrand(a.provider) ? (
+                            <BrandLogo brand={a.provider} alt="" className="size-8" />
+                          ) : (
+                            <span className="grid size-8 shrink-0 place-items-center rounded-lg text-white" style={{ background: a.color }}><Icon name={a.icon} className="size-4" /></span>
+                          )}
+                          {a.name}{!a.is_active ? ` (${tf("accounts.archived")})` : ""}
+                        </span>
+                      </th>
                       <td className="px-3 py-2.5 text-end"><Amount value={a.current_balance} locale={lng} /></td>
                       <td className="px-3 py-2.5 text-end"><Amount value={x.income} locale={lng} tone="income" className="font-normal" /></td>
                       <td className="px-3 py-2.5 text-end"><Amount value={x.expense} locale={lng} tone="expense" className="font-normal" /></td>
@@ -243,9 +265,9 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
     body = (
       <>
         <div className="grid gap-3 @xl/main:grid-cols-3 sm:gap-4">
-          <StatCard label={t("goalsSaved")} tone="gold" icon={<PiggyBankIcon />}><Amount value={s.goalsTotal} locale={lng} className="font-semibold" /></StatCard>
-          <StatCard label={t("savingsAccounts")} icon={<LandmarkIcon />}><Amount value={s.savingsAccountsTotal} locale={lng} className="font-semibold" /></StatCard>
-          <StatCard label={t("goalsTarget")} icon={<ScaleIcon />}><Amount value={s.targetTotal} locale={lng} className="font-semibold" /></StatCard>
+          <GradientStat label={t("goalsSaved")} icon={PiggyBankIcon} palette="gold"><PrivateAmount>{formatMoney(s.goalsTotal, lng)}</PrivateAmount></GradientStat>
+          <GradientStat label={t("savingsAccounts")} icon={LandmarkIcon} palette="green"><PrivateAmount>{formatMoney(s.savingsAccountsTotal, lng)}</PrivateAmount></GradientStat>
+          <GradientStat label={t("goalsTarget")} icon={ScaleIcon} palette="blue"><PrivateAmount>{formatMoney(s.targetTotal, lng)}</PrivateAmount></GradientStat>
         </div>
         <Panel title={t("savedPerMonth")}>
           <TrendArea data={flow.map((p) => ({ label: formatMonthShort(p.bucket, lng), value: subMoney(p.income, p.expense) }))} locale={lng} name={t("savedPerMonth")} color="var(--chart-2)" tableCaption={t("savedPerMonth")} periodLabel={tf("dashboard.period")} />
@@ -257,8 +279,8 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
             <ul className="space-y-4">
               {s.goals.map((g) => (
                 <li key={g.id}>
-                  <div className="flex justify-between text-sm"><span>{g.name}</span><span className="num text-muted-foreground">{formatPercent(g.percent, lng)}</span></div>
-                  <div role="progressbar" aria-label={g.name} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(g.percent)} className="mt-1.5 h-2 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full" style={{ width: `${g.percent}%`, backgroundColor: g.color }} /></div>
+                  <div className="flex items-baseline justify-between text-sm"><span className="font-semibold">{g.name}</span><span className="num font-display font-bold" style={{ color: g.color }}>{formatPercent(g.percent, lng)}</span></div>
+                  <div role="progressbar" aria-label={g.name} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(g.percent)} className="mt-2 h-2.5 overflow-hidden rounded-full bg-muted"><div className="bar-grow h-full rounded-full" style={{ width: `${Math.min(g.percent, 100)}%`, background: `linear-gradient(90deg, ${g.color}, color-mix(in oklch, ${g.color} 70%, white))` }} /></div>
                 </li>
               ))}
             </ul>
@@ -271,9 +293,9 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
     body = (
       <>
         <div className="grid gap-3 @xl/main:grid-cols-3 sm:gap-4">
-          <StatCard label={t("assets")} tone="income" icon={<WalletIcon />}><Amount value={nw.assets} locale={lng} tone="income" className="font-semibold" /></StatCard>
-          <StatCard label={t("liabilities")} tone="expense" icon={<LandmarkIcon />}><Amount value={nw.iOwe} locale={lng} tone="expense" className="font-semibold" /></StatCard>
-          <StatCard label={t("netWorth")} tone="gold" icon={<ScaleIcon />}><Amount value={nw.netWorth} locale={lng} tone="auto" className="font-semibold" /></StatCard>
+          <GradientStat label={t("assets")} icon={WalletIcon} palette="green"><PrivateAmount>{formatMoney(nw.assets, lng)}</PrivateAmount></GradientStat>
+          <GradientStat label={t("liabilities")} icon={LandmarkIcon} palette="red"><PrivateAmount>{formatMoney(nw.iOwe, lng)}</PrivateAmount></GradientStat>
+          <GradientStat label={t("netWorth")} icon={ScaleIcon} palette="blue"><PrivateAmount>{formatMoney(nw.netWorth, lng)}</PrivateAmount></GradientStat>
         </div>
         <Panel title={t("netWorthTrend")}>
           <TrendArea data={nw.trend.map((p) => ({ label: formatMonthShort(p.monthEnd, lng), value: p.balance }))} locale={lng} name={t("netWorth")} tableCaption={t("netWorthTrend")} periodLabel={tf("dashboard.period")} />
@@ -281,7 +303,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
         </Panel>
         <Panel title={t("assetBreakdown")}>
           <ul className="divide-y text-sm">
-            {nw.byType.map((b) => (<li key={b.type} className="flex justify-between py-2.5"><span>{tf(`accounts.types.${b.type}`)}</span><Amount value={b.value} locale={lng} /></li>))}
+            {nw.byType.map((b) => (<li key={b.type} className="flex items-center justify-between py-3"><span className="font-medium">{tf(`accounts.types.${b.type}`)}</span><Amount value={b.value} locale={lng} className="font-semibold" /></li>))}
             <li className="flex justify-between py-2.5"><span>{t("owedToMe")}</span><Amount value={nw.owedToMe} locale={lng} tone="income" /></li>
           </ul>
         </Panel>

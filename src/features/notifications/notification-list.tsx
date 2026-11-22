@@ -31,6 +31,15 @@ const TONE_CLASS: Record<Tone, string> = {
   neutral: "bg-muted text-muted-foreground",
 };
 
+// Page variant: a solid gradient icon tile per kind (the bell panel keeps the soft tint above).
+const TONE_TILE: Record<Tone, [string, string]> = {
+  expense: ["#f0624d", "#a62b4a"],
+  warning: ["#f0a23d", "#b3591f"],
+  info: ["#4f6ff0", "#2c3fa8"],
+  success: ["#1fb584", "#0b6b52"],
+  neutral: ["#8a97ad", "#5a6780"],
+};
+
 type Page = { rows: NotificationRow[]; next: string | null };
 
 /** Fired after "mark all as read" so lists already on screen update without reloading their pages. */
@@ -151,16 +160,25 @@ export function NotificationList({
   const headers = rows.map((n, i) => (variant === "page" && (i === 0 || dayGroup(rows[i - 1].created_at) !== dayGroup(n.created_at)) ? dayGroup(n.created_at) : null));
 
   return (
-    <ul className={cn(variant === "page" && "divide-y")} aria-busy={loading}>
+    <ul className={cn(variant === "page" && "space-y-2.5")} aria-busy={loading}>
       {rows.map((n, i) => {
         const Icon = ICONS[n.type] ?? BellIcon;
         const header = headers[i];
         const when = relativeTime(n.created_at, lng) ?? formatDate(n.created_at, lng);
         const body = (
           <>
-            <span className={cn("grid size-9 shrink-0 place-items-center rounded-xl", TONE_CLASS[toneOf(n.type)])}>
-              <Icon className="size-4" aria-hidden="true" />
-            </span>
+            {variant === "page" ? (
+              <span
+                className="grid size-11 shrink-0 place-items-center rounded-2xl text-white shadow-sm"
+                style={{ background: `linear-gradient(145deg, ${TONE_TILE[toneOf(n.type)][0]}, ${TONE_TILE[toneOf(n.type)][1]})` }}
+              >
+                <Icon className="size-5" aria-hidden="true" />
+              </span>
+            ) : (
+              <span className={cn("grid size-9 shrink-0 place-items-center rounded-xl", TONE_CLASS[toneOf(n.type)])}>
+                <Icon className="size-4" aria-hidden="true" />
+              </span>
+            )}
             <span className="min-w-0 flex-1">
               <span className={cn("block text-sm leading-snug", n.is_read ? "text-muted-foreground" : "font-medium text-foreground")}>{text(n)}</span>
               <time dateTime={n.created_at} className="mt-0.5 block text-xs text-muted-foreground">
@@ -177,11 +195,17 @@ export function NotificationList({
         return (
           <li key={n.id} className={cn(variant === "page" && "group/row")}>
             {header && (
-              <p className="bg-muted/40 px-4 py-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground sm:px-5">
+              <p className="font-display mb-2 mt-3 px-1 text-sm font-bold tracking-tight first:mt-0">
                 {t(`notifications.${header}`)}
               </p>
             )}
-            <div className={cn("flex items-start gap-2", variant === "page" && cn("px-3 py-3 sm:px-4", !n.is_read && "bg-primary/[0.04]"))}>
+            <div
+              className={cn(
+                "flex items-start gap-2",
+                variant === "page" && cn("card-lift relative overflow-hidden rounded-2xl border bg-card px-3 py-3 sm:px-4", !n.is_read && "border-primary/30 bg-primary/[0.05]"),
+              )}
+            >
+              {variant === "page" && !n.is_read && <span className="absolute inset-y-0 start-0 w-1 bg-gradient-to-b from-[#1fb584] to-[#0b6b52]" aria-hidden="true" />}
               {n.link ? (
                 <Link href={n.link} onClick={() => open(n)} className={rowClass}>
                   {body}
@@ -192,14 +216,14 @@ export function NotificationList({
                 </button>
               )}
               {variant === "page" && (
-                <div className="flex shrink-0 gap-0.5 sm:opacity-0 sm:transition-opacity sm:group-hover/row:opacity-100 sm:group-focus-within/row:opacity-100">
+                <div className="flex shrink-0 gap-0.5 self-center">
                   {!n.is_read && (
                     <Button variant="ghost" size="icon-sm" aria-label={t("notifications.markRead")} onClick={() => open(n)}>
-                      <CheckIcon />
+                      <CheckIcon className="text-primary" />
                     </Button>
                   )}
                   <Button variant="ghost" size="icon-sm" aria-label={t("notifications.dismiss")} onClick={() => dismiss(n.id)}>
-                    <XIcon />
+                    <XIcon className="text-destructive" />
                   </Button>
                 </div>
               )}

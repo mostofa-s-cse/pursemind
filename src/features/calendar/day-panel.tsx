@@ -54,7 +54,7 @@ export async function DayPanel({ month, selected, dayTx, dueOnDay, dayTotals, mo
 
   if (!selected) {
     return (
-      <aside className="panel-surface fade-up space-y-5 rounded-2xl border p-4 sm:p-5 @4xl/main:sticky @4xl/main:top-20" aria-live="polite">
+      <aside className="panel-surface fade-up space-y-5 rounded-3xl border p-4 sm:p-5 @4xl/main:sticky @4xl/main:top-20" aria-live="polite">
         <p className="flex items-center gap-2 text-sm text-muted-foreground"><CalendarDaysIcon className="size-4" aria-hidden="true" />{t("calendar.pickDay")}</p>
         <div>
           <h2 className="mb-2 flex items-center gap-2 text-sm font-semibold"><CalendarCheckIcon className="size-4 text-warning" aria-hidden="true" />{t("calendar.upcoming")}</h2>
@@ -81,9 +81,9 @@ export async function DayPanel({ month, selected, dayTx, dueOnDay, dayTotals, mo
 
   const net = dayTotals ? dayTotals.income - dayTotals.expense : 0;
   return (
-    <aside key={selected} className="panel-surface fade-up space-y-4 rounded-2xl border p-4 sm:p-5 @4xl/main:sticky @4xl/main:top-20" aria-live="polite">
+    <aside key={selected} className="panel-surface fade-up space-y-4 rounded-3xl border p-4 sm:p-5 @4xl/main:sticky @4xl/main:top-20" aria-live="polite">
       <header>
-        <h2 className="text-base font-semibold">{formatDate(selected, lng, "long")}</h2>
+        <h2 className="font-display text-lg font-bold tracking-tight">{formatDate(selected, lng, "long")}</h2>
         {dayTotals && (dayTotals.income > 0 || dayTotals.expense > 0) && (
           <ul className="mt-3 grid grid-cols-3 gap-2 text-center">
             <li className="rounded-xl bg-income/10 px-2 py-2"><p className="text-[0.7rem] text-muted-foreground">{tc("kind.income")}</p><p className="num text-sm"><Amount value={dayTotals.income} locale={lng} tone="income" className="font-semibold" /></p></li>
@@ -110,7 +110,7 @@ export async function DayPanel({ month, selected, dayTx, dueOnDay, dayTotals, mo
         <EmptyState className="border-0 py-6" title={t("calendar.noActivity")} />
       ) : null}
 
-      <AddTransactionButton variant="outline" className="w-full" defaults={{ date: selected }} />
+      <AddTransactionButton variant="outline" className="w-full border-[#0b7a5c]/35 bg-[#0b7a5c]/10 font-semibold text-[#0b7a5c] hover:bg-[#0b7a5c]/18 hover:text-[#0b7a5c] dark:border-[#3dd6a0]/35 dark:bg-[#3dd6a0]/12 dark:text-[#6fe3b9] dark:hover:bg-[#3dd6a0]/20 dark:hover:text-[#6fe3b9]" defaults={{ date: selected }} />
     </aside>
   );
 }

@@ -30,10 +30,10 @@ export async function CalendarGrid({ month, cells, byDay, dueByDay, maxExpense, 
   });
 
   return (
-    <section className="panel-surface fade-up rounded-2xl border p-2 sm:p-4">
+    <section className="panel-surface fade-up rounded-3xl border p-2 sm:p-5">
       <div className="grid grid-cols-7 gap-1 pb-2 text-center text-[0.7rem] font-medium text-muted-foreground sm:gap-1.5 sm:text-xs" aria-hidden="true">
         {weekdays.map((w, i) => (
-          <span key={w} className={cn((i === 0 || i === 6) && "text-foreground/60")}>{w}</span>
+          <span key={w} className={cn("font-display font-semibold", (i === 0 || i === 6) && "text-expense/80")}>{w}</span>
         ))}
       </div>
       <div className="grid grid-cols-7 gap-1 sm:gap-1.5">
@@ -63,11 +63,11 @@ export async function CalendarGrid({ month, cells, byDay, dueByDay, maxExpense, 
               className={cn(
                 "pop-in group relative flex min-h-14 flex-col items-start overflow-hidden rounded-xl border p-1.5 text-start transition-all hover:-translate-y-px hover:shadow-md sm:min-h-[5.25rem] sm:p-2",
                 heat > 0 ? `cal-heat-${heat}` : c.weekend ? "bg-muted/40" : "bg-card",
-                isSel ? "border-primary ring-2 ring-primary/30" : "border-transparent hover:border-border",
+                isSel ? "border-primary bg-primary/10 ring-2 ring-primary/40" : "border-transparent hover:border-border",
               )}
             >
               <span className="flex w-full items-start justify-between">
-                <span className={cn("num text-xs font-semibold sm:text-sm", isToday ? "grid size-6 place-items-center rounded-full bg-primary text-primary-foreground" : c.weekend && "text-muted-foreground")}>
+                <span className={cn("num text-xs font-semibold sm:text-sm", isToday ? "grid size-6 place-items-center rounded-full bg-gradient-to-br from-[#1fb584] to-[#0b6b52] text-white shadow-sm" : c.weekend && "text-muted-foreground")}>
                   {formatNumber(c.day, lng, 0)}
                 </span>
                 {due > 0 && (
