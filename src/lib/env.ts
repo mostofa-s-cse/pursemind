@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { isMasterKey } from "@/lib/secrets";
+import { deriveSecretsKey, isMasterKey } from "@/lib/secrets";
 
 /**
  * Validated server environment. Parsed once, lazily, so `next build` doesn't need runtime secrets.
@@ -23,6 +23,8 @@ const schema = z
     DATA_ENCRYPTION_KEY: optional(z.string().refine(isMasterKey, "must be 32 random bytes, base64 encoded")),
     ANTHROPIC_API_KEY: optional(z.string().min(10)),
     ANTHROPIC_MODEL: z.preprocess(blankToUndefined, z.string().min(3).default("claude-opus-5-5")),
+    /** Used when the AI key is a Google AI Studio (Gemini) key. */
+    GEMINI_MODEL: z.preprocess(blankToUndefined, z.string().min(3).optional()),
     /** Replaces the model with canned text for local pipeline tests. Refused in production. */
     AI_STUB: z.preprocess((v) => v === "1" || v === "true", z.boolean()),
 
@@ -62,4 +64,14 @@ export function parseEnv(source: Record<string, string | undefined>): Env {
 let cached: Env | undefined;
 export function env(): Env {
   return (cached ??= parseEnv(process.env));
+}
+
+/**
+ * Keys that can encrypt or decrypt an admin-entered secret, newest first: SECRETS_ENCRYPTION_KEY when set, then the one
+ * derived from DATA_ENCRYPTION_KEY. The first is used to save; all are tried to read, so adding or removing
+ * SECRETS_ENCRYPTION_KEY later does not strand a stored secret.
+ */
+export function secretsKeys(): string[] {
+  const e = env();
+  return [e.SECRETS_ENCRYPTION_KEY, e.DATA_ENCRYPTION_KEY ? deriveSecretsKey(e.DATA_ENCRYPTION_KEY) : undefined].filter((k): k is string => !!k);
 }

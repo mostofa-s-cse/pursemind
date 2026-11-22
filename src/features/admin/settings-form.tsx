@@ -189,7 +189,7 @@ function AiKeyCard({ state }: { state: AiKeyState }) {
       >
         <CardHeader>
           <CardTitle>AI key</CardTitle>
-          <CardDescription>The Anthropic API key used for insights, chat and receipt scanning. A key saved here replaces the one in the server environment.</CardDescription>
+          <CardDescription>The API key used for insights, chat and receipt scanning: an Anthropic key (sk-ant-…) or a Google AI Studio Gemini key. A key saved here replaces the one in the server environment.</CardDescription>
           <p className="text-xs text-muted-foreground">
             {state.last4
               ? `A key ending in ${state.last4} is stored${state.updatedAt ? `, saved ${new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Dhaka" }).format(new Date(state.updatedAt))}` : ""}.`
@@ -200,11 +200,11 @@ function AiKeyCard({ state }: { state: AiKeyState }) {
         </CardHeader>
         <CardContent className="flex-1 space-y-4">
           <Field id="ai-key" label="New key" hint="Paste it once. It is encrypted before it is stored and cannot be shown again." error={errors.key}>
-            <Input id="ai-key" type="password" autoComplete="off" spellCheck={false} className="h-10" placeholder="sk-ant-…" value={key} onChange={(e) => setKey(e.target.value)} aria-invalid={!!errors.key} disabled={!state.canStore} />
+            <Input id="ai-key" type="password" autoComplete="off" spellCheck={false} className="h-10" placeholder="sk-ant-… or AQ.…" value={key} onChange={(e) => setKey(e.target.value)} aria-invalid={!!errors.key} disabled={!state.canStore} />
           </Field>
           {!state.canStore && (
             <p className="rounded-lg bg-muted px-3 py-2 text-xs text-muted-foreground">
-              Saving is off until the server has SECRETS_ENCRYPTION_KEY (run <code>openssl rand -base64 32</code>, put the result in the environment of the web app and the worker, restart). The key is encrypted with it, so a copy of the database alone is useless.
+              Saving is off because the server has no encryption key. Set DATA_ENCRYPTION_KEY (it is already needed for amounts) or SECRETS_ENCRYPTION_KEY, then restart. The key is encrypted with it, so a copy of the database alone is useless.
             </p>
           )}
         </CardContent>

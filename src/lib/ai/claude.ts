@@ -2,12 +2,19 @@ import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
 import { env } from "@/lib/env";
 import { getAiKey } from "@/lib/ai/key";
+import { callGemini, DEFAULT_GEMINI_MODEL, providerOf, readGeminiResponse, toGeminiRequest, type AnthropicStyleMessage } from "@/lib/ai/gemini";
 import { getSettings } from "@/lib/settings";
 import { APP_NAME } from "@/lib/brand";
 
-/** The admin-set model (Settings > AI) wins over the ANTHROPIC_MODEL environment default. */
+/**
+ * The admin-set model (Settings > AI) wins over the environment default. With a Gemini key a Claude model id (the
+ * default, or one left from before) cannot be used, so Gemini's own default applies.
+ */
 export async function currentModel(): Promise<string> {
-  return (await getSettings()).ai_limits.model ?? env().ANTHROPIC_MODEL;
+  const set = (await getSettings()).ai_limits.model;
+  const key = await getAiKey();
+  if (key && providerOf(key) === "gemini") return set && !/^claude/i.test(set) ? set : env().GEMINI_MODEL ?? DEFAULT_GEMINI_MODEL;
+  return set ?? env().ANTHROPIC_MODEL;
 }
 
 export class AiError extends Error {
@@ -46,8 +53,11 @@ export async function askClaude({ system, messages, maxTokens = 4000, effort = "
       ? JSON.stringify({ isReceipt: false, merchant: null, total: null, date: null, suggestedCategory: null })
       : "## Stub analysis\n- This is canned text from AI_STUB mode.\n- No model was called.\n- Numbers are not real analysis.";
   }
-  const anthropic = await getClient();
+  const key = await getAiKey();
+  if (!key) throw new AiError("not_configured");
   const model = await currentModel();
+  if (providerOf(key) === "gemini") return askGemini(key, model, { system, messages: messages as AnthropicStyleMessage[], maxTokens, schema });
+  const anthropic = await getClient();
   try {
     const response = await anthropic.beta.messages.create({
       model,
@@ -74,6 +84,25 @@ export async function askClaude({ system, messages, maxTokens = 4000, effort = "
     if (e instanceof Anthropic.APIError) throw new AiError("upstream", `${e.status}`);
     throw new AiError("upstream");
   }
+}
+
+async function askGemini(key: string, model: string, input: { system: string; messages: AnthropicStyleMessage[]; maxTokens: number; schema?: Record<string, unknown> }): Promise<string> {
+  let res: Awaited<ReturnType<typeof callGemini>>;
+  try {
+    res = await callGemini(key, model, toGeminiRequest(input));
+    // 503 is Google saying the model is busy for a moment; one short retry usually gets through.
+    if (res.status === 503) {
+      await new Promise((r) => setTimeout(r, 2500));
+      res = await callGemini(key, model, toGeminiRequest(input));
+    }
+  } catch {
+    throw new AiError("upstream");
+  }
+  if (res.status === 429) throw new AiError("rate_limited");
+  if (res.status < 200 || res.status >= 300) throw new AiError("upstream", `${res.status}`);
+  const out = readGeminiResponse(res.body);
+  if (!out.ok) throw new AiError(out.code);
+  return out.text;
 }
 
 /** Shared guardrails: the model may only reason over the numbers we hand it. */
