@@ -11,7 +11,7 @@ Neither deletes data or changes an amount. Run them in this order, in one deploy
    (drop it a week later.)
 3. Record the numbers to compare afterwards:
    ```sql
-   select count(*) as lines, count(*) filter (where account_id is null) as no_account from public.transaction_splits; -- no_account errors until 036 runs: skip this one before
+   select count(*) as lines from public.transaction_splits;
    select count(*) from public.transactions;
    select count(*) from public.accounts;
    ```
