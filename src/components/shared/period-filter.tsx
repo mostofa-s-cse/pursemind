@@ -38,7 +38,7 @@ export function PeriodFilter({ current, from, to }: { current: Period; from: str
             aria-pressed={current === p}
             onClick={() => (p === "custom" ? push({ period: "custom", from: customFrom, to: customTo }) : push({ period: p, from: null, to: null }))}
             className={cn(
-              "h-9 shrink-0 rounded-xl border px-4 text-[0.82rem] font-medium backdrop-blur-md transition-all duration-200 active:scale-95",
+              "h-10 shrink-0 rounded-full border px-4 text-[0.85rem] font-semibold backdrop-blur-md transition-all duration-200 active:scale-95",
               current === p
                 ? "border-primary bg-primary text-primary-foreground shadow-sm dark:border-primary"
                 : "border-foreground/10 bg-foreground/[0.04] text-muted-foreground hover:text-foreground dark:border-white/10 dark:bg-white/[0.06]",

@@ -13,19 +13,19 @@ describe("split math", () => {
     assert.equal(toPaisa("-5"), 0);
   });
   it("seeds two rows from the single category and amount", () => {
-    assert.deepEqual(seedSplits("cat-a", "300"), [
-      { categoryId: "cat-a", amount: "300" },
-      { categoryId: "", amount: "" },
+    assert.deepEqual(seedSplits("cat-a", "300", "acc-a"), [
+      { categoryId: "cat-a", accountId: "acc-a", amount: "300" },
+      { categoryId: "", accountId: "acc-a", amount: "" },
     ]);
   });
   it("collapses to the first category and the sum", () => {
     assert.deepEqual(
       collapseSplits([
-        { categoryId: "cat-a", amount: "300" },
-        { categoryId: "cat-b", amount: "200.5" },
+        { categoryId: "cat-a", accountId: "acc-a", amount: "300" },
+        { categoryId: "cat-b", accountId: "acc-b", amount: "200.5" },
       ]),
-      { categoryId: "cat-a", amount: "500.50" },
+      { categoryId: "cat-a", accountId: "acc-a", amount: "500.50" },
     );
-    assert.deepEqual(collapseSplits([]), { categoryId: "", amount: "" });
+    assert.deepEqual(collapseSplits([]), { categoryId: "", accountId: "", amount: "" });
   });
 });

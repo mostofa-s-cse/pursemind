@@ -53,6 +53,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
 
       <CalendarHeader
         month={month}
+        now={now}
         prev={`/calendar?month=${shiftMonth(month, -1).slice(0, 7)}`}
         next={`/calendar?month=${shiftMonth(month, 1).slice(0, 7)}`}
         todayHref={`/calendar?month=${now.slice(0, 7)}&day=${now}`}

@@ -3,10 +3,12 @@
 import { useEffect } from "react";
 import { useFieldArray, useWatch, type Control, type FieldErrors, type UseFormRegister, type UseFormSetValue } from "react-hook-form";
 import { useT } from "next-i18next/client";
-import { MinusIcon, PlusIcon } from "lucide-react";
+import { PlusIcon, Trash2Icon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { MoneyInput } from "@/components/shared/form";
 import { FormSelect } from "@/components/shared/form-controls";
+import { AccountOption, CategoryOption } from "@/components/shared/option-label";
+import type { AccountOption as AccountOptionData } from "@/lib/data/accounts";
 import { formatNumber } from "@/lib/money";
 import type { Category } from "@/types/domain";
 import type { TransactionFormInput, TransactionValues } from "./schemas";
@@ -20,6 +22,7 @@ export function SplitRows({
   setValue,
   errors,
   categories,
+  accounts,
   label,
   validate,
 }: {
@@ -28,6 +31,7 @@ export function SplitRows({
   setValue: UseFormSetValue<TransactionFormInput>;
   errors: FieldErrors<TransactionFormInput>;
   categories: Category[];
+  accounts: AccountOptionData[];
   label: (c: Category) => string;
   validate: boolean;
 }) {
@@ -61,7 +65,7 @@ export function SplitRows({
                 </option>
                 {categories.map((c) => (
                   <option key={c.id} value={c.id} disabled={taken.has(c.id)}>
-                    {label(c)}
+                    <CategoryOption name={label(c)} icon={c.icon} color={c.color} />
                   </option>
                 ))}
               </FormSelect>
@@ -74,17 +78,34 @@ export function SplitRows({
                 type="button"
                 variant="ghost"
                 size="icon"
+                className="text-destructive hover:bg-destructive/10 hover:text-destructive dark:hover:bg-destructive/20"
                 disabled={fields.length <= MIN_SPLIT_ROWS}
                 aria-label={t("transactions.splitRemoveRow", { n: formatNumber(i + 1, i18n.language, 0) })}
                 onClick={() => remove(i)}
               >
-                <MinusIcon />
+                <Trash2Icon />
               </Button>
             </div>
-            {(rowError?.categoryId || rowError?.amount) && (
+            <FormSelect
+              control={control}
+              name={`splits.${i}.accountId`}
+              aria-label={t("transactions.splitRowAccount", { n: formatNumber(i + 1, i18n.language, 0) })}
+              aria-invalid={!!rowError?.accountId}
+            >
+              <option value="" disabled>
+                {t("transactions.selectAccount")}
+              </option>
+              {accounts.map((a) => (
+                <option key={a.id} value={a.id}>
+                  <AccountOption name={a.name} icon={a.icon} color={a.color} provider={a.provider} />
+                </option>
+              ))}
+            </FormSelect>
+            {(rowError?.categoryId || rowError?.amount || rowError?.accountId) && (
               <p role="alert" className="text-xs text-destructive">
                 {[
                   rowError.categoryId && t(messageKey(rowError.categoryId.message, "validation.categoryRequired")),
+                  rowError.accountId && t(messageKey(rowError.accountId.message, "validation.accountRequired")),
                   rowError.amount && t(messageKey(rowError.amount.message, "validation.amountInvalid")),
                 ].filter(Boolean).join(" ")}
               </p>
@@ -101,8 +122,9 @@ export function SplitRows({
         type="button"
         variant="outline"
         size="sm"
+        className="border-[#0b7a5c]/35 bg-[#0b7a5c]/10 font-semibold text-[#0b7a5c] hover:bg-[#0b7a5c]/18 hover:text-[#0b7a5c] dark:border-[#3dd6a0]/35 dark:bg-[#3dd6a0]/12 dark:text-[#6fe3b9] dark:hover:bg-[#3dd6a0]/20 dark:hover:text-[#6fe3b9]"
         disabled={fields.length >= MAX_SPLIT_ROWS}
-        onClick={() => append({ categoryId: "", amount: "" })}
+        onClick={() => append({ categoryId: "", accountId: rows[rows.length - 1]?.accountId ?? "", amount: "" })}
       >
         <PlusIcon aria-hidden="true" />
         {t("transactions.splitAddRow")}

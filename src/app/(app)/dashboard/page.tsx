@@ -1,7 +1,7 @@
 import { Children } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowDownLeftIcon, ArrowUpRightIcon, PiggyBankIcon, ScaleIcon, ReceiptTextIcon } from "lucide-react";
+import { ArrowDownLeftIcon, ArrowUpRightIcon, VaultIcon, ScaleIcon, ReceiptTextIcon } from "lucide-react";
 import { getT } from "@/i18n/server";
 import { Amount } from "@/components/shared/amount";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -22,6 +22,7 @@ import { InsightsStrip } from "@/features/dashboard/insights-strip";
 import { KpiCard } from "@/features/dashboard/kpi-card";
 import { KpiRow } from "@/features/dashboard/kpi-row";
 import { QuickActions } from "@/features/dashboard/quick-actions";
+import { AccountsStrip } from "@/features/dashboard/accounts-strip";
 import { SpendHeatmap } from "@/features/dashboard/spend-heatmap";
 import { UpcomingCard } from "@/features/dashboard/upcoming-card";
 import { PaceCard } from "@/features/dashboard/pace-card";
@@ -65,12 +66,14 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     data.bucket === "month" ? formatMonthShort(iso, lng) : formatDate(iso, lng, "short");
   const flow = data.flow.map((p) => ({ label: bucketLabel(p.bucket), income: p.income, expense: p.expense }));
   const trend = data.trend.map((p) => ({ label: formatMonthShort(p.bucket, lng), value: p.expense }));
-  // A trend line needs a shape: with fewer than three non-zero points it would just be a flat line with one spike.
-  const shaped = (xs: number[]) => (xs.filter((v) => v !== 0).length >= 3 ? xs : undefined);
+  // Running totals over the period: they always have a shape (a few big days still make a rising line), unlike daily
+  // amounts, which are flat with one or two spikes.
+  const running = (xs: number[]) => xs.reduce<number[]>((acc, v) => [...acc, (acc[acc.length - 1] ?? 0) + v], []);
   const flowSeries = {
-    income: shaped(data.flow.map((p) => p.income)),
-    expense: shaped(data.flow.map((p) => p.expense)),
-    net: shaped(data.flow.map((p) => p.income - p.expense)),
+    income: running(data.flow.map((p) => p.income)),
+    expense: running(data.flow.map((p) => p.expense)),
+    net: running(data.flow.map((p) => p.income - p.expense)),
+    savings: data.savings30.map((p) => p.value),
   };
   const firstName = (profile?.full_name ?? "").split(" ")[0];
   const hour = Number(new Intl.DateTimeFormat("en-GB", { hour: "numeric", hourCycle: "h23", timeZone: APP_TZ }).format(new Date()));
@@ -131,13 +134,14 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             <HeroCard
               total={data.totalBalance}
               netWorth={data.netWorth}
+              owedToMe={data.debts.owedToMe.amount}
+              iOwe={data.debts.iOwe.amount}
               balance30={data.balance30}
               allocation={data.allocation}
               bank={data.bankBalance}
               wallets={data.walletBalance}
               cash={data.cashBalance}
               savings={data.savingsAccountsBalance}
-              accounts={data.accounts}
             />
             {show("health") && (
               <div className="hidden @4xl/main:block">
@@ -151,6 +155,8 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
               <QuickActions />
             </div>
           )}
+
+          <AccountsStrip accounts={data.accounts} />
 
           {show("setup") && <SetupCard steps={data.setup.steps} done={data.setup.done} total={data.setup.total} />}
 
@@ -191,9 +197,10 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                 className="fade-up"
                 label={t("dashboard.totalSavings")}
                 tone="gold"
-                icon={<PiggyBankIcon />}
+                icon={<VaultIcon />}
                 value={<Amount value={data.totalSavings} locale={lng} className="font-semibold" />}
                 footnote={t("dashboard.savingsHint")}
+                spark={flowSeries.savings}
               />
             </KpiRow>
           )}

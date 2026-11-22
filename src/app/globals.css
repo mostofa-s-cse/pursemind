@@ -7,10 +7,10 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-bengali-digits), var(--font-bengali), var(--font-plex), -apple-system, BlinkMacSystemFont, "SF Pro Text", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-bengali), var(--font-plex), -apple-system, BlinkMacSystemFont, "SF Pro Text", ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono);
   --font-heading: var(--font-sans);
-  --font-display: var(--font-display), var(--font-bengali-digits), var(--font-bengali), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-display), var(--font-bengali), ui-sans-serif, system-ui, sans-serif;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -55,33 +55,33 @@
 
 /* PurseMind: deep ink + emerald (money in) + gold (premium accent), rose for money out */
 :root {
-  --background: oklch(0.982 0.004 95);
-  --foreground: oklch(0.21 0.03 258);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.21 0.03 258);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.21 0.03 258);
-  --primary: oklch(0.5 0.11 165);
-  --primary-foreground: oklch(0.985 0.01 165);
-  --secondary: oklch(0.955 0.008 95);
-  --secondary-foreground: oklch(0.28 0.03 258);
-  --muted: oklch(0.955 0.008 95);
-  --muted-foreground: oklch(0.48 0.025 258);
-  --accent: oklch(0.95 0.05 88);
-  --accent-foreground: oklch(0.34 0.08 70);
-  --destructive: oklch(0.55 0.2 25);
-  --border: oklch(0.91 0.008 95);
-  --input: oklch(0.9 0.01 95);
-  --ring: oklch(0.55 0.11 165);
-  --income: oklch(0.52 0.12 160);
-  --expense: oklch(0.58 0.19 20);
+  --background: #F3F5F2;
+  --foreground: #0E1726;
+  --card: #FFFFFF;
+  --card-foreground: #0E1726;
+  --popover: #FFFFFF;
+  --popover-foreground: #0E1726;
+  --primary: #0B6B52;
+  --primary-foreground: #FFFFFF;
+  --secondary: #E8EDE9;
+  --secondary-foreground: #0E1726;
+  --muted: #E8EDE9;
+  --muted-foreground: #566174;
+  --accent: #F6EBD3;
+  --accent-foreground: #6B4A12;
+  --destructive: #C8405C;
+  --border: #E1E6E1;
+  --input: #D5DBD5;
+  --ring: #1FA77F;
+  --income: #0B6B52;
+  --expense: #C8405C;
   --warning: oklch(0.7 0.15 75);
-  --gold: oklch(0.78 0.14 82);
-  --chart-1: oklch(0.6 0.13 163);
-  --chart-2: oklch(0.78 0.14 82);
-  --chart-3: oklch(0.62 0.13 235);
-  --chart-4: oklch(0.64 0.18 18);
-  --chart-5: oklch(0.6 0.13 290);
+  --gold: #C9973F;
+  --chart-1: #1FA77F;
+  --chart-2: #C9973F;
+  --chart-3: #3D7BE0;
+  --chart-4: #C8405C;
+  --chart-5: #7C5CD6;
   --radius: 0.75rem;
   --sidebar: oklch(0.2 0.035 258);
   --sidebar-foreground: oklch(0.92 0.01 258);
@@ -94,33 +94,33 @@
 }
 
 .dark {
-  --background: oklch(0.15 0.03 258);
-  --foreground: oklch(0.96 0.005 258);
-  --card: oklch(0.2 0.03 258);
-  --card-foreground: oklch(0.96 0.005 258);
-  --popover: oklch(0.22 0.03 258);
-  --popover-foreground: oklch(0.96 0.005 258);
-  --primary: oklch(0.76 0.15 163);
-  --primary-foreground: oklch(0.2 0.04 165);
-  --secondary: oklch(0.26 0.03 258);
-  --secondary-foreground: oklch(0.96 0.005 258);
-  --muted: oklch(0.26 0.03 258);
-  --muted-foreground: oklch(0.72 0.03 258);
-  --accent: oklch(0.32 0.05 80);
-  --accent-foreground: oklch(0.88 0.12 85);
-  --destructive: oklch(0.7 0.19 22);
+  --background: #080C16;
+  --foreground: #EEF2F7;
+  --card: #111A2B;
+  --card-foreground: #EEF2F7;
+  --popover: #111A2B;
+  --popover-foreground: #EEF2F7;
+  --primary: #3DD6A0;
+  --primary-foreground: #06251B;
+  --secondary: #1E2A42;
+  --secondary-foreground: #EEF2F7;
+  --muted: #1E2A42;
+  --muted-foreground: #9AA6B8;
+  --accent: #3A3020;
+  --accent-foreground: #E3B964;
+  --destructive: #FF7A90;
   --border: oklch(1 0 0 / 9%);
   --input: oklch(1 0 0 / 13%);
-  --ring: oklch(0.76 0.15 163);
-  --income: oklch(0.78 0.15 160);
-  --expense: oklch(0.72 0.17 18);
+  --ring: #3DD6A0;
+  --income: #3DD6A0;
+  --expense: #FF7A90;
   --warning: oklch(0.82 0.14 80);
-  --gold: oklch(0.82 0.13 85);
-  --chart-1: oklch(0.76 0.15 163);
-  --chart-2: oklch(0.82 0.13 85);
-  --chart-3: oklch(0.72 0.12 235);
-  --chart-4: oklch(0.72 0.17 18);
-  --chart-5: oklch(0.7 0.13 290);
+  --gold: #E3B964;
+  --chart-1: #3DD6A0;
+  --chart-2: #E3B964;
+  --chart-3: #6EA8FF;
+  --chart-4: #FF7A90;
+  --chart-5: #B79CFF;
   --sidebar: oklch(0.12 0.03 258);
   --sidebar-foreground: oklch(0.92 0.01 258);
   --sidebar-primary: oklch(0.76 0.15 163);
@@ -141,7 +141,7 @@
   }
   /* Bangla glyphs are denser and have tall matras: a little more size and leading, and Anek Bangla first (Bangla digits come from Noto Sans Bengali, see layout.tsx). */
   html[lang="bn"] {
-    font-family: var(--font-bengali-digits), var(--font-bengali), var(--font-plex), ui-sans-serif, system-ui, sans-serif;
+    font-family: var(--font-bengali), var(--font-plex), ui-sans-serif, system-ui, sans-serif;
     font-size: 106.25%;
   }
   html[lang="bn"] body {
@@ -201,20 +201,23 @@
 @layer components {
   /* hero balance card: brand emerald in light mode (a dark slab looked heavy on the cream page), ink in dark mode */
   .surface-hero {
+    /* A thin emerald, indigo and gold edge around the dark card (the second background paints under the border only). */
     background:
-      radial-gradient(110% 90% at 100% 0%, oklch(0.8 0.14 150 / 0.35), transparent 55%),
-      radial-gradient(80% 70% at 0% 100%, oklch(0.86 0.12 95 / 0.2), transparent 60%),
-      linear-gradient(135deg, oklch(0.52 0.115 165), oklch(0.38 0.09 170));
-    color: oklch(0.99 0.004 95);
-    box-shadow: 0 22px 44px -24px oklch(0.4 0.09 165 / 0.55);
+      radial-gradient(70% 120% at 100% 0%, rgba(61, 214, 160, 0.26), transparent 60%) padding-box,
+      radial-gradient(60% 100% at 0% 100%, rgba(227, 185, 100, 0.16), transparent 60%) padding-box,
+      linear-gradient(135deg, #0d1a2d, #0a1322) padding-box,
+      linear-gradient(135deg, #3dd6a0, #4b57c8 55%, #e3b964) border-box;
+    color: #f2f5fa;
+    border: 1.5px solid transparent;
+    box-shadow: 0 34px 70px -34px rgba(11, 18, 32, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.1);
   }
   .dark .surface-hero {
     background:
-      radial-gradient(120% 90% at 100% 0%, oklch(0.76 0.15 163 / 0.28), transparent 55%),
-      radial-gradient(90% 80% at 0% 100%, oklch(0.82 0.13 85 / 0.18), transparent 60%),
-      linear-gradient(135deg, oklch(0.24 0.04 258), oklch(0.16 0.035 258));
-    color: oklch(0.98 0.005 258);
-    box-shadow: none;
+      radial-gradient(70% 120% at 100% 0%, rgba(61, 214, 160, 0.26), transparent 60%) padding-box,
+      radial-gradient(60% 100% at 0% 100%, rgba(227, 185, 100, 0.16), transparent 60%) padding-box,
+      linear-gradient(135deg, #112340, #0a1424) padding-box,
+      linear-gradient(135deg, #3dd6a0, #4b57c8 55%, #e3b964) border-box;
+    box-shadow: 0 34px 70px -34px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.1);
   }
   .card-lift {
     transition:
@@ -426,6 +429,8 @@
 
 @layer components {
   .font-display { font-family: var(--font-display); letter-spacing: -0.02em; }
+  /* Tight tracking is for Latin letters; it crushes Bangla joined letters and word gaps. */
+  :lang(bn) .font-display, .font-display:lang(bn) { letter-spacing: 0; word-spacing: 0.1em; }
 
   /* deep ink with colored light leaks, a fine grid and film grain */
   .aurora {
@@ -866,13 +871,14 @@
 [data-slot="card"],
 .bg-card:is(.rounded-xl, .rounded-2xl, .rounded-3xl):not(.pop-in),
 .panel-surface:not(.surface-hero):not(.kpi-income):not(.kpi-expense) {
-  background-color: color-mix(in oklch, var(--card) 62%, transparent);
+  background-color: color-mix(in oklch, var(--card) 92%, transparent);
   background-image: none;
+  border-radius: 1.5rem;
   -webkit-backdrop-filter: blur(14px) saturate(1.35);
   backdrop-filter: blur(14px) saturate(1.35);
   box-shadow:
-    inset 0 1px 0 oklch(1 0 0 / 0.5),
-    0 10px 30px -18px oklch(0.2 0.03 258 / 0.22);
+    0 1px 2px rgba(14, 23, 38, 0.04),
+    0 22px 44px -28px rgba(14, 23, 38, 0.2);
 }
 .dark [data-slot="card"],
 .dark .bg-card:is(.rounded-xl, .rounded-2xl, .rounded-3xl):not(.pop-in),
@@ -904,12 +910,12 @@
 .dark [data-slot="select-content"],
 .dark [data-slot="dropdown-menu-content"] {
   /* A frosted sheen (lighter at the top-left corner) is what makes it read as glass over a dark page. */
-  background-color: oklch(0.3 0.05 272 / 0.3);
-  background-image: linear-gradient(145deg, oklch(1 0 0 / 0.1), oklch(1 0 0 / 0.02) 55%, oklch(1 0 0 / 0.05));
+  background-color: oklch(0.15 0.03 265 / 0.9);
+  background-image: linear-gradient(145deg, oklch(1 0 0 / 0.05), oklch(1 0 0 / 0.01) 55%, oklch(1 0 0 / 0.025));
   -webkit-backdrop-filter: blur(30px) saturate(1.9);
   backdrop-filter: blur(30px) saturate(1.9);
-  border-color: oklch(1 0 0 / 0.2);
-  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.25), inset 0 0 30px oklch(1 0 0 / 0.04), 0 24px 60px -24px oklch(0 0 0 / 0.65);
+  border-color: oklch(1 0 0 / 0.12);
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.14), 0 24px 60px -24px oklch(0 0 0 / 0.8);
 }
 /* A lighter scrim, so the page behind a modal still glows through the glass. */
 [data-slot="dialog-overlay"],
@@ -918,7 +924,7 @@
 }
 .dark [data-slot="dialog-overlay"],
 .dark [data-slot="alert-dialog-overlay"] {
-  background-color: oklch(0.15 0.03 258 / 0.25);
+  background-color: oklch(0.08 0.02 262 / 0.6);
 }
 /* Light mode: every field in a glass popup is the same soft white, whether it was transparent or solid before. */
 [data-slot="dialog-content"] :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), textarea, [data-slot="select-trigger"], [data-slot="popover-trigger"]),
@@ -927,7 +933,7 @@
 }
 .dark [data-slot="dialog-content"] :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), textarea, [data-slot="select-trigger"], [data-slot="popover-trigger"]),
 .dark [data-slot="sheet-content"] :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), textarea, [data-slot="select-trigger"], [data-slot="popover-trigger"]) {
-  background-color: oklch(1 0 0 / 0.06);
+  background-color: oklch(1 0 0 / 0.045);
 }
 /* Buttons inside a glass modal: translucent too, not solid. */
 [data-slot="alert-dialog-content"] [data-slot="alert-dialog-cancel"] {
@@ -943,8 +949,12 @@
   border-color: oklch(1 0 0 / 0.7);
 }
 .dark [data-slot="dialog-footer"] {
-  background-color: oklch(0.3 0.05 272 / 0.32);
-  border-color: oklch(1 0 0 / 0.16);
+  background-color: oklch(0.13 0.03 265 / 0.82);
+  border-color: oklch(1 0 0 / 0.1);
+}
+/* Dark mode toasts and inline alerts: a deep surface instead of the lighter popover colour. */
+.dark [data-sonner-toast] {
+  background-color: oklch(0.15 0.03 265) !important;
 }
 
 /* Menu rows inside the glass popups: a soft white wash on hover or keyboard focus, green text for the chosen one
@@ -973,4 +983,49 @@
 [data-slot="dropdown-menu-item"]:focus *,
 [data-slot="dropdown-menu-item"][data-highlighted] * {
   color: inherit;
+}
+
+/* Dark mode filled buttons (Save, the chosen Expense pill): a deeper emerald with white text. The mint --primary stays
+   for text, links and icons on the dark page, where it reads well; as a button fill it was pale and needed dark text. */
+.dark .bg-primary.text-primary-foreground {
+  background-color: #0b7a5c;
+  color: #ffffff;
+  border-color: #0b7a5c;
+}
+.dark .bg-primary.text-primary-foreground:hover:not(:disabled) {
+  background-color: #0e9270;
+}
+.dark .bg-primary.text-primary-foreground :is(svg, span) {
+  color: inherit;
+}
+
+/* No visible scrollbar inside dialogs, sheets, alerts, menus and pickers. They still scroll (wheel, touch, keys). */
+:is([data-slot="dialog-content"], [data-slot="alert-dialog-content"], [data-slot="sheet-content"], [data-slot="popover-content"], [data-slot="select-content"], [data-slot="dropdown-menu-content"]),
+:is([data-slot="dialog-content"], [data-slot="alert-dialog-content"], [data-slot="sheet-content"], [data-slot="popover-content"], [data-slot="select-content"], [data-slot="dropdown-menu-content"]) * {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+:is([data-slot="dialog-content"], [data-slot="alert-dialog-content"], [data-slot="sheet-content"], [data-slot="popover-content"], [data-slot="select-content"], [data-slot="dropdown-menu-content"])::-webkit-scrollbar,
+:is([data-slot="dialog-content"], [data-slot="alert-dialog-content"], [data-slot="sheet-content"], [data-slot="popover-content"], [data-slot="select-content"], [data-slot="dropdown-menu-content"]) *::-webkit-scrollbar {
+  display: none;
+}
+
+/* Dashboard balance card in light mode: a bright card with a faint emerald and gold wash and the same gradient edge,
+   instead of the dark navy one (which stays for dark mode). Text colours come from the theme, so the card reads on both. */
+:root {
+  --hero-spark: #0b8a68;
+  --hero-seg-cash: #9aa7bd;
+}
+.dark {
+  --hero-spark: #6fe3b9;
+  --hero-seg-cash: #eef1f8;
+}
+html:not(.dark) .surface-hero.hero-adaptive {
+  background:
+    radial-gradient(70% 120% at 100% 0%, rgba(31, 167, 127, 0.16), transparent 60%) padding-box,
+    radial-gradient(60% 100% at 0% 100%, rgba(227, 185, 100, 0.2), transparent 60%) padding-box,
+    linear-gradient(135deg, #ffffff, #eef6f1) padding-box,
+    linear-gradient(135deg, #1fa77f, #6a79e0 55%, #e3b964) border-box;
+  color: var(--foreground);
+  box-shadow: 0 30px 60px -36px rgba(14, 23, 38, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }

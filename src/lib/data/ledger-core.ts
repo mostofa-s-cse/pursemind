@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/types/database";
 import { amountAad, decryptAmount } from "@/lib/money-crypto";
-import { accountBalances, type AccountP, type TxP } from "./aggregates";
+import { accountBalances, expandByAccount, type AccountP, type TxP } from "./aggregates";
 import type { Account } from "@/types/domain";
 
 type Client = SupabaseClient<Database>;
@@ -64,7 +64,7 @@ export async function loadLedgerFrom(supabase: Client, key?: string): Promise<Le
   const splitRows = await allRowsParallel((from, to) =>
     supabase
       .from("transaction_splits")
-      .select("id,user_id,transaction_id,category_id,amount_enc", { count: "exact" })
+      .select("id,user_id,transaction_id,category_id,account_id,amount_enc", { count: "exact" })
       .order("transaction_id")
       .order("position")
       .order("id")
@@ -75,11 +75,11 @@ export async function loadLedgerFrom(supabase: Client, key?: string): Promise<Le
     if (typeof r.amount_enc !== "string") throw new Error(`transaction_splits.amount_enc is empty for row ${r.id}`);
     const paisa = decryptAmount(r.amount_enc, amountAad("transaction_splits", "amount_enc", r.id, r.user_id), key);
     const lines = linesByTx.get(r.transaction_id) ?? [];
-    lines.push({ category_id: r.category_id, paisa });
+    lines.push({ category_id: r.category_id, account_id: r.account_id, paisa });
     linesByTx.set(r.transaction_id, lines);
   }
 
-  const txs: TxP[] = txRows.map((r) => {
+  const txs: TxP[] = expandByAccount(txRows.map((r) => {
     if (typeof r.amount_enc !== "string") throw new Error(`transactions.amount_enc is empty for row ${r.id}`);
     const lines = linesByTx.get(r.id);
     return {
@@ -92,7 +92,7 @@ export async function loadLedgerFrom(supabase: Client, key?: string): Promise<Le
       paisa: decryptAmount(r.amount_enc, amountAad("transactions", "amount_enc", r.id, r.user_id), key),
       ...(lines && { lines }),
     };
-  });
+  }));
   const accountsP: AccountP[] = accRows.map((a) => {
     if (typeof a.opening_balance_enc !== "string") throw new Error(`accounts.opening_balance_enc is empty for row ${a.id}`);
     return {

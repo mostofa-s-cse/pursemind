@@ -10,7 +10,7 @@ export function QuickActions() {
   const { t } = useT("finance");
   const { openCreate } = useTransactionForm();
   const item = "press flex flex-1 flex-col items-center gap-2 text-xs font-medium";
-  const chip = "icon-anim grid size-14 place-items-center rounded-full shadow-[0_1px_2px_oklch(0.2_0.03_258/0.08)] [&_svg]:size-6";
+  const chip = "icon-anim grid size-16 place-items-center rounded-[1.4rem] border border-white/10 shadow-[0_1px_2px_oklch(0.2_0.03_258/0.08)] [&_svg]:size-6";
   return (
     <nav aria-label={t("dashboard.quick.title")} className="flex gap-3 px-2">
       <button type="button" className={item} onClick={() => openCreate({ type: "income" })}>

@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import { WalletIcon } from "lucide-react";
 import { getT } from "@/i18n/server";
-import { Amount } from "@/components/shared/amount";
 import { EmptyState } from "@/components/shared/empty-state";
 import { PageHeader } from "@/components/shared/page-header";
 import { AccountCard } from "@/features/accounts/account-card";
 import { AccountFormButton } from "@/features/accounts/account-form";
-import { getAccountTotals, listAccounts } from "@/lib/data/accounts";
-import { monthEnd, monthStart } from "@/lib/dates";
+import { HeroCard } from "@/features/dashboard/hero-card";
+import { allocation } from "@/lib/data/dashboard-insights";
+import { getAccountTotals, getTotalBalanceSeries, listAccounts } from "@/lib/data/accounts";
+import { monthEnd, monthStart, today } from "@/lib/dates";
 import { sumMoney } from "@/lib/money";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -17,25 +18,41 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function AccountsPage() {
   const { t, lng } = await getT("finance");
-  const [accounts, totals] = await Promise.all([
+  const [accounts, totals, series] = await Promise.all([
     listAccounts({ includeInactive: true }),
     getAccountTotals(monthStart(), monthEnd()),
+    getTotalBalanceSeries(today()),
   ]);
   const active = accounts.filter((a) => a.is_active);
   const archived = accounts.filter((a) => !a.is_active);
+  const byType = (type: string) => sumMoney(active.filter((a) => a.type === type).map((a) => a.current_balance));
+  const total = sumMoney(active.map((a) => a.current_balance));
+  const [bank, wallets, cash, savings] = [byType("bank"), byType("mobile_wallet"), byType("cash"), byType("savings")];
 
   return (
     <div className="space-y-6">
       <PageHeader title={t("accounts.title")} description={t("accounts.subtitle")} actions={<AccountFormButton />} />
 
       {active.length > 0 && (
-        <div className="rounded-2xl border bg-card p-5">
-          <p className="text-sm text-muted-foreground">{t("accounts.totalAvailable")}</p>
-          <p className="mt-1 text-3xl font-semibold tracking-tight">
-            <Amount value={sumMoney(active.map((a) => a.current_balance))} locale={lng} className="font-semibold" />
-          </p>
-          <p className="mt-1 text-xs text-muted-foreground">{t("accounts.accountCount", { count: active.length })}</p>
-        </div>
+        <HeroCard
+          label={t("accounts.totalAvailable")}
+          note={t("accounts.accountCount", { count: active.length })}
+          total={total}
+          netWorth={total}
+          owedToMe={0}
+          iOwe={0}
+          balance30={series}
+          allocation={allocation([
+            { key: "bank" as const, value: bank },
+            { key: "mobile_wallet" as const, value: wallets },
+            { key: "cash" as const, value: cash },
+            { key: "savings" as const, value: savings },
+          ])}
+          bank={bank}
+          wallets={wallets}
+          cash={cash}
+          savings={savings}
+        />
       )}
 
       {accounts.length === 0 ? (

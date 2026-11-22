@@ -22,6 +22,8 @@ import { collapseSplits, seedSplits } from "./split-math";
 import { transactionSchema, type TransactionFormInput, type TransactionValues } from "./schemas";
 import { AppSelect } from "@/components/shared/app-select";
 import { FormSelect, FormDate } from "@/components/shared/form-controls";
+import { AccountOption, CategoryOption } from "@/components/shared/option-label";
+import type { AccountOption as AccountOptionData } from "@/lib/data/accounts";
 
 /**
  * The add/edit transaction form. It lives in its own file so the page does not download the form libraries (react-hook-form,
@@ -38,7 +40,7 @@ export function TransactionForm({
 }: {
   editing: Transaction | null;
   initial: TransactionFormInput;
-  accounts: { id: string; name: string }[];
+  accounts: AccountOptionData[];
   categories: Category[];
   locale: string;
   userId: string;
@@ -77,12 +79,13 @@ export function TransactionForm({
     splitRef.current = on;
     setSplit(on);
     if (on) {
-      setValue("splits", seedSplits(getValues("categoryId") ?? "", getValues("amount") ?? ""));
+      setValue("splits", seedSplits(getValues("categoryId") ?? "", getValues("amount") ?? "", getValues("accountId") ?? ""));
       return;
     }
     const single = collapseSplits(getValues("splits") ?? []);
     setValue("categoryId", single.categoryId);
     setValue("amount", single.amount);
+    if (single.accountId) setValue("accountId", single.accountId);
     setValue("splits", undefined);
   };
 
@@ -198,18 +201,20 @@ export function TransactionForm({
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field id="tx-account" label={t("transactions.account")} error={errors.accountId?.message}>
-          <FormSelect control={control} name="accountId" id="tx-account" aria-invalid={!!errors.accountId}>
-              <option value="" disabled>
-                {t("transactions.selectAccount")}
-              </option>
-              {accountOptions.map((a) => (
-                <option key={a.id} value={a.id}>
-                  {a.name}
+        {split ? null : (
+          <Field id="tx-account" label={t("transactions.account")} error={errors.accountId?.message}>
+            <FormSelect control={control} name="accountId" id="tx-account" aria-invalid={!!errors.accountId}>
+                <option value="" disabled>
+                  {t("transactions.selectAccount")}
                 </option>
-              ))}
-          </FormSelect>
-        </Field>
+                {accountOptions.map((a) => (
+                  <option key={a.id} value={a.id}>
+                    <AccountOption name={a.name} icon={a.icon} color={a.color} provider={a.provider} />
+                  </option>
+                ))}
+            </FormSelect>
+          </Field>
+        )}
 
         {type === "adjustment" ? (
           <Field id="tx-direction" label={t("transactions.direction")}>
@@ -234,7 +239,7 @@ export function TransactionForm({
                 <option value="">{t("transactions.noCategory")}</option>
                 {visibleCategories.map((c) => (
                   <option key={c.id} value={c.id}>
-                    {label(c)}
+                    <CategoryOption name={label(c)} icon={c.icon} color={c.color} />
                   </option>
                 ))}
             </FormSelect>
@@ -255,6 +260,7 @@ export function TransactionForm({
               setValue={setValue}
               errors={errors}
               categories={visibleCategories}
+              accounts={accountOptions}
               label={label}
               validate={formState.isSubmitted}
             />

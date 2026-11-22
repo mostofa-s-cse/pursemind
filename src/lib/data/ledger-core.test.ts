@@ -35,7 +35,7 @@ const tx = (id: string, account_id: string, type: string, paisa: number) => ({
 });
 
 const split = (id: string, transaction_id: string, category_id: string | null, paisa: number, extra = {}) => ({
-  id, user_id: U, transaction_id, category_id, amount_enc: enc("transaction_splits", "amount_enc", id, paisa), ...extra,
+  id, user_id: U, transaction_id, category_id, account_id: null, amount_enc: enc("transaction_splits", "amount_enc", id, paisa), ...extra,
 });
 
 describe("loadLedgerFrom", () => {
@@ -70,9 +70,18 @@ describe("loadLedgerFrom", () => {
       transactions: [tx("t1", "a1", "expense", 500), tx("t2", "a1", "expense", 100)],
       transaction_splits: [split("s1", "t1", "food", 300), split("s2", "t1", null, 200), split("s3", "gone", "food", 9)],
     }), key);
-    assert.deepEqual(l.txs.find((t) => t.id === "t1")?.lines, [{ category_id: "food", paisa: 300 }, { category_id: null, paisa: 200 }]);
+    assert.deepEqual(l.txs.find((t) => t.id === "t1")?.lines, [{ category_id: "food", account_id: null, paisa: 300 }, { category_id: null, account_id: null, paisa: 200 }]);
     assert.equal(l.txs.find((t) => t.id === "t2")?.lines, undefined);
     assert.equal(l.accounts[0].current_balance, 4);
+  });
+  it("moves each split line's amount on its own account", async () => {
+    const l = await loadLedgerFrom(fake({
+      accounts: [account("a1", 1000), account("a2", 1000)],
+      transactions: [tx("t1", "a1", "expense", 500)],
+      transaction_splits: [split("s1", "t1", "bus", 200, { account_id: "a1" }), split("s2", "t1", "food", 300, { account_id: "a2" })],
+    }), key);
+    assert.deepEqual(l.accounts.map((a) => a.current_balance), [8, 7]);
+    assert.equal(l.txs.filter((t) => t.id === "t1").length, 2);
   });
   it("throws when a split line is not encrypted or cannot be decrypted", async () => {
     const base = { accounts: [account("a1", 0)], transactions: [tx("t1", "a1", "expense", 5)] };

@@ -24,6 +24,7 @@ export function toBackupRow(table: string, row: Row, key?: string): Record<strin
     out.amount = plain(table, "amount_enc", row, key);
     delete out.amount_enc;
     delete out.split_category_ids;
+    delete out.split_account_ids;
   } else if (table === "transfers") {
     out.amount = plain(table, "amount_enc", row, key);
     out.fee = plain(table, "fee_enc", row, key);

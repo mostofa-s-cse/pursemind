@@ -27,25 +27,27 @@ export default async function NotificationsPage({ searchParams }: { searchParams
 
   const tab = (active: boolean) =>
     cn(
-      "inline-flex h-9 items-center gap-1.5 rounded-xl border px-4 text-sm font-medium backdrop-blur-md transition-all active:scale-95",
+      "inline-flex h-10 items-center gap-2 rounded-full border px-4 text-sm font-semibold transition-all active:scale-95",
       active
-        ? "border-primary bg-primary text-primary-foreground shadow-sm dark:border-primary"
-        : "border-foreground/10 bg-foreground/[0.04] text-muted-foreground hover:text-foreground dark:border-white/10 dark:bg-white/[0.06]",
+        ? "border-transparent bg-gradient-to-br from-[#1fb584] to-[#0b6b52] text-white shadow-[0_10px_20px_-12px_#1fb584]"
+        : "border-foreground/10 bg-card text-muted-foreground hover:text-foreground dark:border-white/10",
     );
 
   return (
     <div className="space-y-5">
       <PageHeader title={t("notifications.title")} description={t("notifications.subtitle")} />
 
-      <section className="overflow-hidden rounded-2xl border bg-card">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b px-3 py-2.5 sm:px-4">
+      <section className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <nav aria-label={t("notifications.title")} className="flex gap-2">
             <Link href="/notifications" className={tab(!unreadOnly)} aria-current={!unreadOnly ? "page" : undefined}>
               {t("notifications.all")}
             </Link>
             <Link href="/notifications?filter=unread" className={tab(unreadOnly)} aria-current={unreadOnly ? "page" : undefined}>
               {t("notifications.unread")}
-              {unreadCount > 0 && <span className="num rounded-full bg-primary px-1.5 text-[0.65rem] font-semibold leading-4 text-primary-foreground">{unreadCount}</span>}
+              {unreadCount > 0 && (
+                <span className={cn("num rounded-full px-2 text-[0.7rem] font-bold leading-5", unreadOnly ? "bg-white/25 text-white" : "bg-primary text-primary-foreground")}>{unreadCount}</span>
+              )}
             </Link>
           </nav>
           <MarkAllReadButton disabled={unreadCount === 0} />

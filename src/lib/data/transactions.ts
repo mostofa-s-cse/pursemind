@@ -22,7 +22,7 @@ export type TxFilters = {
 };
 
 export const TX_SELECT =
-  "*, account:accounts!transactions_account_id_user_id_fkey(id,name,color,icon), category:categories!transactions_category_id_user_id_fkey(id,name,name_bn,color,icon), splits:transaction_splits(id,user_id,category_id,amount_enc,position,category:categories!transaction_splits_category_id_user_id_fkey(id,name,name_bn,color,icon))";
+  "*, account:accounts!transactions_account_id_user_id_fkey(id,name,color,icon), category:categories!transactions_category_id_user_id_fkey(id,name,name_bn,color,icon), splits:transaction_splits(id,user_id,category_id,account_id,amount_enc,position,account:accounts!transaction_splits_account_fkey(id,name),category:categories!transaction_splits_category_id_user_id_fkey(id,name,name_bn,color,icon))";
 
 /** Strip characters that carry meaning inside a PostgREST `or()` filter. */
 
@@ -30,7 +30,7 @@ type Query = ReturnType<ReturnType<Awaited<ReturnType<typeof requireUser>>["supa
 
 /** Every filter except amount, which lives in ciphertext: amount sorting is done in the app after decrypting. */
 function filtered(q: Query, f: Pick<TxFilters, "account" | "category" | "type" | "from" | "to" | "q">) {
-  if (f.account) q = q.eq("account_id", f.account);
+  if (f.account) q = q.or(`account_id.eq.${f.account},split_account_ids.cs.{${f.account}}`);
   if (f.category) q = q.or(`category_id.eq.${f.category},split_category_ids.cs.{${f.category}}`);
   if (f.type) q = q.eq("type", f.type);
   if (f.from) q = q.gte("transaction_date", f.from);
