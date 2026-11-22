@@ -11,6 +11,7 @@ import type { Category, Transaction, TransactionSplitLine } from "@/types/domain
 import { today } from "@/lib/dates";
 import type { TransactionFormInput } from "./schemas";
 import { getTransactionFormOptions } from "./actions";
+import type { AccountOption as AccountOptionData } from "@/lib/data/accounts";
 
 const loadBody = () => import("./transaction-form-body").then((m) => m.TransactionForm);
 // Loaded when the dialog is first needed, and fetched on idle after the page so that first open is not slow.
@@ -51,7 +52,7 @@ const emptyValues = (d: Defaults = {}): TransactionFormInput => ({
   requestId: crypto.randomUUID(),
 });
 
-type Options = { accounts: { id: string; name: string }[]; categories: Category[] };
+type Options = { accounts: AccountOptionData[]; categories: Category[] };
 
 export function TransactionFormProvider({
   locale,

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { guard } from "@/lib/net/guard";
+import type { AccountOption } from "@/lib/data/accounts";
 import { getAccountOptions } from "./actions";
 
 /**
@@ -10,7 +11,7 @@ import { getAccountOptions } from "./actions";
  * only offers "no account", which is always a valid choice).
  */
 export function useAccountOptions(enabled = true) {
-  const [accounts, setAccounts] = useState<{ id: string; name: string }[] | null>(null);
+  const [accounts, setAccounts] = useState<AccountOption[] | null>(null);
   useEffect(() => {
     if (!enabled) return;
     let stale = false;

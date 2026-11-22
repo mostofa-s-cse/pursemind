@@ -116,7 +116,12 @@ export function PaymentButton({ debt }: { debt: Debt }) {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <Button variant="outline" size="lg" onClick={() => setOpen(true)}>
+      <Button
+        variant="outline"
+        size="lg"
+        className="w-full border-[#0b7a5c]/35 bg-[#0b7a5c]/10 font-semibold text-[#0b7a5c] hover:bg-[#0b7a5c]/18 hover:text-[#0b7a5c] dark:border-[#3dd6a0]/35 dark:bg-[#3dd6a0]/12 dark:text-[#6fe3b9] dark:hover:bg-[#3dd6a0]/20 dark:hover:text-[#6fe3b9]"
+        onClick={() => setOpen(true)}
+      >
         <HandCoinsIcon aria-hidden="true" />
         {t("debts.recordPayment")}
       </Button>

@@ -3,10 +3,12 @@
 import { useEffect } from "react";
 import { useFieldArray, useWatch, type Control, type FieldErrors, type UseFormRegister, type UseFormSetValue } from "react-hook-form";
 import { useT } from "next-i18next/client";
-import { MinusIcon, PlusIcon } from "lucide-react";
+import { PlusIcon, Trash2Icon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { MoneyInput } from "@/components/shared/form";
 import { FormSelect } from "@/components/shared/form-controls";
+import { AccountOption, CategoryOption } from "@/components/shared/option-label";
+import type { AccountOption as AccountOptionData } from "@/lib/data/accounts";
 import { formatNumber } from "@/lib/money";
 import type { Category } from "@/types/domain";
 import type { TransactionFormInput, TransactionValues } from "./schemas";
@@ -29,7 +31,7 @@ export function SplitRows({
   setValue: UseFormSetValue<TransactionFormInput>;
   errors: FieldErrors<TransactionFormInput>;
   categories: Category[];
-  accounts: { id: string; name: string }[];
+  accounts: AccountOptionData[];
   label: (c: Category) => string;
   validate: boolean;
 }) {
@@ -63,7 +65,7 @@ export function SplitRows({
                 </option>
                 {categories.map((c) => (
                   <option key={c.id} value={c.id} disabled={taken.has(c.id)}>
-                    {label(c)}
+                    <CategoryOption name={label(c)} icon={c.icon} color={c.color} />
                   </option>
                 ))}
               </FormSelect>
@@ -76,11 +78,12 @@ export function SplitRows({
                 type="button"
                 variant="ghost"
                 size="icon"
+                className="text-destructive hover:bg-destructive/10 hover:text-destructive dark:hover:bg-destructive/20"
                 disabled={fields.length <= MIN_SPLIT_ROWS}
                 aria-label={t("transactions.splitRemoveRow", { n: formatNumber(i + 1, i18n.language, 0) })}
                 onClick={() => remove(i)}
               >
-                <MinusIcon />
+                <Trash2Icon />
               </Button>
             </div>
             <FormSelect
@@ -94,7 +97,7 @@ export function SplitRows({
               </option>
               {accounts.map((a) => (
                 <option key={a.id} value={a.id}>
-                  {a.name}
+                  <AccountOption name={a.name} icon={a.icon} color={a.color} provider={a.provider} />
                 </option>
               ))}
             </FormSelect>
@@ -119,6 +122,7 @@ export function SplitRows({
         type="button"
         variant="outline"
         size="sm"
+        className="border-[#0b7a5c]/35 bg-[#0b7a5c]/10 font-semibold text-[#0b7a5c] hover:bg-[#0b7a5c]/18 hover:text-[#0b7a5c] dark:border-[#3dd6a0]/35 dark:bg-[#3dd6a0]/12 dark:text-[#6fe3b9] dark:hover:bg-[#3dd6a0]/20 dark:hover:text-[#6fe3b9]"
         disabled={fields.length >= MAX_SPLIT_ROWS}
         onClick={() => append({ categoryId: "", accountId: rows[rows.length - 1]?.accountId ?? "", amount: "" })}
       >

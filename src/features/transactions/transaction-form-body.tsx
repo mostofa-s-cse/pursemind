@@ -22,6 +22,8 @@ import { collapseSplits, seedSplits } from "./split-math";
 import { transactionSchema, type TransactionFormInput, type TransactionValues } from "./schemas";
 import { AppSelect } from "@/components/shared/app-select";
 import { FormSelect, FormDate } from "@/components/shared/form-controls";
+import { AccountOption, CategoryOption } from "@/components/shared/option-label";
+import type { AccountOption as AccountOptionData } from "@/lib/data/accounts";
 
 /**
  * The add/edit transaction form. It lives in its own file so the page does not download the form libraries (react-hook-form,
@@ -38,7 +40,7 @@ export function TransactionForm({
 }: {
   editing: Transaction | null;
   initial: TransactionFormInput;
-  accounts: { id: string; name: string }[];
+  accounts: AccountOptionData[];
   categories: Category[];
   locale: string;
   userId: string;
@@ -207,7 +209,7 @@ export function TransactionForm({
                 </option>
                 {accountOptions.map((a) => (
                   <option key={a.id} value={a.id}>
-                    {a.name}
+                    <AccountOption name={a.name} icon={a.icon} color={a.color} provider={a.provider} />
                   </option>
                 ))}
             </FormSelect>
@@ -237,7 +239,7 @@ export function TransactionForm({
                 <option value="">{t("transactions.noCategory")}</option>
                 {visibleCategories.map((c) => (
                   <option key={c.id} value={c.id}>
-                    {label(c)}
+                    <CategoryOption name={label(c)} icon={c.icon} color={c.color} />
                   </option>
                 ))}
             </FormSelect>
