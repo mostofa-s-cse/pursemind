@@ -421,13 +421,15 @@ export function FeatureVisual({ k, t, lng }: Props & { k: string }) {
     case "transfers":
       return (
         <div className="flex items-center gap-2 pt-4">
-          <span className="rounded-xl px-3 py-2 text-xs font-semibold text-white" style={css({ background: `linear-gradient(150deg, ${WALLET_COLORS.bkash}, color-mix(in oklch, ${WALLET_COLORS.bkash} 55%, black))` })}>{t("mock.wallets.bkash")}</span>
-          <span className="relative h-0.5 flex-1 overflow-hidden rounded-full bg-muted">
+          <span className="whitespace-nowrap rounded-xl px-3.5 py-2.5 text-xs font-semibold text-white" style={css({ background: `linear-gradient(150deg, ${WALLET_COLORS.bkash}, color-mix(in oklch, ${WALLET_COLORS.bkash} 55%, black))` })}>{t("mock.wallets.bkash")}</span>
+          <span className="relative h-0.5 min-w-3 flex-1 overflow-hidden rounded-full bg-muted">
             <span className="grow absolute inset-0 rounded-full" style={css({ background: "linear-gradient(90deg, var(--hue-emerald), var(--hue-sky))" })} />
           </span>
-          <span className="rounded-full bg-muted px-2 py-1 text-[0.65rem] font-medium">{t("vis.fee")} {formatMoney(18.5, lng)}</span>
-          <span className="relative h-0.5 w-4 overflow-hidden rounded-full bg-muted"><span className="grow absolute inset-0 rounded-full" style={css({ background: "var(--hue-sky)" })} /></span>
-          <span className="rounded-xl px-3 py-2 text-xs font-semibold text-white" style={css({ background: "linear-gradient(150deg, #059669, color-mix(in oklch, #059669 55%, black))" })}>{t("mock.wallets.cash")}</span>
+          <span className="num whitespace-nowrap rounded-full bg-[var(--hue-rose)]/15 px-2.5 py-1 text-[0.68rem] font-semibold text-[var(--hue-rose)]">{t("vis.fee")} {formatMoney(18.5, lng)}</span>
+          <span className="relative h-0.5 min-w-3 flex-1 overflow-hidden rounded-full bg-muted">
+            <span className="grow absolute inset-0 rounded-full" style={css({ background: "linear-gradient(90deg, var(--hue-sky), var(--hue-emerald))" })} />
+          </span>
+          <span className="whitespace-nowrap rounded-xl px-3.5 py-2.5 text-xs font-semibold text-white" style={css({ background: "linear-gradient(150deg, #059669, color-mix(in oklch, #059669 55%, black))" })}>{t("mock.wallets.cash")}</span>
         </div>
       );
     default:

@@ -27,11 +27,9 @@ import { LogoMark } from "@/components/layout/logo";
 import { cn } from "@/lib/utils";
 import { formatMoney } from "@/lib/money";
 import { AiMock, BudgetsMock, FeatureVisual, PhoneMockup, ReportsMock, WALLET_COLORS, WalletChip } from "./mockups";
-import { CountUp } from "./count-up";
 import { LandingEffects } from "./landing-effects";
 import { Reveal } from "./reveal";
 import { ScrollHeader } from "./scroll-header";
-import { BrandLogo, type BrandKey } from "@/components/brand-logo";
 import { APP_NAME } from "@/lib/brand";
 import { SectionHashCleaner, SectionLink } from "./section-link";
 import { StickyCta } from "./sticky-cta";
@@ -61,13 +59,6 @@ const SECURITY: { key: string; icon: LucideIcon; hue: string }[] = [
   { key: "export", icon: DownloadIcon, hue: HUES[5] },
   { key: "delete", icon: Trash2Icon, hue: HUES[3] },
 ];
-
-const STATS = [
-  { key: "tools", value: 8 },
-  { key: "languages", value: 2 },
-  { key: "exports", value: 3 },
-  { key: "wallets", value: 4 },
-] as const;
 
 export async function LandingPage() {
   const { t, lng } = await getT("landing");
@@ -152,22 +143,6 @@ export async function LandingPage() {
               </div>
             </Reveal>
           </div>
-        </section>
-
-        {/* ------------------------------------------------------------ stats (overlaps the hero) */}
-        <section className="relative z-10 mx-auto -mt-16 max-w-5xl px-4 sm:px-6 lg:-mt-20">
-          <Reveal className="gborder grid grid-cols-2 gap-px overflow-hidden rounded-3xl bg-border/60 shadow-2xl md:grid-cols-4">
-            {STATS.map((s, i) => (
-              <div key={s.key} className="bg-card px-5 py-6 text-center">
-                <p className="font-display text-4xl font-extrabold sm:text-5xl">
-                  <span className="gradient-text" style={{ animationDelay: `${-i * 1.5}s` }}>
-                    <CountUp value={s.value} locale={lng} />
-                  </span>
-                </p>
-                <p className="mx-auto mt-1.5 max-w-[11rem] text-xs text-muted-foreground sm:text-sm">{t(`stats.${s.key}`)}</p>
-              </div>
-            ))}
-          </Reveal>
         </section>
 
         {/* ------------------------------------------------------------ wallets strip */}
@@ -346,16 +321,6 @@ export async function LandingPage() {
           <Reveal tone="dark" className="aurora grain relative overflow-hidden rounded-[2rem] px-6 py-16 text-center sm:px-12 sm:py-20">
             <div className="blob aurora-drift -end-10 -top-16 size-64 bg-[var(--hue-gold)] opacity-40" aria-hidden="true" />
             <div className="blob -bottom-20 -start-10 size-64 bg-[var(--hue-rose)] opacity-35" style={{ animationDelay: "-8s" }} aria-hidden="true" />
-            <div className="relative mb-7 flex flex-col items-center gap-3" aria-label={t("strip.title")}>
-              <ul className="flex items-center gap-3 sm:gap-4" aria-hidden="true">
-                {(["bkash", "nagad", "rocket", "upay"] as BrandKey[]).map((b, i) => (
-                  <li key={b} className="float" style={{ "--t": `${7 + i}s`, "--d": `${-i * 1.5}s`, "--r": "0deg" } as React.CSSProperties}>
-                    <BrandLogo brand={b} alt="" className="size-14 !rounded-full ring-2 ring-white/25 shadow-[0_14px_30px_-12px_rgb(0_0_0/0.7)] sm:size-16" />
-                  </li>
-                ))}
-              </ul>
-              <p className="rounded-full bg-white/8 px-3.5 py-1 text-xs font-medium text-white/75 ring-1 ring-white/15">{t("strip.title")}</p>
-            </div>
             <div className="relative space-y-6">
               <h2 className="font-display mx-auto max-w-2xl text-balance text-3xl font-extrabold sm:text-5xl">{t("cta.title")}</h2>
               <p className="mx-auto max-w-lg text-white/70 sm:text-lg">{t("cta.body")}</p>

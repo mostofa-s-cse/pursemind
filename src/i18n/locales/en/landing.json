@@ -58,7 +58,7 @@
     "items": {
       "wallets": {
         "title": "Wallets and accounts",
-        "body": "bKash, Nagad, Rocket, Upay, banks and cash with live balances and balance history."
+        "body": "bKash, Nagad, Rocket, Upay, banks and cash, with balances worked out from the entries you add, plus balance history."
       },
       "transactions": {
         "title": "Fast transactions",
