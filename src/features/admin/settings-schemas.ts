@@ -63,7 +63,7 @@ export const aiLimitsForm = z
       .string()
       .trim()
       .max(80)
-      .refine((s) => s === "" || /^[a-z0-9][a-z0-9._-]{2,79}$/i.test(s), "Use a model id such as claude-opus-5-5"),
+      .refine((s) => s === "" || /^[a-z0-9][a-z0-9._-]{2,79}$/i.test(s), "Use a model id such as claude-opus-5-5 or gemini-3.8-flash"),
     insights_per_hour: optionalPerHour,
     chat_per_hour: optionalPerHour,
     receipt_per_hour: optionalPerHour,
@@ -109,7 +109,7 @@ export const defaultsForm = z
 export const deletionForm = z.object({ grace_days: z.coerce.number().pipe(z.union([z.literal(15), z.literal(30)])) });
 
 /** Anthropic keys look like sk-ant-...; the check is loose on purpose (formats change) but rejects pasted spaces and junk. */
-export const aiKeySchema = z.object({ key: z.string().trim().min(20, "That looks too short for an API key").max(300, "That looks too long for an API key").regex(/^[A-Za-z0-9_-]+$/, "Use the key only, with no spaces or quotes"), password });
+export const aiKeySchema = z.object({ key: z.string().trim().min(20, "That looks too short for an API key").max(300, "That looks too long for an API key").regex(/^[A-Za-z0-9._-]+$/, "Use the key only, with no spaces or quotes"), password });
 export const clearAiKeySchema = z.object({ password });
 
 export const SETTING_KEYS = ["signup_policy", "blocklist", "features", "ai_limits", "rate_limits", "maintenance", "announcement", "defaults", "deletion"] as const;

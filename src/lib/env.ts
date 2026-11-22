@@ -23,6 +23,8 @@ const schema = z
     DATA_ENCRYPTION_KEY: optional(z.string().refine(isMasterKey, "must be 32 random bytes, base64 encoded")),
     ANTHROPIC_API_KEY: optional(z.string().min(10)),
     ANTHROPIC_MODEL: z.preprocess(blankToUndefined, z.string().min(3).default("claude-opus-5-5")),
+    /** Used when the AI key is a Google AI Studio (Gemini) key. */
+    GEMINI_MODEL: z.preprocess(blankToUndefined, z.string().min(3).optional()),
     /** Replaces the model with canned text for local pipeline tests. Refused in production. */
     AI_STUB: z.preprocess((v) => v === "1" || v === "true", z.boolean()),
 
