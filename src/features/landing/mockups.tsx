@@ -6,7 +6,6 @@ import {
   CheckIcon,
   ShoppingBasketIcon,
   SparklesIcon,
-  TargetIcon,
   TrendingUpIcon,
   WalletIcon,
   WifiIcon,
@@ -35,80 +34,140 @@ export const WALLET_COLORS = { bkash: BRANDS.bkash.color, nagad: BRANDS.nagad.co
 /* ------------------------------------------------------------------ hero phone */
 
 export function PhoneMockup({ t, lng }: Props) {
-  const wallets = [
-    { key: "bkash", color: WALLET_COLORS.bkash, amount: 38200 },
-    { key: "nagad", color: WALLET_COLORS.nagad, amount: 21450 },
-    { key: "rocket", color: WALLET_COLORS.rocket, amount: 9800 },
-    { key: "cash", color: "#10b981", amount: 55130 },
-  ] as const;
+  // The phone shows the app as it looks now: always the dark dashboard, whatever theme the visitor picked.
+  const accounts = [
+    { key: "bank", color: "#2b8fd6", amount: 56000, chip: true },
+    { key: "bkash", color: WALLET_COLORS.bkash, amount: 38200, brand: "bkash" as const },
+    { key: "nagad", color: WALLET_COLORS.nagad, amount: 21450, brand: "nagad" as const },
+    { key: "cash", color: "#10b981", amount: 8930 },
+  ];
+  const quick = [
+    { key: "qIncome", icon: ArrowDownLeftIcon, tone: "#3dd6a0", bg: "rgba(61,214,160,0.16)" },
+    { key: "qExpense", icon: ArrowUpRightIcon, tone: "#f2748a", bg: "rgba(242,116,138,0.16)" },
+    { key: "qTransfer", icon: RepeatIcon, tone: "#7f9bff", bg: "rgba(127,155,255,0.16)" },
+  ];
   const rows = [
-    { icon: ShoppingBasketIcon, label: t("mock.groceries"), when: t("mock.today"), amount: -1840, c: "var(--hue-orange)" },
-    { icon: BanknoteIcon, label: t("mock.salary"), when: t("mock.yesterday"), amount: 45000, c: "var(--hue-emerald)" },
-    { icon: BusIcon, label: t("mock.transport"), when: t("mock.yesterday"), amount: -120, c: "var(--hue-sky)" },
-    { icon: WifiIcon, label: t("mock.internet"), when: t("mock.yesterday"), amount: -1200, c: "var(--hue-violet)" },
+    { icon: ShoppingBasketIcon, label: t("mock.groceries"), when: t("mock.today"), amount: -1840, c: "#f0a23d" },
+    { icon: BanknoteIcon, label: t("mock.salary"), when: t("mock.yesterday"), amount: 45000, c: "#1fb584" },
+    { icon: WifiIcon, label: t("mock.internet"), when: t("mock.yesterday"), amount: -1200, c: "#9b6bf0" },
   ];
 
   return (
     <div className="relative mx-auto w-[17.75rem] sm:w-[19.5rem]">
       <div className="pointer-events-none absolute -inset-10 -z-10 rounded-[4rem] conic-ring opacity-40 blur-3xl spin-slow" aria-hidden="true" />
-      <div className="relative rounded-[2.7rem] bg-[oklch(0.13_0.03_258)] p-2.5 shadow-[0_40px_90px_-30px_oklch(0.2_0.1_260/0.7)] ring-1 ring-white/15">
-        <div className="absolute inset-x-0 top-4 z-10 mx-auto h-5 w-24 rounded-full bg-[oklch(0.13_0.03_258)]" aria-hidden="true" />
-        <div className="overflow-hidden rounded-[2.2rem] bg-background text-foreground">
-          <div className="space-y-3.5 px-4 pb-5 pt-10">
+      <div className="relative rounded-[2.7rem] bg-[#05080f] p-2.5 shadow-[0_40px_90px_-30px_oklch(0.2_0.1_260/0.7)] ring-1 ring-white/15">
+        <div className="absolute inset-x-0 top-4 z-10 mx-auto h-5 w-24 rounded-full bg-black" aria-hidden="true" />
+        <div className="overflow-hidden rounded-[2.2rem] bg-[#0a1120] text-[#f2f5fa]">
+          <div className="space-y-3 px-3.5 pb-4 pt-10">
             <div className="flex items-center justify-between">
               <span className="inline-flex items-center gap-1.5 text-xs font-semibold">
                 <LogoIcon className="size-6" />
                 {APP_NAME}
               </span>
               <span className="flex items-center gap-2">
-                <span className="rounded-full bg-accent px-2 py-0.5 text-[0.6rem] font-medium text-accent-foreground">{t("mock.sample")}</span>
-                <BellIcon className="size-3.5 text-muted-foreground" aria-hidden="true" />
+                <span className="rounded-full bg-[#e3b964]/20 px-2 py-0.5 text-[0.6rem] font-medium text-[#e3b964]">{t("mock.sample")}</span>
+                <span className="grid size-6 place-items-center rounded-lg bg-white/8 ring-1 ring-white/10">
+                  <BellIcon className="size-3 text-white/70" aria-hidden="true" />
+                </span>
               </span>
             </div>
 
-            <div className="surface-hero relative overflow-hidden rounded-2xl p-4">
-              <p className="text-[0.68rem] text-white/65">{t("mock.total")}</p>
-              <p className="mt-0.5 text-[1.65rem] font-semibold leading-tight tracking-tight">
-                <CountUp value={124580} locale={lng} prefix="৳ " />
-              </p>
-              <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-white/12 px-2 py-0.5 text-[0.62rem] font-medium text-[var(--hue-emerald)]">
-                <TrendingUpIcon className="size-3" aria-hidden="true" />
-                {t("mock.growth")}
-              </span>
-              <svg viewBox="0 0 200 50" className="mt-2 h-11 w-full" preserveAspectRatio="none" aria-hidden="true">
+            {/* balance card: gradient edge, allocation bar, chart with an end dot */}
+            <div
+              className="relative overflow-hidden rounded-2xl p-3.5"
+              style={{
+                border: "1.5px solid transparent",
+                background:
+                  "radial-gradient(70% 120% at 100% 0%, rgba(61,214,160,0.26), transparent 60%) padding-box, radial-gradient(60% 100% at 0% 100%, rgba(227,185,100,0.16), transparent 60%) padding-box, linear-gradient(135deg, #112340, #0a1424) padding-box, linear-gradient(135deg, #3dd6a0, #4b57c8 55%, #e3b964) border-box",
+              }}
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <p className="text-[0.62rem] text-white/65">{t("mock.total")}</p>
+                  <p className="font-display mt-0.5 text-[1.4rem] font-extrabold leading-tight tracking-tight sm:text-[1.55rem]">
+                    <CountUp value={124580} locale={lng} prefix="৳" />
+                  </p>
+                </div>
+                <span className="mt-0.5 inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-[#3dd6a0]/14 px-2 py-0.5 text-[0.55rem] font-semibold text-[#6fe3b9] ring-1 ring-[#3dd6a0]/30">
+                  <TrendingUpIcon className="size-2.5" aria-hidden="true" />
+                  {t("mock.growth")}
+                </span>
+              </div>
+              <div className="mt-2.5 flex h-1.5 gap-0.5 overflow-hidden rounded-full" aria-hidden="true">
+                <span className="rounded-full" style={{ width: "45%", background: "#5b7fe0" }} />
+                <span className="rounded-full" style={{ width: "48%", background: "#d6a84f" }} />
+                <span className="rounded-full" style={{ width: "7%", background: "#eef1f8" }} />
+              </div>
+              <svg viewBox="0 0 200 50" className="mt-2 h-10 w-full overflow-visible" preserveAspectRatio="none" aria-hidden="true">
                 <defs>
                   <linearGradient id="spark" x1="0" x2="1">
-                    <stop offset="0" stopColor="oklch(0.78 0.16 163)" />
-                    <stop offset="1" stopColor="oklch(0.84 0.14 85)" />
+                    <stop offset="0" stopColor="#3dd6a0" />
+                    <stop offset="1" stopColor="#6fe3b9" />
+                  </linearGradient>
+                  <linearGradient id="sparkfill" x1="0" x2="0" y1="0" y2="1">
+                    <stop offset="0" stopColor="#3dd6a0" stopOpacity="0.28" />
+                    <stop offset="1" stopColor="#3dd6a0" stopOpacity="0" />
                   </linearGradient>
                 </defs>
-                <path className="draw" pathLength={1} d="M0 40 C 20 36, 30 14, 55 22 S 90 44, 115 26 S 160 6, 200 12" fill="none" stroke="url(#spark)" strokeWidth="2.6" strokeLinecap="round" />
+                <path d="M0 40 C 20 36, 30 14, 55 22 S 90 44, 115 26 S 160 6, 200 12 L200 50 L0 50 Z" fill="url(#sparkfill)" />
+                <path className="draw" pathLength={1} d="M0 40 C 20 36, 30 14, 55 22 S 90 44, 115 26 S 160 6, 200 12" fill="none" stroke="url(#spark)" strokeWidth="2.4" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+                <circle cx="200" cy="12" r="3.2" fill="#6fe3b9" />
               </svg>
             </div>
 
-            <div className="grid grid-cols-4 gap-1.5">
-              {wallets.map((w, i) => (
-                <div key={w.key} className="pop rounded-xl p-2 text-center text-white" style={css({ background: `linear-gradient(150deg, ${w.color}, color-mix(in oklch, ${w.color} 62%, black))`, "--d": `${0.5 + i * 0.1}s` })}>
-                  {w.key === "cash" ? <Wallet2Icon className="mx-auto size-3.5 opacity-90" aria-hidden="true" /> : <BrandLogo brand={w.key} alt="" className="mx-auto block size-4 !rounded-[28%]" />}
-                  <p className="mt-1 truncate text-[0.6rem] font-medium">{t(`mock.wallets.${w.key}`)}</p>
-                  <p className="num text-[0.62rem] font-semibold">{formatMoney(w.amount, lng, { compact: true })}</p>
+            <div className="grid grid-cols-3 gap-2">
+              {quick.map((q) => (
+                <div key={q.key} className="text-center">
+                  <span className="mx-auto grid size-10 place-items-center rounded-2xl ring-1 ring-white/10" style={{ background: q.bg, color: q.tone }}>
+                    <q.icon className="size-4" aria-hidden="true" />
+                  </span>
+                  <p className="mt-1 text-[0.58rem] text-white/70">{t(`mock.${q.key}`)}</p>
                 </div>
               ))}
             </div>
 
             <div>
-              <p className="mb-1.5 text-[0.68rem] font-semibold text-muted-foreground">{t("mock.recent")}</p>
+              <div className="mb-1.5 flex items-baseline justify-between">
+                <p className="font-display text-[0.72rem] font-bold">{t("mock.accountsTitle")}</p>
+                <span className="text-[0.58rem] font-semibold text-[#3dd6a0]">{t("mock.seeAll")}</span>
+              </div>
+              <div className="-me-3.5 flex gap-2 overflow-hidden">
+                {accounts.map((a, i) => (
+                  <div
+                    key={a.key}
+                    className="pop relative flex h-[4.6rem] w-[6.6rem] shrink-0 flex-col justify-between overflow-hidden rounded-2xl p-2.5 text-white"
+                    style={css({ background: `radial-gradient(110% 90% at 100% 0%, color-mix(in oklch, ${a.color} 70%, white 14%) 0%, transparent 58%), linear-gradient(150deg, ${a.color}, color-mix(in oklch, ${a.color} 52%, black))`, "--d": `${0.5 + i * 0.1}s` })}
+                  >
+                    <span className="pointer-events-none absolute -end-4 -top-5 size-14 rounded-full bg-white/12" aria-hidden="true" />
+                    <div className="flex items-start justify-between gap-1">
+                      <p className="truncate text-[0.6rem] font-semibold">{a.key === "bank" ? t("strip.bank") : t(`mock.wallets.${a.key}`)}</p>
+                      {"brand" in a && a.brand ? (
+                        <BrandLogo brand={a.brand} alt="" className="size-4 !rounded-[28%]" />
+                      ) : a.chip ? (
+                        <span className="h-3 w-4 rounded-[3px] bg-gradient-to-br from-[#f6e3a1] to-[#b88a2e]" aria-hidden="true" />
+                      ) : (
+                        <Wallet2Icon className="size-3.5 opacity-90" aria-hidden="true" />
+                      )}
+                    </div>
+                    <p className="num font-display text-[0.78rem] font-extrabold">{formatMoney(a.amount, lng, { compact: true })}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <p className="mb-1.5 font-display text-[0.72rem] font-bold">{t("mock.recent")}</p>
               <ul className="space-y-1.5">
                 {rows.map((r, i) => (
-                  <li key={r.label} className="pop flex items-center gap-2.5 rounded-xl bg-muted/60 px-2.5 py-2" style={css({ "--d": `${0.9 + i * 0.12}s` })}>
-                    <span className="icon-chip-solid size-8 !rounded-xl" style={css({ "--c": r.c })}>
-                      <r.icon className="size-4" aria-hidden="true" />
+                  <li key={r.label} className="pop flex items-center gap-2.5 rounded-xl bg-white/[0.05] px-2.5 py-1.5 ring-1 ring-white/8" style={css({ "--d": `${0.9 + i * 0.12}s` })}>
+                    <span className="grid size-7 shrink-0 place-items-center rounded-lg text-white" style={{ background: `linear-gradient(145deg, ${r.c}, color-mix(in oklch, ${r.c} 60%, black))` }}>
+                      <r.icon className="size-3.5" aria-hidden="true" />
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[0.72rem] font-medium">{r.label}</span>
-                      <span className="block text-[0.6rem] text-muted-foreground">{r.when}</span>
+                      <span className="block truncate text-[0.68rem] font-medium">{r.label}</span>
+                      <span className="block text-[0.56rem] text-white/50">{r.when}</span>
                     </span>
-                    <span className={cn("num text-[0.72rem] font-semibold", r.amount > 0 ? "text-income" : "text-expense")}>{formatMoney(r.amount, lng, { sign: true })}</span>
+                    <span className={cn("num text-[0.68rem] font-bold", r.amount > 0 ? "text-[#3dd6a0]" : "text-[#f2748a]")}>{formatMoney(r.amount, lng, { sign: true })}</span>
                   </li>
                 ))}
               </ul>
@@ -117,59 +176,6 @@ export function PhoneMockup({ t, lng }: Props) {
         </div>
       </div>
     </div>
-  );
-}
-
-/** Cards that orbit the phone on wide screens. */
-export function FloatingCards({ t, lng }: Props) {
-  const r = 26;
-  return (
-    <>
-      <div className="float glass absolute text-foreground -start-2 top-14 hidden w-44 rounded-2xl p-3 sm:block lg:-start-10" style={css({ "--t": "7s", "--r": "-4deg" })}>
-        <div className="flex items-center gap-3">
-          <svg viewBox="0 0 64 64" className="size-14 -rotate-90" aria-hidden="true">
-            <circle cx="32" cy="32" r={r} fill="none" stroke="color-mix(in oklch, var(--foreground) 10%, transparent)" strokeWidth="7" />
-            <circle className="draw" pathLength={1} cx="32" cy="32" r={r} fill="none" stroke="var(--hue-gold)" strokeWidth="7" strokeLinecap="round" style={css({ "--to": 0.28 })} />
-          </svg>
-          <div>
-            <p className="text-[0.62rem] text-muted-foreground">{t("mock.budget")}</p>
-            <p className="text-sm font-semibold">{t("mock.budgetUsed")}</p>
-          </div>
-        </div>
-      </div>
-
-      <div className="float glass absolute text-foreground -end-1 top-6 hidden items-center gap-2.5 rounded-2xl p-2.5 pe-4 sm:flex lg:-end-8" style={css({ "--t": "6s", "--d": "-2s", "--r": "3deg" })}>
-        <span className="icon-chip-solid size-9" style={css({ "--c": "var(--hue-emerald)" })}>
-          <BanknoteIcon className="size-4.5" aria-hidden="true" />
-        </span>
-        <div>
-          <p className="text-[0.62rem] text-muted-foreground">{t("mock.income")}</p>
-          <p className="num text-sm font-semibold text-income">{formatMoney(45000, lng, { sign: true })}</p>
-        </div>
-      </div>
-
-      <div className="float glass absolute text-foreground -end-4 bottom-32 hidden w-52 rounded-2xl p-3 sm:block lg:-end-14" style={css({ "--t": "8s", "--d": "-1s", "--r": "-2deg" })}>
-        <div className="flex items-center gap-2">
-          <span className="icon-chip-solid size-8" style={css({ "--c": "var(--hue-violet)" })}>
-            <TargetIcon className="size-4" aria-hidden="true" />
-          </span>
-          <p className="text-xs font-semibold">{t("mock.goal")}</p>
-        </div>
-        <div className="mt-2.5 h-2 overflow-hidden rounded-full bg-muted">
-          <div className="grow h-full w-[72%] rounded-full" style={css({ background: "linear-gradient(90deg, var(--hue-violet), var(--hue-rose))" })} />
-        </div>
-        <p className="num mt-1.5 text-[0.62rem] text-muted-foreground">
-          {formatMoney(18000, lng)} {t("mock.goalOf")} {formatMoney(25000, lng)}
-        </p>
-      </div>
-
-      <div className="float glass absolute text-foreground -start-3 bottom-14 hidden w-52 items-start gap-2 rounded-2xl p-3 sm:flex lg:-start-12" style={css({ "--t": "9s", "--d": "-3s", "--r": "3deg" })}>
-        <span className="icon-chip-solid size-8" style={css({ "--c": "var(--hue-sky)" })}>
-          <SparklesIcon className="size-4" aria-hidden="true" />
-        </span>
-        <p className="text-[0.7rem] leading-snug">{t("mock.ai")}</p>
-      </div>
-    </>
   );
 }
 
@@ -415,13 +421,15 @@ export function FeatureVisual({ k, t, lng }: Props & { k: string }) {
     case "transfers":
       return (
         <div className="flex items-center gap-2 pt-4">
-          <span className="rounded-xl px-3 py-2 text-xs font-semibold text-white" style={css({ background: `linear-gradient(150deg, ${WALLET_COLORS.bkash}, color-mix(in oklch, ${WALLET_COLORS.bkash} 55%, black))` })}>{t("mock.wallets.bkash")}</span>
-          <span className="relative h-0.5 flex-1 overflow-hidden rounded-full bg-muted">
+          <span className="whitespace-nowrap rounded-xl px-3.5 py-2.5 text-xs font-semibold text-white" style={css({ background: `linear-gradient(150deg, ${WALLET_COLORS.bkash}, color-mix(in oklch, ${WALLET_COLORS.bkash} 55%, black))` })}>{t("mock.wallets.bkash")}</span>
+          <span className="relative h-0.5 min-w-3 flex-1 overflow-hidden rounded-full bg-muted">
             <span className="grow absolute inset-0 rounded-full" style={css({ background: "linear-gradient(90deg, var(--hue-emerald), var(--hue-sky))" })} />
           </span>
-          <span className="rounded-full bg-muted px-2 py-1 text-[0.65rem] font-medium">{t("vis.fee")} {formatMoney(18.5, lng)}</span>
-          <span className="relative h-0.5 w-4 overflow-hidden rounded-full bg-muted"><span className="grow absolute inset-0 rounded-full" style={css({ background: "var(--hue-sky)" })} /></span>
-          <span className="rounded-xl px-3 py-2 text-xs font-semibold text-white" style={css({ background: "linear-gradient(150deg, #059669, color-mix(in oklch, #059669 55%, black))" })}>{t("mock.wallets.cash")}</span>
+          <span className="num whitespace-nowrap rounded-full bg-[var(--hue-rose)]/15 px-2.5 py-1 text-[0.68rem] font-semibold text-[var(--hue-rose)]">{t("vis.fee")} {formatMoney(18.5, lng)}</span>
+          <span className="relative h-0.5 min-w-3 flex-1 overflow-hidden rounded-full bg-muted">
+            <span className="grow absolute inset-0 rounded-full" style={css({ background: "linear-gradient(90deg, var(--hue-sky), var(--hue-emerald))" })} />
+          </span>
+          <span className="whitespace-nowrap rounded-xl px-3.5 py-2.5 text-xs font-semibold text-white" style={css({ background: "linear-gradient(150deg, #059669, color-mix(in oklch, #059669 55%, black))" })}>{t("mock.wallets.cash")}</span>
         </div>
       );
     default:
