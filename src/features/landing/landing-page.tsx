@@ -26,7 +26,7 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { LogoMark } from "@/components/layout/logo";
 import { cn } from "@/lib/utils";
 import { formatMoney } from "@/lib/money";
-import { AiMock, BudgetsMock, FeatureVisual, FloatingCards, PhoneMockup, ReportsMock, WALLET_COLORS, WalletChip } from "./mockups";
+import { AiMock, BudgetsMock, FeatureVisual, PhoneMockup, ReportsMock, WALLET_COLORS, WalletChip } from "./mockups";
 import { CountUp } from "./count-up";
 import { LandingEffects } from "./landing-effects";
 import { Reveal } from "./reveal";
@@ -66,7 +66,7 @@ const STATS = [
   { key: "tools", value: 8 },
   { key: "languages", value: 2 },
   { key: "exports", value: 3 },
-  { key: "passwords", value: 0 },
+  { key: "wallets", value: 4 },
 ] as const;
 
 export async function LandingPage() {
@@ -149,7 +149,6 @@ export async function LandingPage() {
             <Reveal className="relative mx-auto h-[33rem] w-full max-w-[34rem] sm:h-[36rem]" delay={150}>
               <div data-tilt className="relative size-full">
                 <PhoneMockup t={t} lng={lng} />
-                <FloatingCards t={t} lng={lng} />
               </div>
             </Reveal>
           </div>
@@ -347,20 +346,16 @@ export async function LandingPage() {
           <Reveal tone="dark" className="aurora grain relative overflow-hidden rounded-[2rem] px-6 py-16 text-center sm:px-12 sm:py-20">
             <div className="blob aurora-drift -end-10 -top-16 size-64 bg-[var(--hue-gold)] opacity-40" aria-hidden="true" />
             <div className="blob -bottom-20 -start-10 size-64 bg-[var(--hue-rose)] opacity-35" style={{ animationDelay: "-8s" }} aria-hidden="true" />
-            {(
-              [
-                ["bkash", "start-[7%] top-[16%]", "-10deg", "8s", "0s"],
-                ["nagad", "end-[8%] top-[20%]", "8deg", "9s", "-3s"],
-                ["rocket", "bottom-[14%] start-[13%]", "6deg", "7s", "-5s"],
-                ["upay", "bottom-[18%] end-[14%]", "-6deg", "8.5s", "-2s"],
-              ] as [BrandKey, string, string, string, string][]
-            ).map(([b, pos, r, dur, d]) => (
-              <div key={b} className={`float absolute hidden ${pos} lg:block`} style={{ "--r": r, "--t": dur, "--d": d, transform: `rotate(${r})` } as React.CSSProperties} aria-hidden="true">
-                <span className="block rounded-[1.35rem] bg-white/10 p-1.5 shadow-[0_20px_40px_-18px_rgb(0_0_0/0.6)] ring-1 ring-white/20 backdrop-blur-md">
-                  <BrandLogo brand={b} alt="" className="size-14 !rounded-2xl" />
-                </span>
-              </div>
-            ))}
+            <div className="relative mb-7 flex flex-col items-center gap-3" aria-label={t("strip.title")}>
+              <ul className="flex items-center gap-3 sm:gap-4" aria-hidden="true">
+                {(["bkash", "nagad", "rocket", "upay"] as BrandKey[]).map((b, i) => (
+                  <li key={b} className="float" style={{ "--t": `${7 + i}s`, "--d": `${-i * 1.5}s`, "--r": "0deg" } as React.CSSProperties}>
+                    <BrandLogo brand={b} alt="" className="size-14 !rounded-full ring-2 ring-white/25 shadow-[0_14px_30px_-12px_rgb(0_0_0/0.7)] sm:size-16" />
+                  </li>
+                ))}
+              </ul>
+              <p className="rounded-full bg-white/8 px-3.5 py-1 text-xs font-medium text-white/75 ring-1 ring-white/15">{t("strip.title")}</p>
+            </div>
             <div className="relative space-y-6">
               <h2 className="font-display mx-auto max-w-2xl text-balance text-3xl font-extrabold sm:text-5xl">{t("cta.title")}</h2>
               <p className="mx-auto max-w-lg text-white/70 sm:text-lg">{t("cta.body")}</p>

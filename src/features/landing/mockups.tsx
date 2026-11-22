@@ -6,7 +6,6 @@ import {
   CheckIcon,
   ShoppingBasketIcon,
   SparklesIcon,
-  TargetIcon,
   TrendingUpIcon,
   WalletIcon,
   WifiIcon,
@@ -177,59 +176,6 @@ export function PhoneMockup({ t, lng }: Props) {
         </div>
       </div>
     </div>
-  );
-}
-
-/** Cards that orbit the phone on wide screens. */
-export function FloatingCards({ t, lng }: Props) {
-  const r = 26;
-  return (
-    <>
-      <div className="float absolute rounded-2xl border border-white/15 bg-[#0e1a2e]/80 text-white shadow-[0_20px_40px_-20px_rgba(0,0,0,0.6)] backdrop-blur-xl -start-2 top-14 hidden w-44 rounded-2xl p-3 sm:block lg:-start-10" style={css({ "--t": "7s", "--r": "-4deg" })}>
-        <div className="flex items-center gap-3">
-          <svg viewBox="0 0 64 64" className="size-14 -rotate-90" aria-hidden="true">
-            <circle cx="32" cy="32" r={r} fill="none" stroke="rgba(255,255,255,0.14)" strokeWidth="7" />
-            <circle className="draw" pathLength={1} cx="32" cy="32" r={r} fill="none" stroke="var(--hue-gold)" strokeWidth="7" strokeLinecap="round" style={css({ "--to": 0.28 })} />
-          </svg>
-          <div>
-            <p className="text-[0.62rem] text-white/60">{t("mock.budget")}</p>
-            <p className="text-sm font-semibold">{t("mock.budgetUsed")}</p>
-          </div>
-        </div>
-      </div>
-
-      <div className="float absolute rounded-2xl border border-white/15 bg-[#0e1a2e]/80 text-white shadow-[0_20px_40px_-20px_rgba(0,0,0,0.6)] backdrop-blur-xl -end-1 top-6 hidden items-center gap-2.5 rounded-2xl p-2.5 pe-4 sm:flex lg:-end-8" style={css({ "--t": "6s", "--d": "-2s", "--r": "3deg" })}>
-        <span className="icon-chip-solid size-9" style={css({ "--c": "var(--hue-emerald)" })}>
-          <BanknoteIcon className="size-4.5" aria-hidden="true" />
-        </span>
-        <div>
-          <p className="text-[0.62rem] text-white/60">{t("mock.income")}</p>
-          <p className="num text-sm font-semibold text-[#3dd6a0]">{formatMoney(45000, lng, { sign: true })}</p>
-        </div>
-      </div>
-
-      <div className="float absolute rounded-2xl border border-white/15 bg-[#0e1a2e]/80 text-white shadow-[0_20px_40px_-20px_rgba(0,0,0,0.6)] backdrop-blur-xl -end-4 bottom-32 hidden w-52 rounded-2xl p-3 sm:block lg:-end-14" style={css({ "--t": "8s", "--d": "-1s", "--r": "-2deg" })}>
-        <div className="flex items-center gap-2">
-          <span className="icon-chip-solid size-8" style={css({ "--c": "var(--hue-violet)" })}>
-            <TargetIcon className="size-4" aria-hidden="true" />
-          </span>
-          <p className="text-xs font-semibold">{t("mock.goal")}</p>
-        </div>
-        <div className="mt-2.5 h-2 overflow-hidden rounded-full bg-white/15">
-          <div className="grow h-full w-[72%] rounded-full" style={css({ background: "linear-gradient(90deg, var(--hue-violet), var(--hue-rose))" })} />
-        </div>
-        <p className="num mt-1.5 text-[0.62rem] text-white/60">
-          {formatMoney(18000, lng)} {t("mock.goalOf")} {formatMoney(25000, lng)}
-        </p>
-      </div>
-
-      <div className="float absolute rounded-2xl border border-white/15 bg-[#0e1a2e]/80 text-white shadow-[0_20px_40px_-20px_rgba(0,0,0,0.6)] backdrop-blur-xl -start-3 bottom-14 hidden w-52 items-start gap-2 rounded-2xl p-3 sm:flex lg:-start-12" style={css({ "--t": "9s", "--d": "-3s", "--r": "3deg" })}>
-        <span className="icon-chip-solid size-8" style={css({ "--c": "var(--hue-sky)" })}>
-          <SparklesIcon className="size-4" aria-hidden="true" />
-        </span>
-        <p className="text-[0.7rem] leading-snug">{t("mock.ai")}</p>
-      </div>
-    </>
   );
 }
 
