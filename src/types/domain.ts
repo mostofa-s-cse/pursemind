@@ -30,7 +30,15 @@ export type TransactionType = (typeof TRANSACTION_TYPES)[number];
 
 type CategoryRef = Pick<Category, "id" | "name" | "name_bn" | "color" | "icon">;
 
-export type TransactionSplitLine = { id: string; category_id: string | null; amount: number; category: CategoryRef | null };
+export type TransactionSplitLine = {
+  id: string;
+  category_id: string | null;
+  /** Account this line was paid from; null on lines saved before per-line accounts (they use the transaction's account). */
+  account_id: string | null;
+  amount: number;
+  category: CategoryRef | null;
+  account: { id: string; name: string } | null;
+};
 
 export type TransactionWithRefs = Transaction & {
   account: Pick<Account, "id" | "name" | "color" | "icon"> | null;

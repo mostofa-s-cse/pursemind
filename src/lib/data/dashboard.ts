@@ -88,6 +88,9 @@ export async function getDashboard(range: DateRange) {
   const totalBalance = sumMoney(accounts.map((a) => a.current_balance));
   const savingsAccounts = byType("savings");
   const goalsSaved = sumMoney(goals.map((g) => g.current_amount));
+  // Savings accounts over the last 30 days, plus what sits in goals (goal money has no dated history, so it is a constant).
+  const savingsIds = new Set(accounts.filter((a) => a.type === "savings").map((a) => a.id));
+  const savings30 = balanceSeries(ledger.accountsP.filter((a) => savingsIds.has(a.id)), ledger.txs, 30, now).map((p) => ({ day: p.day, value: p.balance / 100 + goalsSaved }));
 
   const budgetTotal = sumMoney(budgets.map((b) => b.budget.amount));
   const budgetSpent = sumMoney(budgets.map((b) => b.spent));
@@ -145,6 +148,7 @@ export async function getDashboard(range: DateRange) {
       topDay: topSpendDay(spendInRange),
     },
     balance30,
+    savings30,
     pace: pace ? { series: pace, change: paceChange(pace) } : null,
     categoryDeltas: categoryDeltas(expenseByCategory, priorCategories),
     forecast: { projected: Math.round(projected), daysLeft, scheduledIn, scheduledOut, avgDailySpend: avgDailySpend30 },

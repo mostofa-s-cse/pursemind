@@ -15,7 +15,7 @@ export const transactionSchema = z
     isOutflow: z.boolean().optional().default(false),
     /** Client-generated per dialog open; makes retries and double-clicks idempotent. */
     requestId: z.uuid().optional(),
-    splits: z.array(z.object({ categoryId: z.uuid(), amount: moneyInput })).min(2).max(20).optional(),
+    splits: z.array(z.object({ categoryId: z.uuid(), accountId: z.uuid("validation.accountRequired"), amount: moneyInput })).min(2).max(20).optional(),
   })
   .superRefine((v, ctx) => {
     if (!v.splits) return;
