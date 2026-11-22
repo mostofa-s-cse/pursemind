@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { isMasterKey } from "@/lib/secrets";
+import { deriveSecretsKey, isMasterKey } from "@/lib/secrets";
 
 /**
  * Validated server environment. Parsed once, lazily, so `next build` doesn't need runtime secrets.
@@ -64,4 +64,14 @@ export function parseEnv(source: Record<string, string | undefined>): Env {
 let cached: Env | undefined;
 export function env(): Env {
   return (cached ??= parseEnv(process.env));
+}
+
+/**
+ * Keys that can encrypt or decrypt an admin-entered secret, newest first: SECRETS_ENCRYPTION_KEY when set, then the one
+ * derived from DATA_ENCRYPTION_KEY. The first is used to save; all are tried to read, so adding or removing
+ * SECRETS_ENCRYPTION_KEY later does not strand a stored secret.
+ */
+export function secretsKeys(): string[] {
+  const e = env();
+  return [e.SECRETS_ENCRYPTION_KEY, e.DATA_ENCRYPTION_KEY ? deriveSecretsKey(e.DATA_ENCRYPTION_KEY) : undefined].filter((k): k is string => !!k);
 }

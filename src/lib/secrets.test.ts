@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
 import { describe, it } from "node:test";
-import { decryptSecret, encryptSecret, isMasterKey } from "./secrets";
+import { decryptSecret, deriveSecretsKey, encryptSecret, isMasterKey } from "./secrets";
 
 const key = randomBytes(32).toString("base64");
 const other = randomBytes(32).toString("base64");
@@ -32,3 +32,22 @@ describe("secrets", () => {
     assert.throws(() => encryptSecret("x", "n", "short"));
   });
 });
+
+describe("deriveSecretsKey", () => {
+  it("gives a valid, stable key that differs from the data key", () => {
+    const d = deriveSecretsKey(key);
+    assert.ok(isMasterKey(d));
+    assert.equal(d, deriveSecretsKey(key));
+    assert.notEqual(d, key);
+    assert.notEqual(d, deriveSecretsKey(other));
+  });
+  it("encrypts and decrypts with the derived key, and the data key alone cannot read it", () => {
+    const blob = encryptSecret("AQ.some-gemini-key", "anthropic_api_key", deriveSecretsKey(key));
+    assert.equal(decryptSecret(blob, "anthropic_api_key", deriveSecretsKey(key)), "AQ.some-gemini-key");
+    assert.equal(decryptSecret(blob, "anthropic_api_key", key), null);
+  });
+  it("refuses a malformed data key", () => {
+    assert.throws(() => deriveSecretsKey("short"), /DATA_ENCRYPTION_KEY/);
+  });
+});
+

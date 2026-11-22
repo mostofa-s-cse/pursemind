@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { adminContext, reauthenticate, rpcFailure } from "@/lib/admin/action";
 import { forgetAiKey } from "@/lib/ai/key";
-import { env } from "@/lib/env";
+import { secretsKeys } from "@/lib/env";
 import { encryptSecret } from "@/lib/secrets";
 import { invalidateSettings } from "@/lib/settings";
 import { fieldErrors } from "@/lib/validation";
@@ -124,14 +124,14 @@ export async function saveSetting(input: unknown): Promise<ActionResult> {
 const AI_KEY = "anthropic_api_key";
 
 /**
- * Stores the AI key. It is encrypted here with the server's SECRETS_ENCRYPTION_KEY before it goes anywhere near the
+ * Stores the AI key. It is encrypted here with the server's encryption key before it goes anywhere near the
  * database; only the last four characters are kept in the clear, to show which key is set. Never returned or logged.
  */
 export async function saveAiKey(input: unknown): Promise<ActionResult> {
   const parsed = aiKeySchema.safeParse(input);
   if (!parsed.success) return invalid(parsed.error);
-  const master = env().SECRETS_ENCRYPTION_KEY;
-  if (!master) return { ok: false, error: "Set SECRETS_ENCRYPTION_KEY in the server environment first (openssl rand -base64 32), then restart." };
+  const master = secretsKeys()[0];
+  if (!master) return { ok: false, error: "The server has no encryption key (DATA_ENCRYPTION_KEY or SECRETS_ENCRYPTION_KEY), so a key cannot be stored." };
   const ctx = await adminContext("admin");
   if (ctx.error) return ctx.error;
   const denied = await reauthenticate(ctx.user, parsed.data.password);

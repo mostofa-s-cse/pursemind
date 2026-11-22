@@ -204,7 +204,7 @@ function AiKeyCard({ state }: { state: AiKeyState }) {
           </Field>
           {!state.canStore && (
             <p className="rounded-lg bg-muted px-3 py-2 text-xs text-muted-foreground">
-              Saving is off until the server has SECRETS_ENCRYPTION_KEY (run <code>openssl rand -base64 32</code>, put the result in the environment of the web app and the worker, restart). The key is encrypted with it, so a copy of the database alone is useless.
+              Saving is off because the server has no encryption key. Set DATA_ENCRYPTION_KEY (it is already needed for amounts) or SECRETS_ENCRYPTION_KEY, then restart. The key is encrypted with it, so a copy of the database alone is useless.
             </p>
           )}
         </CardContent>
