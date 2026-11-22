@@ -19,6 +19,11 @@
     "scroll": "See what’s inside"
   },
   "mock": {
+    "accountsTitle": "Your accounts",
+    "seeAll": "See all",
+    "qIncome": "Income",
+    "qExpense": "Expense",
+    "qTransfer": "Transfer",
     "sample": "Sample data",
     "total": "Total balance",
     "growth": "+12.4% this month",
