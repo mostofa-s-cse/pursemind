@@ -12,7 +12,13 @@ import { saveTodo } from "./actions";
 import { todoSchema, TODO_TITLE_MAX } from "./schemas";
 
 /** Quick add: type, press Enter. `fixedDate` (calendar day panel) hides the date picker and uses that day. */
-export function TodoAdd({ fixedDate, placeholder }: { fixedDate?: string; placeholder?: string }) {
+export function TodoAdd({
+  fixedDate,
+  placeholder,
+}: {
+  fixedDate?: string;
+  placeholder?: string;
+}) {
   const { t } = useT("todos");
   const { t: tc } = useT("common");
   const [title, setTitle] = useState("");
@@ -24,7 +30,8 @@ export function TodoAdd({ fixedDate, placeholder }: { fixedDate?: string; placeh
     if (!todoSchema.safeParse(input).success) return;
     start(async () => {
       const res = await guard(() => saveTodo(null, input));
-      if (!res.ok) return void toast.error(tc(res.error.replace(/^common:/, "")));
+      if (!res.ok)
+        return void toast.error(tc(res.error.replace(/^common:/, "")));
       setTitle("");
       setDueDate("");
     });
@@ -38,10 +45,35 @@ export function TodoAdd({ fixedDate, placeholder }: { fixedDate?: string; placeh
       }}
       className="flex flex-wrap items-center gap-2"
     >
-      <Input value={title} maxLength={TODO_TITLE_MAX} onChange={(e) => setTitle(e.target.value)} placeholder={placeholder ?? t("add.placeholder")} aria-label={placeholder ?? t("add.placeholder")} className="min-w-48 flex-1" />
-      {!fixedDate && <DatePicker value={dueDate} onChange={setDueDate} clearable placeholder={t("add.noDate")} aria-label={t("add.dueDate")} className="w-44" />}
-      <Button type="submit" size="lg" disabled={pending || !title.trim()}>
-        {pending ? <Loader2Icon className="animate-spin" aria-hidden="true" /> : <PlusIcon aria-hidden="true" />}
+      <Input
+        value={title}
+        maxLength={TODO_TITLE_MAX}
+        onChange={(e) => setTitle(e.target.value)}
+        placeholder={placeholder ?? t("add.placeholder")}
+        aria-label={placeholder ?? t("add.placeholder")}
+        className="h-10 min-w-48 flex-1"
+      />
+      {!fixedDate && (
+        <DatePicker
+          value={dueDate}
+          onChange={setDueDate}
+          clearable
+          placeholder={t("add.noDate")}
+          aria-label={t("add.dueDate")}
+          className="w-44"
+        />
+      )}
+      <Button
+        type="submit"
+        size="lg"
+        className="h-10"
+        disabled={pending || !title.trim()}
+      >
+        {pending ? (
+          <Loader2Icon className="animate-spin" aria-hidden="true" />
+        ) : (
+          <PlusIcon aria-hidden="true" />
+        )}
         {t("add.button")}
       </Button>
     </form>

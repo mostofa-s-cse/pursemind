@@ -83,12 +83,12 @@ export default function NoteEditor({ note, backHref }: { note: EditorNote; backH
   const status = autosave.state;
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border bg-card">
-      <div className="flex items-center gap-2 border-b px-2 py-1.5">
+      <div className="flex min-h-6 items-center gap-2 px-4 pt-3 sm:px-6">
         <Button variant="ghost" size="sm" nativeButton={false} render={<Link href={backHref} />} className="@2xl/main:hidden">
           <ArrowLeftIcon aria-hidden="true" />
           {t("backToList")}
         </Button>
-        <p role="status" aria-live="polite" className={cn("ms-auto flex items-center gap-1.5 px-2 text-xs", status === "error" ? "text-destructive" : "text-muted-foreground")}>
+        <p role="status" aria-live="polite" className={cn("ms-auto flex items-center gap-1.5 text-xs", status === "error" ? "text-destructive" : "text-muted-foreground")}>
           {status === "saving" && (
             <>
               <Loader2Icon className="size-3.5 animate-spin" aria-hidden="true" />
@@ -123,7 +123,7 @@ export default function NoteEditor({ note, backHref }: { note: EditorNote; backH
         </div>
       )}
 
-      <div className="mx-auto w-full max-w-[72ch] px-4 pt-6 sm:px-6">
+      <div className="mx-auto w-full max-w-[72ch] px-4 pb-3 sm:px-6">
         <input
           value={title}
           maxLength={NOTE_TITLE_MAX}
