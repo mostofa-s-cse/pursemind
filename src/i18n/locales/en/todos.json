@@ -1,0 +1,42 @@
+{
+  "title": "Todos",
+  "subtitle": "Small tasks with a due date. They show on your calendar and remind you when they are due.",
+  "add": {
+    "placeholder": "Add a todo",
+    "button": "Add",
+    "dueDate": "Due date",
+    "noDate": "No date"
+  },
+  "groups": {
+    "overdue": "Overdue",
+    "today": "Today",
+    "upcoming": "Upcoming",
+    "noDate": "No date",
+    "done": "Done"
+  },
+  "empty": "No todos yet",
+  "emptyHint": "Add something you need to do, like paying a bill or calling the bank.",
+  "due": "Due {{date}}",
+  "tick": "Mark as done",
+  "untick": "Mark as not done",
+  "edit": {
+    "label": "Edit todo",
+    "title": "Edit todo",
+    "name": "Todo",
+    "save": "Save"
+  },
+  "delete": {
+    "label": "Delete todo",
+    "title": "Delete this todo?",
+    "description": "This cannot be undone.",
+    "confirm": "Delete"
+  },
+  "calendar": {
+    "title": "Todos",
+    "empty": "No todos on this day",
+    "add": "Add a todo for this day"
+  },
+  "toast": {
+    "deleted": "Todo deleted"
+  }
+}
