@@ -4,7 +4,7 @@ import { join } from "node:path";
 
 const ROOT = new URL("..", import.meta.url).pathname;
 const LOCALES = ["en", "bn"];
-const NAMESPACES = ["common", "auth", "finance", "reports", "ai", "settings", "legal", "landing"];
+const NAMESPACES = ["common", "auth", "finance", "reports", "ai", "settings", "legal", "landing", "notes"];
 
 const load = (lng, ns) => JSON.parse(readFileSync(join(ROOT, "src/i18n/locales", lng, `${ns}.json`), "utf8"));
 const flat = (obj, prefix = "") =>
