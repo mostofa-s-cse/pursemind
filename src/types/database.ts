@@ -1330,6 +1330,7 @@ export type Database = {
       recurring_due_users: { Args: { p_today?: string }; Returns: string[] }
       replace_transaction_splits: { Args: { p_lines: Json; p_transaction_id: string }; Returns: undefined }
       seal_amounts: { Args: { p_rows: Json; p_table: string }; Returns: number }
+      seal_notes: { Args: { p_rows: Json }; Returns: number }
       users_with_unsealed_amounts: { Args: never; Returns: string[] }
       queue_depth: {
         Args: never

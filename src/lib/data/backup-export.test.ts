@@ -3,6 +3,7 @@ import { randomBytes } from "node:crypto";
 import { describe, it } from "node:test";
 import { backupSchema } from "@/lib/schemas/api";
 import { amountAad, encryptAmount } from "@/lib/money-crypto";
+import { decryptNoteText, encryptNoteText, notesAad } from "@/lib/notes-crypto";
 import { toBackupRow } from "./backup-export";
 
 const key = randomBytes(32).toString("base64");
@@ -47,5 +48,34 @@ describe("toBackupRow", () => {
     });
     assert.deepEqual([parsed.transactions[0].id, parsed.transaction_splits[0].amount, parsed.transaction_splits[0].position], [tx, 2.5, 0]);
     assert.deepEqual(backupSchema.parse({ app: "pursemind", version: 1 }).transaction_splits, []);
+  });
+});
+
+describe("toBackupRow for notes", () => {
+  it("writes the note as plain title and body text, without ciphertext, version or trash state", () => {
+    const body = JSON.stringify({ type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "হ্যালো" }] }] });
+    const row = {
+      id: "n1", user_id, folder_id: "f1", pinned: true, version: 7, created_at: "2026-11-01T00:00:00Z", updated_at: "2026-11-02T00:00:00Z", deleted_at: null,
+      title_enc: encryptNoteText("Bazar", notesAad("title_enc", "n1", user_id), key), body_enc: encryptNoteText(body, notesAad("body_enc", "n1", user_id), key),
+    };
+    const out = toBackupRow("notes", row, key);
+    assert.equal(out.title, "Bazar");
+    assert.equal(out.body, body);
+    assert.deepEqual(["title_enc" in out, "body_enc" in out, "user_id" in out, "version" in out, "deleted_at" in out], [false, false, false, false, false]);
+    assert.equal(out.folder_id, "f1");
+    assert.equal(out.pinned, true);
+    assert.equal(decryptNoteText(row.title_enc, notesAad("title_enc", "n1", user_id), key), "Bazar");
+  });
+  it("leaves folders and todos as they are, minus the user id", () => {
+    assert.deepEqual(toBackupRow("note_folders", { id: "f1", user_id, name: "Ideas", created_at: "2026-11-01T00:00:00Z" }, key), { id: "f1", name: "Ideas", created_at: "2026-11-01T00:00:00Z" });
+    assert.deepEqual(toBackupRow("todos", { id: "t1", user_id, title: "Pay", due_date: "2026-11-30", done: false, done_at: null, created_at: "2026-11-01T00:00:00Z" }, key).title, "Pay");
+  });
+  it("produces rows the restore schema accepts", () => {
+    const U = (n: number) => `123e4567-e89b-42d3-a456-4266141740${String(n).padStart(2, "0")}`;
+    const note = toBackupRow("notes", { id: U(1), user_id, folder_id: U(2), pinned: false, version: 1, created_at: "2026-11-01T00:00:00Z", updated_at: "2026-11-01T00:00:00Z", deleted_at: null,
+      title_enc: encryptNoteText("t", notesAad("title_enc", U(1), user_id), key), body_enc: encryptNoteText('{"type":"doc"}', notesAad("body_enc", U(1), user_id), key) }, key);
+    const folder = toBackupRow("note_folders", { id: U(2), user_id, name: "F", created_at: "2026-11-01T00:00:00Z" }, key);
+    const todo = toBackupRow("todos", { id: U(3), user_id, title: "T", due_date: null, done: true, done_at: "2026-11-02T00:00:00Z", created_at: "2026-11-01T00:00:00Z" }, key);
+    assert.equal(backupSchema.safeParse({ app: "pursemind", version: 1, notes: [note], note_folders: [folder], todos: [todo] }).success, true);
   });
 });

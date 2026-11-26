@@ -32,6 +32,22 @@ describe("auth callback and upload", () => {
   });
 });
 
+describe("backup file: notes and todos", () => {
+  const base = { app: "pursemind", version: 1 };
+  it("accepts an older file with none of the new arrays, defaulting them to empty", () => {
+    const r = backupSchema.parse(base);
+    assert.deepEqual([r.notes, r.note_folders, r.todos], [[], [], []]);
+  });
+  it("accepts notes, folders and todos and rejects broken ones", () => {
+    const note = { id: U(1), folder_id: null, title: "t", body: '{"type":"doc"}', pinned: false, created_at: "2026-11-01T00:00:00Z", updated_at: "2026-11-01T00:00:00Z" };
+    assert.equal(backupSchema.safeParse({ ...base, notes: [note], note_folders: [{ id: U(2), name: "F", created_at: "2026-11-01T00:00:00Z" }], todos: [{ id: U(3), title: "T", due_date: "2026-11-30", done: false, done_at: null, created_at: "2026-11-01T00:00:00Z" }] }).success, true);
+    assert.equal(backupSchema.safeParse({ ...base, notes: [{ ...note, id: "x" }] }).success, false);
+    assert.equal(backupSchema.safeParse({ ...base, notes: [{ ...note, body: "x".repeat(200_001) }] }).success, false);
+    assert.equal(backupSchema.safeParse({ ...base, todos: [{ id: U(3), title: "T", due_date: "2026-02-30", done: false, done_at: null, created_at: "2026-11-01T00:00:00Z" }] }).success, false);
+    assert.equal(backupSchema.safeParse({ ...base, todos: [{ id: U(3), title: "", due_date: null, done: false, done_at: null, created_at: "2026-11-01T00:00:00Z" }] }).success, false);
+  });
+});
+
 describe("backup file", () => {
   const minimal = { app: "pursemind", version: 1 };
   it("restores backups made before the rename (hisabai) as well as new ones", () => {

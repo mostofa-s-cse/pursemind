@@ -9,7 +9,7 @@ export const runtime = "nodejs";
 
 const TABLES = [
   "accounts", "categories", "transfers", "recurring_transactions", "transactions", "transaction_splits",
-  "budgets", "savings_goals", "goal_contributions", "debts", "debt_payments",
+  "budgets", "savings_goals", "goal_contributions", "debts", "debt_payments", "note_folders", "notes", "todos",
 ] as const;
 
 /** Full export of the signed-in user's data. RLS guarantees only their own rows come back. */
@@ -25,7 +25,9 @@ export async function GET() {
     const { data, error } = await supabase.from(table).select("*").limit(100000);
     if (error) return NextResponse.json({ error: "export_failed" }, { status: 500 });
     // Amounts are encrypted in the database; the file keeps plain amounts, so decrypt here.
-    out[table] = (data ?? []).map((row) => toBackupRow(table, row as never));
+    // Notes in Recently deleted are not part of the file.
+    const kept = table === "notes" ? (data ?? []).filter((row) => (row as { deleted_at: string | null }).deleted_at === null) : (data ?? []);
+    out[table] = kept.map((row) => toBackupRow(table, row as never));
   }
 
   await audit("backup_download");

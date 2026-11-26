@@ -91,6 +91,43 @@ select pg_temp.check('purge_deleted_notes removes notes trashed over 30 days ago
 select pg_temp.check('a note trashed 29 days ago and a live note survive the purge',
   (select count(*) = 2 from public.notes where id in ('4e200000-0000-0000-0000-000000000029', '4e200000-0000-0000-0000-000000000001')));
 
+
+-- restore: notes, folders and todos come back with markers, folder ids remapped, old ones gone ------------------
+set local role authenticated;
+select pg_temp.as_user('4e000000-0000-0000-0000-00000000000a');
+select public.restore_backup('{"app":"pursemind","version":1,
+  "note_folders":[{"id":"4e100000-0000-0000-0000-0000000000f1","name":"Restored folder"}],
+  "notes":[{"id":"4e200000-0000-0000-0000-0000000000e1","folder_id":"4e100000-0000-0000-0000-0000000000f1","title":"হ্যালো","body":"{}","pinned":true}],
+  "todos":[{"id":"4e300000-0000-0000-0000-0000000000d1","title":"Restored todo","due_date":"2026-11-30","done":false}]}'::jsonb);
+select pg_temp.check('a restore replaces the user''s notes, folders and todos with the file''s',
+  (select count(*) = 1 from public.notes) and (select count(*) = 1 from public.note_folders) and (select count(*) = 1 from public.todos)
+  and (select title = 'Restored todo' and due_date = '2026-11-30' from public.todos));
+select pg_temp.check('a restored note carries markers (base64url of the text) and keeps its pin',
+  (select title_enc = 'plain:' || translate(encode(convert_to('হ্যালো', 'UTF8'), 'base64'), E'+/=\n', '-_') and body_enc = 'plain:e30' and pinned from public.notes));
+select pg_temp.check('a restored note sits in the restored folder, under a new folder id',
+  (select n.folder_id = f.id and f.id <> '4e100000-0000-0000-0000-0000000000f1' and f.name = 'Restored folder' from public.notes n join public.note_folders f on f.id = n.folder_id));
+
+reset role;
+select pg_temp.check('the sweep finds a user whose notes still carry markers',
+  exists (select 1 from public.users_with_unsealed_amounts() u where u = '4e000000-0000-0000-0000-00000000000a'));
+
+set local role authenticated;
+select pg_temp.as_user('4e000000-0000-0000-0000-00000000000a');
+select public.seal_notes(jsonb_build_array(jsonb_build_object('id', (select id from public.notes), 'title_enc', 'v1.t.t.t', 'body_enc', 'v1.b.b.b')));
+select pg_temp.check('seal_notes replaces the markers with ciphertext',
+  (select title_enc = 'v1.t.t.t' and body_enc = 'v1.b.b.b' from public.notes));
+select pg_temp.check('seal_notes never overwrites a column that is already ciphertext',
+  public.seal_notes(jsonb_build_array(jsonb_build_object('id', (select id from public.notes), 'title_enc', 'v1.x.x.x', 'body_enc', 'v1.y.y.y'))) = 0
+  and (select title_enc = 'v1.t.t.t' and body_enc = 'v1.b.b.b' from public.notes));
+select pg_temp.as_user('4e000000-0000-0000-0000-00000000000b');
+select pg_temp.check('seal_notes cannot touch another user''s notes',
+  public.seal_notes(jsonb_build_array(jsonb_build_object('id', '4e200000-0000-0000-0000-000000000001', 'title_enc', 'v1.z.z.z', 'body_enc', 'v1.z.z.z'))) = 0);
+reset role;
+select pg_temp.check('once sealed, the sweep no longer lists the user',
+  not exists (select 1 from public.users_with_unsealed_amounts() u where u = '4e000000-0000-0000-0000-00000000000a'));
+select pg_temp.check('anon cannot run seal_notes',
+  not has_function_privilege('anon', 'public.seal_notes(jsonb)', 'execute'));
+
 select name, case when ok then 'PASS' else 'FAIL' end from results;
 do $$ begin if exists (select 1 from results where not ok) then raise exception 'notes checks failed'; end if; end $$;
 rollback;

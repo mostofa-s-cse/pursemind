@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { sealMarkers } from "../src/lib/data/seal-markers";
+import { sealNoteMarkers } from "../src/lib/data/notes-seal";
 import { log } from "./log";
 import type { SessionPool } from "./session-pool";
 import type { UserSession } from "./impersonate";
@@ -13,7 +14,7 @@ export async function sweepSeal(
   admin: SupabaseClient,
   sessions: Pick<SessionPool<UserSession>, "acquire">,
   key: string,
-  seal: typeof sealMarkers = sealMarkers,
+  seal: typeof sealMarkers = async (client, k) => (await sealMarkers(client, k)) + (await sealNoteMarkers(client, k)),
 ): Promise<number> {
   const { data: users, error } = await admin.rpc("users_with_unsealed_amounts");
   if (error) throw new Error(error.message);

@@ -80,6 +80,14 @@ export const backupSchema = z.object({
     paid_amount: money.optional(), due_date: nullableDate, notes: nullableText(500),
   })),
   debt_payments: rows(z.object({ debt_id: uuid, amount: money, payment_date: date })),
+  note_folders: rows(z.object({ id: uuid, name: text(60).min(1), created_at: z.string().max(40).optional() })),
+  notes: rows(z.object({
+    id: uuid, folder_id: nullableUuid, title: text(200), body: z.string().max(200_000), pinned: z.boolean().optional(),
+    created_at: z.string().max(40).optional(), updated_at: z.string().max(40).optional(),
+  })),
+  todos: rows(z.object({
+    id: uuid, title: text(200).min(1), due_date: nullableDate, done: z.boolean().optional(), done_at: z.string().max(40).nullable().optional(), created_at: z.string().max(40).optional(),
+  })),
 });
 
 export type Backup = z.infer<typeof backupSchema>;
