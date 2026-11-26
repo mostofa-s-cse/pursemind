@@ -12,7 +12,7 @@ import { useIsActive } from "./nav-links";
 /** App-icon tints for the More sheet, like the home screen of a phone. */
 const TINT: Record<string, string> = {
   "/transfers": "#0ea5e9", "/budgets": "#f59e0b", "/goals": "#ef4444", "/debts": "#8b5cf6", "/recurring": "#14b8a6",
-  "/calendar": "#f97316", "/reports": "#6366f1", "/ai": "#ec4899", "/notifications": "#dc2626", "/settings": "#64748b",
+  "/calendar": "#f97316", "/notes": "#eab308", "/todos": "#22c55e", "/reports": "#6366f1", "/ai": "#ec4899", "/notifications": "#dc2626", "/settings": "#64748b",
 };
 
 export function MobileNav({ addSlot, unread }: { addSlot: React.ReactNode; unread: number }) {

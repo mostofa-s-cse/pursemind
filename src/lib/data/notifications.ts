@@ -1,7 +1,7 @@
 import "server-only";
 import { getBudgetUsage } from "./budgets";
 import { listGoals } from "./goals";
-import { billDueRow } from "./notification-rows";
+import { billDueRow, todoDueRow, todoDueWindow } from "./notification-rows";
 import { listRecurring } from "./recurring";
 import { requireUser } from "./session";
 import { daysInclusive, today } from "@/lib/dates";
@@ -18,11 +18,13 @@ export async function syncNotifications() {
   const now = today();
   const rows: Row[] = [];
 
-  const [usage, goals, rules, { data: debts }] = await Promise.all([
+  const window = todoDueWindow(now);
+  const [usage, goals, rules, { data: debts }, { data: todos }] = await Promise.all([
     getBudgetUsage(),
     listGoals(),
     listRecurring({ activeOnly: true }),
     supabase.from("debts").select("id,person_name,direction,due_date").eq("is_settled", false).not("due_date", "is", null),
+    supabase.from("todos").select("id,title,due_date").eq("done", false).gte("due_date", window.from).lte("due_date", window.to),
   ]);
 
   for (const u of usage) {
@@ -56,6 +58,10 @@ export async function syncNotifications() {
         dedupe_key: `debt:${d.id}:${d.due_date}`,
       });
     }
+  }
+
+  for (const td of todos ?? []) {
+    if (td.due_date) rows.push(todoDueRow(user.id, { id: td.id, title: td.title, due_date: td.due_date }));
   }
 
   for (const g of goals.filter((g) => g.is_completed)) {

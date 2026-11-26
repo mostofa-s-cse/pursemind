@@ -542,6 +542,89 @@ export type Database = {
           },
         ]
       }
+      note_folders: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "note_folders_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      notes: {
+        Row: {
+          body_enc: string
+          created_at: string
+          deleted_at: string | null
+          folder_id: string | null
+          id: string
+          pinned: boolean
+          title_enc: string
+          updated_at: string
+          user_id: string
+          version: number
+        }
+        Insert: {
+          body_enc: string
+          created_at?: string
+          deleted_at?: string | null
+          folder_id?: string | null
+          id?: string
+          pinned?: boolean
+          title_enc: string
+          updated_at?: string
+          user_id: string
+          version?: number
+        }
+        Update: {
+          body_enc?: string
+          created_at?: string
+          deleted_at?: string | null
+          folder_id?: string | null
+          id?: string
+          pinned?: boolean
+          title_enc?: string
+          updated_at?: string
+          user_id?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notes_folder_id_user_id_fkey"
+            columns: ["folder_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "note_folders"
+            referencedColumns: ["id", "user_id"]
+          },
+          {
+            foreignKeyName: "notes_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       notifications: {
         Row: {
           body: string | null
@@ -768,6 +851,44 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "savings_goals_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      todos: {
+        Row: {
+          created_at: string
+          done: boolean
+          done_at: string | null
+          due_date: string | null
+          id: string
+          title: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          done?: boolean
+          done_at?: string | null
+          due_date?: string | null
+          id?: string
+          title: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          done?: boolean
+          done_at?: string | null
+          due_date?: string | null
+          id?: string
+          title?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "todos_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "profiles"
@@ -1209,6 +1330,7 @@ export type Database = {
       recurring_due_users: { Args: { p_today?: string }; Returns: string[] }
       replace_transaction_splits: { Args: { p_lines: Json; p_transaction_id: string }; Returns: undefined }
       seal_amounts: { Args: { p_rows: Json; p_table: string }; Returns: number }
+      seal_notes: { Args: { p_rows: Json }; Returns: number }
       users_with_unsealed_amounts: { Args: never; Returns: string[] }
       queue_depth: {
         Args: never

@@ -3,6 +3,7 @@ import { requireUser } from "../../src/lib/data/session";
 import { jobPayloadSchemas } from "../../src/lib/jobs/schemas";
 import { restoreResultSchema } from "../../src/lib/schemas/jobs-results";
 import { sealMarkers } from "../../src/lib/data/seal-markers";
+import { sealNoteMarkers } from "../../src/lib/data/notes-seal";
 import { PermanentError } from "../errors";
 import { defineHandler } from "./types";
 
@@ -36,6 +37,7 @@ export const restoreBackup = defineHandler({
     // The restore left 'plain:<paisa>' markers for every amount (Postgres has no key); replace them with ciphertext now.
     // If this fails the job is retried, and the restore (wipe and rebuild) simply runs again.
     await sealMarkers(supabase);
+    await sealNoteMarkers(supabase); // note titles and bodies carry markers too
 
     await supabase.storage.from("imports").remove([path]);
     await supabase.rpc("write_audit", { p_event: "restore", p_meta: { transactions: (data as { transactions?: number } | null)?.transactions ?? 0 } });

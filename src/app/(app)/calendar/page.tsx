@@ -9,6 +9,7 @@ import { getCashflow } from "@/lib/data/reports";
 import { listTransactions } from "@/lib/data/transactions";
 import { requireUser } from "@/lib/data/session";
 import { listRecurring } from "@/lib/data/recurring";
+import { listTodosForMonth } from "@/lib/data/todos";
 import { monthEnd, monthStart, shiftMonth, today } from "@/lib/dates";
 import { subMoney } from "@/lib/money";
 import { calendarSearchSchema, parseSearch } from "@/lib/schemas/search";
@@ -29,12 +30,14 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
   const { supabase } = await requireUser();
 
   const range = { from: month, to: monthEnd(month) };
-  const [flow, rules, { data: debts }, dayTx] = await Promise.all([
+  const [flow, rules, { data: debts }, dayTx, monthTodos] = await Promise.all([
     getCashflow(range, "day"),
     listRecurring({ activeOnly: true, window: range }),
     supabase.from("debts").select("id,person_name,direction,principal,paid_amount,due_date").eq("is_settled", false).gte("due_date", range.from).lte("due_date", range.to),
     selected ? listTransactions({ from: selected, to: selected, pageSize: 50 }) : Promise.resolve(null),
+    listTodosForMonth(range),
   ]);
+  const todoDays = [...new Set(monthTodos.filter((td) => !td.done && td.dueDate).map((td) => td.dueDate as string))];
 
   const byDay = new Map(flow.map((f) => [f.bucket, f]));
   const summary = monthSummary(flow);
@@ -62,12 +65,13 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
       />
 
       <div className="grid grid-cols-1 items-start gap-4 @4xl/main:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
-        <CalendarGrid month={month} cells={monthCells(month)} byDay={byDay} dueByDay={dueByDay} maxExpense={summary.maxExpense} selected={selected} now={now} />
+        <CalendarGrid month={month} cells={monthCells(month)} byDay={byDay} dueByDay={dueByDay} todoDays={todoDays} maxExpense={summary.maxExpense} selected={selected} now={now} />
         <DayPanel
           month={month}
           selected={selected}
           dayTx={dayTx?.rows ?? []}
           dueOnDay={selected ? due.filter((d) => d.date === selected) : []}
+          todos={selected ? monthTodos.filter((td) => td.dueDate === selected) : []}
           dayTotals={selected ? byDay.get(selected) ?? null : null}
           monthDue={due.slice(0, 8)}
           topDays={summary.topDays}

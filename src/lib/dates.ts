@@ -17,8 +17,8 @@ export const APP_TZ = "Asia/Dhaka";
 const WEEK_STARTS_ON = 6; // Saturday, the Bangladeshi week
 
 /** Today's date (YYYY-MM-DD) in Dhaka, regardless of the server timezone. */
-export function today(): string {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: APP_TZ }).format(new Date());
+export function today(now: Date = new Date()): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: APP_TZ }).format(now);
 }
 
 const iso = (d: Date) => format(d, "yyyy-MM-dd");
