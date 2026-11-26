@@ -1,9 +1,12 @@
 import Link from "next/link";
-import { CalendarCheckIcon, CalendarDaysIcon, FlameIcon, HandCoinsIcon, RepeatIcon } from "lucide-react";
+import { CalendarCheckIcon, CalendarDaysIcon, FlameIcon, HandCoinsIcon, ListChecksIcon, RepeatIcon } from "lucide-react";
 import { Amount } from "@/components/shared/amount";
 import { EmptyState } from "@/components/shared/empty-state";
 import { getT } from "@/i18n/server";
 import { AddTransactionButton } from "@/features/transactions/add-button";
+import { TodoAdd } from "@/features/todos/todo-add";
+import { TodoRow } from "@/features/todos/todo-row";
+import type { Todo } from "@/lib/data/todos-core";
 import { TransactionRow } from "@/features/transactions/transaction-row";
 import { formatDate } from "@/lib/dates";
 import type { TransactionWithRefs } from "@/types/domain";
@@ -39,17 +42,19 @@ function DueList({ items, lng, showDate }: { items: DueItem[]; lng: string; show
  * The right-hand side of the calendar. With a day picked: its totals, what is due, its transactions and a shortcut to
  * add one for that date. Without one: what is still due this month and the three heaviest spending days.
  */
-export async function DayPanel({ month, selected, dayTx, dueOnDay, dayTotals, monthDue, topDays }: {
+export async function DayPanel({ month, selected, dayTx, dueOnDay, todos, dayTotals, monthDue, topDays }: {
   month: string;
   selected: string | null;
   dayTx: TransactionWithRefs[];
   dueOnDay: DueItem[];
+  todos: Todo[];
   dayTotals: { income: number; expense: number } | null;
   monthDue: DueItem[];
   topDays: { date: string; value: number }[];
 }) {
   const { t, lng } = await getT("finance");
   const { t: tc } = await getT("common");
+  const { t: tt } = await getT("todos");
   const base = `/calendar?month=${month.slice(0, 7)}`;
 
   if (!selected) {
@@ -106,9 +111,19 @@ export async function DayPanel({ month, selected, dayTx, dueOnDay, dayTotals, mo
             <TransactionRow key={tx.id} tx={tx} locale={lng} labels={{ transfer: tc("kind.transfer"), adjustment: tc("kind.adjustment"), fallback: t("transactions.untitled") }} />
           ))}
         </ul>
-      ) : dueOnDay.length === 0 ? (
+      ) : dueOnDay.length === 0 && todos.length === 0 ? (
         <EmptyState className="border-0 py-6" title={t("calendar.noActivity")} />
       ) : null}
+
+      <div>
+        <h3 className="mb-2 flex items-center gap-2 text-sm font-semibold"><ListChecksIcon className="size-4 text-primary" aria-hidden="true" />{tt("calendar.title")}</h3>
+        {todos.length > 0 && (
+          <ul className="mb-2">
+            {todos.map((td) => (<TodoRow key={td.id} todo={td} lng={lng} showDate={false} />))}
+          </ul>
+        )}
+        <TodoAdd fixedDate={selected} placeholder={tt("calendar.add")} />
+      </div>
 
       <AddTransactionButton variant="outline" className="w-full border-[#0b7a5c]/35 bg-[#0b7a5c]/10 font-semibold text-[#0b7a5c] hover:bg-[#0b7a5c]/18 hover:text-[#0b7a5c] dark:border-[#3dd6a0]/35 dark:bg-[#3dd6a0]/12 dark:text-[#6fe3b9] dark:hover:bg-[#3dd6a0]/20 dark:hover:text-[#6fe3b9]" defaults={{ date: selected }} />
     </aside>

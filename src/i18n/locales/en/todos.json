@@ -34,7 +34,9 @@
   "calendar": {
     "title": "Todos",
     "empty": "No todos on this day",
-    "add": "Add a todo for this day"
+    "add": "Add a todo for this day",
+    "legend": "Open todo",
+    "marker": "{{count}} open todos"
   },
   "toast": {
     "deleted": "Todo deleted"

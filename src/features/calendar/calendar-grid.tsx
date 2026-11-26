@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BellIcon } from "lucide-react";
+import { BellIcon, ListChecksIcon } from "lucide-react";
 import { getT } from "@/i18n/server";
 import { calendarHeat, type DayCell } from "@/lib/data/calendar-insights";
 import { formatDate } from "@/lib/dates";
@@ -13,17 +13,21 @@ type Day = { income: number; expense: number };
  * Saturday are tinted as the weekend, today is a filled number, and a bell shows bills or debts due. On phones a cell
  * shows dots instead of amounts (they would be cut off); the amounts are in the day panel and in each cell's tooltip.
  */
-export async function CalendarGrid({ month, cells, byDay, dueByDay, maxExpense, selected, now }: {
+export async function CalendarGrid({ month, cells, byDay, dueByDay, todoDays, maxExpense, selected, now }: {
   month: string;
   cells: DayCell[];
   byDay: Map<string, Day>;
   dueByDay: Map<string, number>;
+  /** Dates with at least one open todo. */
+  todoDays: string[];
   maxExpense: number;
   selected: string | null;
   now: string;
 }) {
   const { t, lng } = await getT("finance");
   const { t: tc } = await getT("common");
+  const { t: tt } = await getT("todos");
+  const hasTodo = new Set(todoDays);
   const weekdays = Array.from({ length: 7 }, (_, i) => {
     const d = new Date(Date.UTC(2026, 9, 24 + i)); // 24 Oct 2026 is a Saturday: the week starts there
     return new Intl.DateTimeFormat(intlLocale(lng), { weekday: "short", timeZone: "UTC" }).format(d);
@@ -49,6 +53,7 @@ export async function CalendarGrid({ month, cells, byDay, dueByDay, maxExpense, 
             f?.expense ? `${tc("kind.expense")} ${formatMoney(f.expense, lng)}` : null,
             f?.income ? `${tc("kind.income")} ${formatMoney(f.income, lng)}` : null,
             due ? `${t("calendar.due")}: ${due}` : null,
+            hasTodo.has(c.date) ? tt("calendar.legend") : null,
           ].filter(Boolean).join(", ");
           return (
             <Link
@@ -70,6 +75,11 @@ export async function CalendarGrid({ month, cells, byDay, dueByDay, maxExpense, 
                 <span className={cn("num text-xs font-semibold sm:text-sm", isToday ? "grid size-6 place-items-center rounded-full bg-gradient-to-br from-[#1fb584] to-[#0b6b52] text-white shadow-sm" : c.weekend && "text-muted-foreground")}>
                   {formatNumber(c.day, lng, 0)}
                 </span>
+                {hasTodo.has(c.date) && (
+                  <span className="inline-flex items-center rounded-full bg-primary/15 p-0.5 text-primary" title={tt("calendar.legend")}>
+                    <ListChecksIcon className="size-2.5 sm:size-3" aria-hidden="true" />
+                  </span>
+                )}
                 {due > 0 && (
                   <span className="inline-flex items-center gap-0.5 rounded-full bg-warning/20 px-1 py-px text-[0.6rem] font-semibold text-warning sm:px-1.5 sm:text-[0.65rem]">
                     <BellIcon className="size-2.5 sm:size-3" aria-hidden="true" />
@@ -100,6 +110,7 @@ export async function CalendarGrid({ month, cells, byDay, dueByDay, maxExpense, 
           {t("calendar.legendHeat")}
         </li>
         <li className="flex items-center gap-1.5"><span className="size-2 rounded-full bg-warning" aria-hidden="true" />{t("calendar.dueLegend")}</li>
+        <li className="flex items-center gap-1.5"><ListChecksIcon className="size-3 text-primary" aria-hidden="true" />{tt("calendar.legend")}</li>
         <li className="flex items-center gap-1.5"><span className="size-3 rounded-[0.25rem] bg-muted/60" aria-hidden="true" />{t("calendar.weekend")}</li>
       </ul>
     </section>
