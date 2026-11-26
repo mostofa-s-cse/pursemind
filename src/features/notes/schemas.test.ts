@@ -30,6 +30,14 @@ describe("noteSaveSchema", () => {
   });
 });
 
+describe("noteSaveSchema keeps the document intact", () => {
+  it("keeps node attrs such as a ticked checkbox and a heading level", () => {
+    const body = { type: "doc", content: [{ type: "heading", attrs: { level: 2 }, content: [] }, { type: "taskList", content: [{ type: "taskItem", attrs: { checked: true }, content: [] }] }] };
+    const r = noteSaveSchema.parse({ id, version: 1, title: "", body });
+    assert.deepEqual(r.body, body);
+  });
+});
+
 describe("noteCreateSchema", () => {
   it("takes a folder id or null", () => {
     assert.equal(noteCreateSchema.safeParse({ folderId: null }).success, true);

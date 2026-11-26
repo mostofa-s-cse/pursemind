@@ -50,7 +50,7 @@ const display = Plus_Jakarta_Sans({
   preload: false, // marketing headlines only; the app does not use it
 });
 
-const CLIENT_NAMESPACES = ["common", "finance", "settings", "auth", "reports", "ai"];
+const CLIENT_NAMESPACES = ["common", "finance", "settings", "auth", "reports", "ai", "notes"];
 
 const mono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"], preload: false, display: "swap" });
 

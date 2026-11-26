@@ -1,0 +1,94 @@
+{
+  "title": "Notes",
+  "subtitle": "Private notes, checklists and ideas. Only you can read them.",
+  "new": "New note",
+  "newFolder": "New folder",
+  "search": "Search notes",
+  "untitled": "Untitled",
+  "titlePlaceholder": "Title",
+  "bodyPlaceholder": "Start writing…",
+  "back": "Back",
+  "backToList": "Back to notes",
+  "backToFolders": "Back to folders",
+  "folders": {
+    "title": "Folders",
+    "all": "All notes",
+    "noFolder": "No folder",
+    "trash": "Recently deleted",
+    "rename": "Rename folder",
+    "delete": "Delete folder",
+    "count": "{{count}}"
+  },
+  "folderDialog": {
+    "newTitle": "New folder",
+    "renameTitle": "Rename folder",
+    "name": "Folder name",
+    "create": "Create",
+    "save": "Save"
+  },
+  "deleteFolder": {
+    "title": "Delete this folder?",
+    "description": "The notes inside are kept. They move to All notes.",
+    "confirm": "Delete folder"
+  },
+  "list": {
+    "empty": "No notes yet",
+    "emptyHint": "Write your first note. Lists, ideas, anything you want to remember.",
+    "noResults": "No note matches your search.",
+    "trashEmpty": "Nothing in Recently deleted",
+    "trashHint": "Deleted notes stay here for 30 days, then they are removed for good.",
+    "pinned": "Pinned",
+    "edited": "Edited {{date}}",
+    "preview": "No text"
+  },
+  "menu": {
+    "open": "Note actions",
+    "pin": "Pin",
+    "unpin": "Unpin",
+    "move": "Move to folder",
+    "moveToTrash": "Move to Recently deleted",
+    "restore": "Restore",
+    "deleteForever": "Delete forever"
+  },
+  "deleteForever": {
+    "title": "Delete this note forever?",
+    "description": "This cannot be undone.",
+    "confirm": "Delete forever"
+  },
+  "toolbar": {
+    "label": "Formatting",
+    "heading": "Heading",
+    "bold": "Bold",
+    "italic": "Italic",
+    "bulletList": "Bulleted list",
+    "orderedList": "Numbered list",
+    "checklist": "Checklist"
+  },
+  "status": {
+    "saving": "Saving…",
+    "saved": "Saved",
+    "error": "Could not save. Your changes are kept here, we will try again."
+  },
+  "conflict": {
+    "title": "This note changed somewhere else",
+    "body": "Another tab or device saved a newer version. Reload to see it. Your unsaved edits here will be lost.",
+    "reload": "Reload"
+  },
+  "loadError": {
+    "title": "We couldn’t open your notes",
+    "body": "Your notes are safe. This usually means a configuration problem on our side. Try again in a moment.",
+    "retry": "Try again"
+  },
+  "toast": {
+    "trashed": "Moved to Recently deleted",
+    "restored": "Note restored",
+    "deleted": "Note deleted",
+    "folderSaved": "Folder saved"
+  },
+  "errors": {
+    "conflict": "This note changed somewhere else. Reload to see the latest version."
+  },
+  "validation": {
+    "folderExists": "You already have a folder with this name"
+  }
+}

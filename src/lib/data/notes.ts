@@ -63,7 +63,7 @@ export async function listNotes(opts: { folderId?: string | "none"; q?: string; 
     return query.order("id").range(from, to);
   });
   const items = rows.map(open).filter((n) => !opts.q || matchesQuery({ title: n.title, text: n.text }, opts.q));
-  return sortNotes(items.map(({ text: _t, body: _b, rawTitle: _r, version: _v, ...item }) => item));
+  return sortNotes(items.map((n) => ({ id: n.id, title: n.title, preview: n.preview, folderId: n.folderId, pinned: n.pinned, updatedAt: n.updatedAt, deletedAt: n.deletedAt })));
 }
 
 export async function getNote(id: string): Promise<NoteFull | null> {
@@ -71,8 +71,8 @@ export async function getNote(id: string): Promise<NoteFull | null> {
   const { data, error } = await supabase.from("notes").select(COLUMNS).eq("id", id).maybeSingle();
   if (error) throw new Error(error.message);
   if (!data) return null;
-  const { text: _t, ...note } = open(data);
-  return note;
+  const { id: noteId, rawTitle, title, preview, body, folderId, pinned, version, updatedAt, deletedAt } = open(data);
+  return { id: noteId, rawTitle, title, preview, body, folderId, pinned, version, updatedAt, deletedAt };
 }
 
 export async function listFolders(): Promise<FolderItem[]> {

@@ -1,5 +1,6 @@
 {
   "validation": {
+    "noteTooLong": "এই নোট অনেক বড়। কিছু লেখা সরান।",
     "amountRequired": "পরিমাণ লিখুন।",
     "amountInvalid": "সঠিক পরিমাণ দিন, সর্বোচ্চ ২ দশমিক ঘর।",
     "amountPositive": "পরিমাণ শূন্যের চেয়ে বেশি হতে হবে।",

@@ -3,7 +3,7 @@ import type { I18nConfig } from "next-i18next/proxy";
 export const LOCALES = ["en", "bn"] as const;
 export type Locale = (typeof LOCALES)[number];
 
-export const NAMESPACES = ["common", "auth", "finance", "reports", "ai", "settings", "legal", "landing"] as const;
+export const NAMESPACES = ["common", "auth", "finance", "reports", "ai", "settings", "legal", "landing", "notes"] as const;
 
 const i18nConfig: I18nConfig = {
   supportedLngs: [...LOCALES],

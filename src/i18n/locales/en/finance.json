@@ -1,5 +1,6 @@
 {
   "validation": {
+    "noteTooLong": "This note is too long. Remove some text.",
     "amountRequired": "Enter an amount.",
     "amountInvalid": "Enter a valid amount, up to 2 decimals.",
     "amountPositive": "Amount must be greater than zero.",
