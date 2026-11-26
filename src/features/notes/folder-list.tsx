@@ -11,7 +11,7 @@ export async function FolderList({ folders, params }: { folders: FolderItem[]; p
   const inTrash = params.view === "trash";
   const item = (active: boolean) =>
     cn(
-      "flex shrink-0 items-center gap-2 rounded-full border px-3 py-1.5 text-sm transition-colors @4xl/main:rounded-xl @4xl/main:border-transparent @4xl/main:px-3 @4xl/main:py-2",
+      "flex shrink-0 items-center gap-2 rounded-full border px-3 py-1.5 text-sm transition-colors @4xl/main:h-9 @4xl/main:rounded-lg @4xl/main:border-transparent @4xl/main:py-0",
       active ? "border-foreground/10 bg-muted font-medium text-foreground" : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
     );
 
@@ -27,7 +27,7 @@ export async function FolderList({ folders, params }: { folders: FolderItem[]; p
           <Link key={f.id} href={notesHref({ folder: f.id })} aria-current={active ? "page" : undefined} className={item(active)}>
             <FolderIcon className="size-4" aria-hidden="true" />
             <span className="max-w-40 truncate @4xl/main:max-w-none @4xl/main:flex-1">{f.name}</span>
-            <span className="text-xs tabular-nums opacity-70">{f.count}</span>
+            <span className="font-mono text-xs tabular-nums text-muted-foreground">{f.count}</span>
           </Link>
         );
       })}

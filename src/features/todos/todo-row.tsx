@@ -103,14 +103,12 @@ export function TodoRow({ todo, lng, showDate = true }: { todo: Todo; lng: strin
   };
 
   return (
-    <li className="group flex items-center gap-3 rounded-xl px-2 py-2 transition-colors hover:bg-muted/60">
+    <li className="group flex min-h-10 items-center gap-3 rounded-xl px-3 py-1 transition-colors hover:bg-muted/60">
       <Checkbox checked={done} onCheckedChange={(v) => toggle(v === true)} aria-label={done ? t("untick") : t("tick")} className="size-5 rounded-md" />
-      <div className="min-w-0 flex-1">
-        <p className={cn("truncate text-sm", done && "text-muted-foreground line-through")}>{todo.title}</p>
-        {showDate && todo.dueDate && (
-          <p className={cn("text-xs", overdue ? "text-destructive" : "text-muted-foreground")}>{t("due", { date: formatDate(todo.dueDate, lng) })}</p>
-        )}
-      </div>
+      <p className={cn("min-w-0 flex-1 truncate", done && "text-muted-foreground line-through")}>{todo.title}</p>
+      {showDate && todo.dueDate && (
+        <p className={cn("shrink-0 font-mono text-xs tabular-nums", overdue ? "text-destructive" : "text-muted-foreground")}>{t("due", { date: formatDate(todo.dueDate, lng) })}</p>
+      )}
       <div className="flex shrink-0 gap-0.5 opacity-100 transition-opacity @4xl/main:opacity-0 @4xl/main:group-focus-within:opacity-100 @4xl/main:group-hover:opacity-100">
         <Button variant="ghost" size="icon-sm" aria-label={t("edit.label")} onClick={() => setEdit(true)}>
           <PencilIcon aria-hidden="true" />

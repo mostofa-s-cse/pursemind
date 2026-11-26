@@ -32,14 +32,15 @@ export async function NotesShell({ folders, notes, selected, params, unreadable 
 
         <section aria-label={heading} className="flex min-w-0 flex-col gap-3 @2xl/main:col-start-1 @4xl/main:col-start-2 @4xl/main:row-start-1">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="truncate text-lg font-semibold">{heading}</h2>
+            <h2 className="truncate text-lg font-medium">{heading}</h2>
             <div className="flex items-center gap-1">
               {folder && <FolderMenu folder={{ id: folder.id, name: folder.name }} />}
               {!trash && <NewNoteButton folderId={params.folder && params.folder !== "none" ? params.folder : undefined} />}
             </div>
           </div>
           {unreadable > 0 && (
-            <p role="status" className="rounded-lg border border-warning/40 bg-warning/10 px-3 py-2 text-sm">
+            <p role="status" className="flex items-center gap-2 rounded-lg border bg-muted/50 px-3 py-2 text-sm">
+              <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-warning" />
               {t("list.unreadable", { count: unreadable })}
             </p>
           )}

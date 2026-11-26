@@ -38,7 +38,7 @@ export default function NoteEditor({ note, backHref }: { note: EditorNote; backH
     extensions: [StarterKit, TaskList, TaskItem.configure({ nested: true })],
     content: note.body as object,
     editorProps: {
-      attributes: { class: "note-prose min-h-[40dvh] px-4 py-3 outline-none sm:px-6", "aria-label": t("bodyPlaceholder") },
+      attributes: { class: "note-prose mx-auto min-h-[40dvh] w-full max-w-[72ch] px-4 py-4 outline-none sm:px-6", "aria-label": t("bodyPlaceholder") },
     },
     onCreate: ({ editor: e }) => {
       savedJson.current = JSON.stringify(e.getJSON());
@@ -123,7 +123,7 @@ export default function NoteEditor({ note, backHref }: { note: EditorNote; backH
         </div>
       )}
 
-      <div className="px-4 pt-4 sm:px-6">
+      <div className="mx-auto w-full max-w-[72ch] px-4 pt-6 sm:px-6">
         <input
           value={title}
           maxLength={NOTE_TITLE_MAX}
@@ -142,7 +142,7 @@ export default function NoteEditor({ note, backHref }: { note: EditorNote; backH
               editor?.commands.focus("start");
             }
           }}
-          className="w-full bg-transparent text-2xl font-semibold tracking-tight outline-none placeholder:text-muted-foreground/60"
+          className="w-full bg-transparent text-2xl font-medium tracking-tight outline-none placeholder:text-muted-foreground/60"
         />
       </div>
 

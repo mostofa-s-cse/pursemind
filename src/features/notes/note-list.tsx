@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { NotebookPenIcon, PinIcon, SearchXIcon, Trash2Icon } from "lucide-react";
+import { NotebookPenIcon, SearchXIcon, Trash2Icon } from "lucide-react";
 import { EmptyState } from "@/components/shared/empty-state";
 import { getT } from "@/i18n/server";
 import { formatDate } from "@/lib/dates";
@@ -24,13 +24,13 @@ export async function NoteList({ notes, folders, params, selectedId }: { notes: 
         const active = n.id === selectedId;
         return (
           <li key={n.id} className={cn("group flex items-start gap-1 rounded-xl border p-1 transition-colors", active ? "border-foreground/10 bg-muted" : "border-transparent hover:bg-muted/60")}>
-            <Link href={notesHref({ ...params, note: n.id })} aria-current={active ? "true" : undefined} className="min-w-0 flex-1 rounded-lg px-2.5 py-2">
-              <span className="flex items-center gap-1.5">
-                {n.pinned && <PinIcon className="size-3.5 shrink-0 text-muted-foreground" aria-label={t("list.pinned")} />}
-                <span className="truncate font-medium">{n.title || t("untitled")}</span>
+            <Link href={notesHref({ ...params, note: n.id })} aria-current={active ? "true" : undefined} className="min-w-0 flex-1 rounded-lg px-3 py-2">
+              <span className="flex items-center gap-2">
+                {n.pinned && <span role="img" aria-label={t("list.pinned")} className="size-1.5 shrink-0 rounded-full bg-gold" />}
+                <span className="min-w-0 flex-1 truncate font-medium">{n.title || t("untitled")}</span>
+                <span className="shrink-0 font-mono text-xs tabular-nums text-muted-foreground">{formatDate(new Date(n.updatedAt), lng, "short")}</span>
               </span>
-              <span className="mt-0.5 block truncate text-sm text-muted-foreground">{n.preview || t("list.preview")}</span>
-              <span className="mt-1 block text-xs text-muted-foreground/80">{formatDate(new Date(n.updatedAt), lng, "short")}</span>
+              <span className="mt-1 block truncate text-sm text-muted-foreground">{n.preview || t("list.preview")}</span>
             </Link>
             <NoteRowMenu note={{ id: n.id, pinned: n.pinned, folderId: n.folderId, deleted: trash }} folders={folders} params={params} open={active} />
           </li>

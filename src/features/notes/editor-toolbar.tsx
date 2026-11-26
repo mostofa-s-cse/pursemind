@@ -29,7 +29,7 @@ export function EditorToolbar({ editor }: { editor: Editor }) {
   ];
 
   return (
-    <div role="toolbar" aria-label={t("toolbar.label")} className="flex flex-wrap items-center gap-0.5 border-b px-2 py-1.5">
+    <div role="toolbar" aria-label={t("toolbar.label")} className="flex flex-wrap items-center gap-1 border-b px-3 py-2">
       {items.map(({ key, icon: Icon, run }) => (
         <button
           key={key}
@@ -40,9 +40,9 @@ export function EditorToolbar({ editor }: { editor: Editor }) {
           aria-label={t(`toolbar.${key}`)}
           aria-pressed={active[key]}
           title={t(`toolbar.${key}`)}
-          className={cn("grid size-9 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground", active[key] && "bg-muted text-foreground")}
+          className={cn("grid size-8 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground", active[key] && "bg-muted text-foreground")}
         >
-          <Icon className="size-4.5" aria-hidden="true" />
+          <Icon className="size-4" aria-hidden="true" />
         </button>
       ))}
     </div>

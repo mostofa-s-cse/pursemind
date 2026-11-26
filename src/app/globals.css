@@ -1031,8 +1031,9 @@ html:not(.dark) .surface-hero.hero-adaptive {
 }
 
 /* Notes editor (Tiptap). Plain element rules: the editor renders bare ul/ol/h2/p inside .note-prose. */
-.note-prose > * + * { margin-top: 0.6rem; }
-.note-prose h2 { font-size: 1.25rem; font-weight: 600; line-height: 1.3; }
+.note-prose { line-height: 1.7; }
+.note-prose > * + * { margin-top: 0.75rem; }
+.note-prose h2 { font-size: 1.25rem; font-weight: 500; line-height: 1.3; }
 .note-prose strong { font-weight: 600; }
 .note-prose ul:not([data-type="taskList"]) { list-style: disc; padding-inline-start: 1.4rem; }
 .note-prose ol { list-style: decimal; padding-inline-start: 1.4rem; }
