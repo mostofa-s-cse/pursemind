@@ -58,6 +58,7 @@ export const TONES: Record<string, Tone> = {
   budget_warning: "warning",
   bill_due: "info",
   debt_due: "warning",
+  todo_due: "warning",
   goal_reached: "success",
   system: "neutral",
 };

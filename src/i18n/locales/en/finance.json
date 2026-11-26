@@ -518,6 +518,7 @@
     "loadError": "Could not load notifications.",
     "retry": "Try again",
     "newCount": "{{count}} new",
-    "emptyUnread": "No unread notifications"
+    "emptyUnread": "No unread notifications",
+    "todoDue": "To do: {{name}} (due {{date}})."
   }
 }
