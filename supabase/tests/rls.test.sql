@@ -33,6 +33,9 @@ insert into public.savings_goals (id, user_id, name, target_amount) values ('a10
 insert into public.goal_contributions (user_id, goal_id, amount, kind) values ('aaaaaaaa-0000-0000-0000-0000000000a1', 'a1000000-0000-0000-0000-0000000000a1', 50, 'deposit');
 insert into public.debts (id, user_id, person_name, direction, principal) values ('a2000000-0000-0000-0000-0000000000a1', 'aaaaaaaa-0000-0000-0000-0000000000a1', 'P', 'lent', 100);
 insert into public.jobs (user_id, type) values ('aaaaaaaa-0000-0000-0000-0000000000a1', 'notifications.sync');
+insert into public.note_folders (id, user_id, name) values ('a3000000-0000-0000-0000-0000000000a1', 'aaaaaaaa-0000-0000-0000-0000000000a1', 'F');
+insert into public.notes (user_id, folder_id, title_enc, body_enc) values ('aaaaaaaa-0000-0000-0000-0000000000a1', 'a3000000-0000-0000-0000-0000000000a1', 'v1.a.b.c', 'v1.d.e.f');
+insert into public.todos (user_id, title) values ('aaaaaaaa-0000-0000-0000-0000000000a1', 'T');
 select public.write_audit('login') from (select set_config('request.jwt.claim.sub', 'aaaaaaaa-0000-0000-0000-0000000000a1', true)) s;
 
 create temp table owned as
