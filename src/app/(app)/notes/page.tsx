@@ -22,10 +22,16 @@ export default async function NotesPage({ searchParams }: { searchParams: Promis
 
   let data;
   try {
-    const [folders, notes, note] = await Promise.all([listFolders(), listNotes({ folderId: sp.folder, q: sp.q, trash }), sp.note ? getNote(sp.note) : Promise.resolve(null)]);
+    // A selected note that cannot be opened is counted like the ones the list skipped; it never shows as an empty note.
+    let selectedFailed = 0;
+    const [folders, list, note] = await Promise.all([
+      listFolders(),
+      listNotes({ folderId: sp.folder, q: sp.q, trash }),
+      sp.note ? getNote(sp.note).catch(() => ((selectedFailed = 1), null)) : Promise.resolve(null),
+    ]);
     // A note opened from a stale link belongs to the other view (trashed vs live): show nothing selected.
     const selected = note && Boolean(note.deletedAt) === trash ? note : null;
-    data = { folders, notes, selected };
+    data = { folders, notes: list.notes, selected, unreadable: list.unreadable + selectedFailed };
   } catch (error) {
     // A wrong key or a damaged value must show an error, never an empty list that looks like lost notes.
     console.error("[notes] could not load", error instanceof Error ? error.name : error);

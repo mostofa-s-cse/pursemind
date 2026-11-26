@@ -16,7 +16,7 @@ import { TrashedNote } from "./trashed-note";
  * Three panes on wide containers (folders, list, editor), two on medium (folders become chips above the list) and one
  * on phones: the list, or the editor when a note is open, with a back button.
  */
-export async function NotesShell({ folders, notes, selected, params }: { folders: FolderItem[]; notes: NoteListItem[]; selected: NoteFull | null; params: NotesParams }) {
+export async function NotesShell({ folders, notes, selected, params, unreadable = 0 }: { folders: FolderItem[]; notes: NoteListItem[]; selected: NoteFull | null; params: NotesParams; unreadable?: number }) {
   const { t } = await getT("notes");
   const trash = params.view === "trash";
   const folder = folders.find((f) => f.id === params.folder);
@@ -38,6 +38,11 @@ export async function NotesShell({ folders, notes, selected, params }: { folders
               {!trash && <NewNoteButton folderId={params.folder && params.folder !== "none" ? params.folder : undefined} />}
             </div>
           </div>
+          {unreadable > 0 && (
+            <p role="status" className="rounded-lg border border-warning/40 bg-warning/10 px-3 py-2 text-sm">
+              {t("list.unreadable", { count: unreadable })}
+            </p>
+          )}
           <NotesSearch key={`${params.folder ?? ""}${params.view ?? ""}`} params={params} />
           <NoteList notes={notes} folders={folders.map((f) => ({ id: f.id, name: f.name }))} params={params} selectedId={selected?.id} />
         </section>

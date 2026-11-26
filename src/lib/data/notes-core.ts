@@ -46,3 +46,23 @@ export function matchesQuery(item: { title: string; text: string }, q: string): 
 export function sortNotes<T extends { pinned: boolean; updatedAt: string }>(items: T[]): T[] {
   return [...items].sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.updatedAt.localeCompare(a.updatedAt));
 }
+
+/**
+ * Opens every row, skipping the ones that fail (counted, so the page can say so). When none opens, the first error is
+ * thrown: that is a wrong key or a broken setup, and must show the error state, never an empty list.
+ */
+export function openRows<T, R>(rows: T[], open: (row: T) => R): { opened: R[]; failed: number } {
+  const opened: R[] = [];
+  let failed = 0;
+  let firstError: unknown;
+  for (const row of rows) {
+    try {
+      opened.push(open(row));
+    } catch (e) {
+      failed++;
+      firstError ??= e;
+    }
+  }
+  if (opened.length === 0 && failed > 0) throw firstError;
+  return { opened, failed };
+}

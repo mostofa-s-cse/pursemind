@@ -128,6 +128,20 @@ select pg_temp.check('once sealed, the sweep no longer lists the user',
 select pg_temp.check('anon cannot run seal_notes',
   not has_function_privilege('anon', 'public.seal_notes(jsonb)', 'execute'));
 
+
+-- sealing a restored note keeps the edit date from the file --------------------------------------------------------
+set local role authenticated;
+select pg_temp.as_user('4e000000-0000-0000-0000-00000000000a');
+select public.restore_backup('{"app":"pursemind","version":1,
+  "notes":[{"id":"4e200000-0000-0000-0000-0000000000e2","title":"old","body":"{}","created_at":"2020-01-01T00:00:00Z","updated_at":"2020-01-02T00:00:00Z"}]}'::jsonb);
+select public.seal_notes(jsonb_build_array(jsonb_build_object('id', (select id from public.notes), 'title_enc', 'v1.t.t.t', 'body_enc', 'v1.b.b.b')));
+select pg_temp.check('sealing a restored note keeps its original edit date',
+  (select updated_at = '2020-01-02T00:00:00Z' from public.notes));
+update public.notes set pinned = true;
+select pg_temp.check('a normal edit still moves the edit date to now',
+  (select updated_at > now() - interval '1 minute' from public.notes));
+reset role;
+
 select name, case when ok then 'PASS' else 'FAIL' end from results;
 do $$ begin if exists (select 1 from results where not ok) then raise exception 'notes checks failed'; end if; end $$;
 rollback;

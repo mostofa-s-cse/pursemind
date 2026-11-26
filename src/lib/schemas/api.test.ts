@@ -43,6 +43,9 @@ describe("backup file: notes and todos", () => {
     assert.equal(backupSchema.safeParse({ ...base, notes: [note], note_folders: [{ id: U(2), name: "F", created_at: "2026-11-01T00:00:00Z" }], todos: [{ id: U(3), title: "T", due_date: "2026-11-30", done: false, done_at: null, created_at: "2026-11-01T00:00:00Z" }] }).success, true);
     assert.equal(backupSchema.safeParse({ ...base, notes: [{ ...note, id: "x" }] }).success, false);
     assert.equal(backupSchema.safeParse({ ...base, notes: [{ ...note, body: "x".repeat(200_001) }] }).success, false);
+    assert.equal(backupSchema.safeParse({ ...base, notes: [{ ...note, body: "not json" }] }).success, false);
+    assert.equal(backupSchema.safeParse({ ...base, notes: [{ ...note, body: '{"type":"paragraph"}' }] }).success, false);
+    assert.equal(backupSchema.safeParse({ ...base, notes: [{ ...note, body: "[1,2]" }] }).success, false);
     assert.equal(backupSchema.safeParse({ ...base, todos: [{ id: U(3), title: "T", due_date: "2026-02-30", done: false, done_at: null, created_at: "2026-11-01T00:00:00Z" }] }).success, false);
     assert.equal(backupSchema.safeParse({ ...base, todos: [{ id: U(3), title: "", due_date: null, done: false, done_at: null, created_at: "2026-11-01T00:00:00Z" }] }).success, false);
   });

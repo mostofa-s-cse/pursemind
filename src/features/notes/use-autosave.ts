@@ -1,93 +1,40 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { createAutosaver, type SaveResult, type SaveState } from "./autosave-core";
 
-export type SaveState = "idle" | "saving" | "saved" | "error";
+export type { SaveState };
 
-/**
- * Debounced autosave. `schedule()` marks the note dirty and saves after `delayMs` of quiet; `flush()` saves now (blur,
- * leaving the note). Saves never overlap: edits made while one is in flight are saved right after it. A failed save
- * keeps the note dirty and is retried; `stop()` ends all saving (used after a version conflict, so a stale tab cannot
- * overwrite the newer note).
- */
-export function useAutosave({ delayMs, save }: { delayMs: number; save: () => Promise<{ ok: boolean; stop?: boolean }> }) {
+/** React wrapper around createAutosaver: one autosaver per mount, a last save when the note is left, a warning while unsaved. */
+export function useAutosave({ delayMs, save, onAbandoned }: { delayMs: number; save: () => Promise<SaveResult>; onAbandoned?: () => void }) {
   const [state, setState] = useState<SaveState>("idle");
-  const saveRef = useRef(save);
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const dirty = useRef(false);
-  const running = useRef<Promise<void> | null>(null);
-  const stopped = useRef(false);
-  const retry = useRef<() => void>(() => {});
+  const latest = useRef({ save, onAbandoned });
+  const saver = useRef<ReturnType<typeof createAutosaver> | null>(null);
 
   useEffect(() => {
-    saveRef.current = save;
+    latest.current = { save, onAbandoned };
   });
 
-  const clear = () => {
-    if (timer.current) clearTimeout(timer.current);
-    timer.current = null;
-  };
-
-  const run = useCallback((): Promise<void> => {
-    if (running.current) return running.current;
-    const loop = async () => {
-      while (dirty.current && !stopped.current) {
-        dirty.current = false;
-        setState("saving");
-        const res = await saveRef.current();
-        if (res.stop) {
-          stopped.current = true;
-          setState("error");
-          return;
-        }
-        if (!res.ok) {
-          dirty.current = true;
-          setState("error");
-          timer.current = setTimeout(() => retry.current(), 5000);
-          return;
-        }
-        setState(dirty.current ? "saving" : "saved");
-      }
-    };
-    running.current = loop().finally(() => {
-      running.current = null;
-    });
-    return running.current;
-  }, []);
-
+  // Created in the effect, not during render: React StrictMode mounts, unmounts and mounts again in development, and a
+  // disposed autosaver must not be reused.
   useEffect(() => {
-    retry.current = () => void run();
-  }, [run]);
-
-  const schedule = useCallback(() => {
-    if (stopped.current) return;
-    dirty.current = true;
-    clear();
-    timer.current = setTimeout(() => void run(), delayMs);
-  }, [delayMs, run]);
-
-  const flush = useCallback(async () => {
-    clear();
-    if (dirty.current) await run();
-  }, [run]);
-
-  const stop = useCallback(() => {
-    stopped.current = true;
-    clear();
-  }, []);
-
-  // Leaving the note (or the page) saves what is pending, and the browser warns while something is unsaved.
-  useEffect(() => {
+    const a = createAutosaver({ delayMs, save: () => latest.current.save(), onState: setState, onAbandoned: () => latest.current.onAbandoned?.() });
+    saver.current = a;
     const warn = (e: BeforeUnloadEvent) => {
-      if (dirty.current && !stopped.current) e.preventDefault();
+      if (a.isDirty()) e.preventDefault();
     };
     window.addEventListener("beforeunload", warn);
     return () => {
       window.removeEventListener("beforeunload", warn);
-      clear();
-      if (dirty.current && !stopped.current) void run();
+      saver.current = null;
+      void a.dispose();
     };
-  }, [run]);
+  }, [delayMs]);
 
+  const schedule = useCallback(() => saver.current?.schedule(), []);
+  const flush = useCallback(async () => {
+    await saver.current?.flush();
+  }, []);
+  const stop = useCallback(() => saver.current?.stop(), []);
   return { state, schedule, flush, stop };
 }

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { matchesQuery, plainText, previewOf, sortNotes, titleOrFallback } from "./notes-core";
+import { matchesQuery, openRows, plainText, previewOf, sortNotes, titleOrFallback } from "./notes-core";
 
 const doc = {
   type: "doc",
@@ -70,5 +70,21 @@ describe("sortNotes", () => {
     ];
     assert.deepEqual(sortNotes(items).map((i) => i.id), ["b", "c", "a"]);
     assert.deepEqual(items.map((i) => i.id), ["a", "b", "c"]);
+  });
+});
+
+describe("openRows", () => {
+  const open = (n: number) => {
+    if (n === 2) throw new Error("bad");
+    return n * 10;
+  };
+  it("keeps the rows that open and counts the ones that do not", () => {
+    assert.deepEqual(openRows([1, 2, 3], open), { opened: [10, 30], failed: 1 });
+  });
+  it("throws when nothing opens, so a wrong key shows the error state and not an empty list", () => {
+    assert.throws(() => openRows([2, 2], open), /bad/);
+  });
+  it("is an empty result for no rows", () => {
+    assert.deepEqual(openRows([], open), { opened: [], failed: 0 });
   });
 });

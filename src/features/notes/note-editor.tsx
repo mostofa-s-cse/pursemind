@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { TaskItem, TaskList } from "@tiptap/extension-list";
@@ -25,7 +25,7 @@ export type EditorNote = { id: string; rawTitle: string; body: unknown; version:
  */
 export default function NoteEditor({ note, backHref }: { note: EditorNote; backHref: string }) {
   const { t } = useT("notes");
-  const router = useRouter();
+  const { t: tc } = useT("common");
   const titleRef = useRef(note.rawTitle);
   const versionRef = useRef(note.version);
   // The document as last saved (or as first loaded): a transaction that leaves it unchanged must not cost a save.
@@ -52,6 +52,7 @@ export default function NoteEditor({ note, backHref }: { note: EditorNote; backH
 
   const autosave = useAutosave({
     delayMs: 800,
+    onAbandoned: () => toast.error(t("status.lostOnLeave")),
     save: async () => {
       if (!editor) return { ok: true };
       // A JSON round trip makes plain objects: ProseMirror builds node attrs without a prototype, and the server action
@@ -65,7 +66,14 @@ export default function NoteEditor({ note, backHref }: { note: EditorNote; backH
         return { ok: true };
       }
       if (res.error === "notes:errors.conflict") {
+        // Read only from now on: a stale tab must neither keep accepting text nor overwrite the newer note.
+        editor.setEditable(false);
         setConflict(true);
+        return { ok: false, stop: true };
+      }
+      if (res.error === "errors.notFound") {
+        // The note is gone (trashed or deleted somewhere else): retrying would never succeed.
+        toast.error(tc("errors.notFound"));
         return { ok: false, stop: true };
       }
       return { ok: false };
@@ -109,7 +117,7 @@ export default function NoteEditor({ note, backHref }: { note: EditorNote; backH
             <p className="font-medium">{t("conflict.title")}</p>
             <p className="text-muted-foreground">{t("conflict.body")}</p>
           </div>
-          <Button size="sm" variant="outline" onClick={() => router.refresh()}>
+          <Button size="sm" variant="outline" onClick={() => window.location.reload()}>
             {t("conflict.reload")}
           </Button>
         </div>

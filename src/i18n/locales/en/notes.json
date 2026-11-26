@@ -39,7 +39,8 @@
     "trashHint": "Deleted notes stay here for 30 days, then they are removed for good.",
     "pinned": "Pinned",
     "edited": "Edited {{date}}",
-    "preview": "No text"
+    "preview": "No text",
+    "unreadable": "{{count}} notes could not be opened. Your other notes are fine."
   },
   "menu": {
     "open": "Note actions",
@@ -67,7 +68,8 @@
   "status": {
     "saving": "Saving…",
     "saved": "Saved",
-    "error": "Could not save. Your changes are kept here, we will try again."
+    "error": "Could not save. Your changes are kept here, we will try again.",
+    "lostOnLeave": "A note could not be saved. Your last changes on it were not stored."
   },
   "conflict": {
     "title": "This note changed somewhere else",

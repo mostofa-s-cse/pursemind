@@ -1,7 +1,7 @@
 import "server-only";
 import { decryptNoteText, notesAad } from "@/lib/notes-crypto";
 import { allRows } from "./ledger-core";
-import { matchesQuery, plainText, previewOf, sortNotes, titleOrFallback } from "./notes-core";
+import { matchesQuery, openRows, plainText, previewOf, sortNotes, titleOrFallback } from "./notes-core";
 import { requireUser } from "./session";
 
 export type NoteListItem = {
@@ -53,7 +53,7 @@ const COLUMNS = "id,user_id,folder_id,title_enc,body_enc,pinned,version,updated_
  * The signed-in user's notes (row level security scopes the query), decrypted, filtered and sorted in memory: the text
  * is ciphertext in Postgres, so it cannot be searched there. Fine for thousands of notes.
  */
-export async function listNotes(opts: { folderId?: string | "none"; q?: string; trash?: boolean } = {}): Promise<NoteListItem[]> {
+export async function listNotes(opts: { folderId?: string | "none"; q?: string; trash?: boolean } = {}): Promise<{ notes: NoteListItem[]; unreadable: number }> {
   const { supabase } = await requireUser();
   const rows = await allRows<NoteRow>((from, to) => {
     let query = supabase.from("notes").select(COLUMNS);
@@ -62,8 +62,11 @@ export async function listNotes(opts: { folderId?: string | "none"; q?: string; 
     else if (opts.folderId) query = query.eq("folder_id", opts.folderId);
     return query.order("id").range(from, to);
   });
-  const items = rows.map(open).filter((n) => !opts.q || matchesQuery({ title: n.title, text: n.text }, opts.q));
-  return sortNotes(items.map((n) => ({ id: n.id, title: n.title, preview: n.preview, folderId: n.folderId, pinned: n.pinned, updatedAt: n.updatedAt, deletedAt: n.deletedAt })));
+  // One note that cannot be opened must not hide the rest; it is counted and the page says so. When none opens, this throws.
+  const { opened, failed } = openRows(rows, open);
+  const items = opened.filter((n) => !opts.q || matchesQuery({ title: n.title, text: n.text }, opts.q));
+  const notes = sortNotes(items.map((n) => ({ id: n.id, title: n.title, preview: n.preview, folderId: n.folderId, pinned: n.pinned, updatedAt: n.updatedAt, deletedAt: n.deletedAt })));
+  return { notes, unreadable: failed };
 }
 
 export async function getNote(id: string): Promise<NoteFull | null> {

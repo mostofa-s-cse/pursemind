@@ -27,7 +27,12 @@ export async function GET() {
     // Amounts are encrypted in the database; the file keeps plain amounts, so decrypt here.
     // Notes in Recently deleted are not part of the file.
     const kept = table === "notes" ? (data ?? []).filter((row) => (row as { deleted_at: string | null }).deleted_at === null) : (data ?? []);
-    out[table] = kept.map((row) => toBackupRow(table, row as never));
+    try {
+      out[table] = kept.map((row) => toBackupRow(table, row as never));
+    } catch {
+      // A value that cannot be decrypted (wrong key, damaged row): say so, instead of an unhandled error.
+      return NextResponse.json({ error: "export_failed" }, { status: 500 });
+    }
   }
 
   await audit("backup_download");
