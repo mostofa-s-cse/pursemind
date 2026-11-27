@@ -5,6 +5,14 @@ import { dayGroup, decodeCursor, encodeCursor, messageParams, relativeTime, tone
 const id = "11111111-1111-4111-8111-111111111111";
 const fmt = { date: (d: string) => `D(${d})`, money: (n: number) => `M(${n})` };
 
+describe("todo_due message", () => {
+  it("passes the todo title as name and the due date to the template", () => {
+    const p = messageParams(JSON.stringify({ name: "Bank e jao", date: "2026-11-26" }), "en", fmt);
+    assert.equal(p.name, "Bank e jao");
+    assert.equal(p.date, "D(2026-11-26)");
+  });
+});
+
 describe("notification helpers", () => {
   it("cursor round-trips and rejects anything else", () => {
     const at = "2026-10-30T10:15:30.123456+00:00";
@@ -32,6 +40,7 @@ describe("notification helpers", () => {
     assert.match(relativeTime("2026-10-30T11:55:00Z", "en", now) ?? "", /5 min/);
     assert.equal(relativeTime("2026-10-01T12:00:00Z", "en", now), null);
     assert.equal(toneOf("budget_exceeded"), "expense");
+    assert.equal(toneOf("todo_due"), "warning");
     assert.equal(toneOf("whatever"), "neutral");
   });
 });

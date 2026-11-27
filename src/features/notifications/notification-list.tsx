@@ -6,7 +6,7 @@ import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useT } from "next-i18next/client";
-import { AlertTriangleIcon, BellIcon, CalendarClockIcon, CheckIcon, HandCoinsIcon, Loader2Icon, PartyPopperIcon, XIcon, type LucideIcon } from "lucide-react";
+import { AlertTriangleIcon, BellIcon, CalendarClockIcon, CheckIcon, HandCoinsIcon, ListChecksIcon, Loader2Icon, PartyPopperIcon, XIcon, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatDate } from "@/lib/dates";
 import { formatMoney } from "@/lib/money";
@@ -19,6 +19,7 @@ const ICONS: Record<string, LucideIcon> = {
   budget_exceeded: AlertTriangleIcon,
   bill_due: CalendarClockIcon,
   debt_due: HandCoinsIcon,
+  todo_due: ListChecksIcon,
   goal_reached: PartyPopperIcon,
   system: BellIcon,
 };

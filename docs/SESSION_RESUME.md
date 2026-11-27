@@ -7,6 +7,8 @@ A hand-off of the working session so a new one can continue without the chat.
 
 > **2026-11-05:** money amounts are now encrypted at rest (branch `feat/encrypt-amounts`, plan in `docs/superpowers/plans/`). Read "Encrypted money amounts, phase 1" in `docs/PROJECT_STATUS.md` before touching anything that reads or writes an amount. `.env.local` needs `DATA_ENCRYPTION_KEY`.
 
+> **2026-11-26:** notes and todos are built on branch `feat/notes-todos` (not merged). Read "Notes and todos" at the end of `docs/PROJECT_STATUS.md` before touching `/notes`, `/todos`, the calendar day panel, backup/restore or `syncNotifications`. The owner also asked to apply the `unslop` design skill (plugin `unslop@heydamir`, installed with local scope): only the notes and todos screens were touched; the rest of the app was not audited.
+
 ## How to work with the owner
 
 - The owner writes Banglish. Replies are terse, fragment style, no filler; code, commits and security notes are written normally.

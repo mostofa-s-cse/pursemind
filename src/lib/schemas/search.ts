@@ -31,6 +31,13 @@ export const transactionsSearchSchema = z.object({
 export const budgetsSearchSchema = z.object({ month: opt(monthSchema) });
 export const calendarSearchSchema = z.object({ month: opt(monthSchema), day: opt(isoDateSchema) });
 
+export const notesSearchSchema = z.object({
+  folder: opt(z.union([idSchema, z.literal("none")])),
+  note: opt(idSchema),
+  q: opt(z.string().trim().min(1).max(100)),
+  view: opt(z.enum(["trash"])),
+});
+
 export const REPORT_VIEWS = ["daily", "weekly", "monthly", "yearly", "categories", "accounts", "savings", "networth"] as const;
 export const reportsSearchSchema = periodSearchSchema.extend({ view: z.enum(REPORT_VIEWS).catch("monthly") });
 
