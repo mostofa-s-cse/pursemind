@@ -329,6 +329,13 @@
     "splitLines": "ভাগ"
   },
   "transfers": {
+    "moved": "স্থানান্তর",
+    "fees": "ফি",
+    "searchPlaceholder": "বিবরণ খুঁজুন…",
+    "noResults": "মিলছে এমন ট্রান্সফার নেই",
+    "noResultsHint": "অন্য অ্যাকাউন্ট বা তারিখ বেছে দেখুন।",
+    "count_one": "{{formatted}}টি ট্রান্সফার",
+    "count_other": "{{formatted}}টি ট্রান্সফার",
     "movedThisMonth": "এই মাসে সরানো হয়েছে",
     "feesThisMonth": "এই মাসের ফি",
     "title": "ট্রান্সফার",
@@ -432,8 +439,6 @@
     "rangeWeek": "এই সপ্তাহ",
     "rangeMonth": "এই মাস",
     "rangeCustom": "কাস্টম",
-    "rangeFrom": "থেকে",
-    "rangeTo": "পর্যন্ত",
     "rangeNone": "এই সময়ে কোনো রেকর্ড নেই।",
     "rangeGiven": "দেওয়া বা নেওয়া",
     "rangeRepaid": "ফেরত",

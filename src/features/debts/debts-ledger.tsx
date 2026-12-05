@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { useT } from "next-i18next/client";
 import { ChevronDownIcon, SearchIcon, Trash2Icon } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import { DatePicker } from "@/components/shared/date-picker";
 import { Amount } from "@/components/shared/amount";
 import { ConfirmButton } from "@/components/shared/confirm-button";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -176,6 +177,7 @@ function PersonHistory({
   locale: string;
 }) {
   const { t } = useT("finance");
+  const { t: tc } = useT("common");
   const bounds = boundsOf(range);
   // The balance column counts from the first record, so a filter never changes it.
   const lines = useMemo(() => inRange(withRunningBalance(person.events), bounds).reverse(), [person.events, bounds?.from, bounds?.to]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -249,14 +251,8 @@ function PersonHistory({
       </div>
       {range.kind === "custom" && (
         <div className="grid grid-cols-2 gap-2">
-          <label className="space-y-1 text-xs text-muted-foreground">
-            {t("debts.rangeFrom")}
-            <Input type="date" value={range.from} max={range.to || undefined} onChange={(e) => onRange({ ...range, from: e.target.value })} className="h-9" />
-          </label>
-          <label className="space-y-1 text-xs text-muted-foreground">
-            {t("debts.rangeTo")}
-            <Input type="date" value={range.to} min={range.from || undefined} onChange={(e) => onRange({ ...range, to: e.target.value })} className="h-9" />
-          </label>
+          <DatePicker aria-label={tc("period.from")} placeholder={tc("period.from")} clearable value={range.from} max={range.to || undefined} onChange={(v) => onRange({ ...range, from: v || "" })} />
+          <DatePicker aria-label={tc("period.to")} placeholder={tc("period.to")} clearable value={range.to} min={range.from || undefined} onChange={(v) => onRange({ ...range, to: v || "" })} />
         </div>
       )}
       {bounds && lines.length > 0 && (

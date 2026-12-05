@@ -28,6 +28,14 @@ export const transactionsSearchSchema = z.object({
   ...pageParams,
 });
 
+export const transfersSearchSchema = z.object({
+  q: opt(z.string().trim().min(1).max(100)),
+  account: opt(idSchema),
+  from: opt(isoDateSchema),
+  to: opt(isoDateSchema),
+  ...pageParams,
+});
+
 export const budgetsSearchSchema = z.object({ month: opt(monthSchema) });
 export const calendarSearchSchema = z.object({ month: opt(monthSchema), day: opt(isoDateSchema) });
 

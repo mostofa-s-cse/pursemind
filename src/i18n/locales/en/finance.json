@@ -329,6 +329,13 @@
     "splitLines": "Split"
   },
   "transfers": {
+    "moved": "Moved",
+    "fees": "Fees",
+    "searchPlaceholder": "Search description…",
+    "noResults": "No matching transfers",
+    "noResultsHint": "Try another account or date range.",
+    "count_one": "{{formatted}} transfer",
+    "count_other": "{{formatted}} transfers",
     "movedThisMonth": "Moved this month",
     "feesThisMonth": "Fees this month",
     "title": "Transfers",
@@ -432,8 +439,6 @@
     "rangeWeek": "This week",
     "rangeMonth": "This month",
     "rangeCustom": "Custom",
-    "rangeFrom": "From",
-    "rangeTo": "To",
     "rangeNone": "No records in this period.",
     "rangeGiven": "Lent or borrowed",
     "rangeRepaid": "Repaid",

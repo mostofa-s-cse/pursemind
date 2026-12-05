@@ -1,11 +1,12 @@
-import { FiltersSkeleton, HeaderSkeleton, PageSkeleton, TableSkeleton } from "@/components/shared/skeletons";
+import { FilterBarSkeleton, HeaderSkeleton, PageSkeleton, PaginationSkeleton, TableSkeleton } from "@/components/shared/skeletons";
 
 export default function Loading() {
   return (
-    <PageSkeleton>
+    <PageSkeleton className="space-y-5">
       <HeaderSkeleton />
-      <FiltersSkeleton count={6} />
+      <FilterBarSkeleton controls={6} className="xl:grid-cols-6" />
       <TableSkeleton rows={10} cols={5} />
+      <PaginationSkeleton />
     </PageSkeleton>
   );
 }

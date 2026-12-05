@@ -18,6 +18,8 @@ export function DataTablePagination({ page, size, total }: { page: number; size:
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
+  // Everything fits on the smallest page size, so there is nothing to page through or resize.
+  if (total <= PAGE_SIZES[0]) return null;
   const pages = Math.max(1, Math.ceil(total / size));
   const from = total === 0 ? 0 : (page - 1) * size + 1;
   const to = Math.min(total, page * size);
