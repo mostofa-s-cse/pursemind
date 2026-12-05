@@ -38,7 +38,7 @@ export default async function AdminSettingsPage() {
   };
   const { data: secrets } = await supabase.rpc("admin_secret_status");
   const keyInfo = (secrets as Record<string, { last4?: string; updated_at?: string }> | null)?.anthropic_api_key;
-  const aiKey: AiKeyState = { last4: keyInfo?.last4 ?? null, updatedAt: keyInfo?.updated_at ?? null, canStore: secretsKeys().length > 0, fromEnvironment: !!env().ANTHROPIC_API_KEY };
+  const aiKey: AiKeyState = { last4: keyInfo?.last4 ?? null, updatedAt: keyInfo?.updated_at ?? null, canStore: secretsKeys().length > 0, fromEnvironment: !!(env().GEMINI_API_KEY ?? env().ANTHROPIC_API_KEY) };
   const meta: SettingsMeta = Object.fromEntries(SETTING_KEYS.map((k) => [k, { updatedAt: stored[k]?.updated_at ?? null, updatedBy: stored[k]?.updated_by ?? null }]));
 
   return (

@@ -12,11 +12,11 @@ export async function FolderList({ folders, params }: { folders: FolderItem[]; p
   const item = (active: boolean) =>
     cn(
       "flex shrink-0 items-center gap-2 rounded-full border px-3 py-1.5 text-sm transition-colors @4xl/main:rounded-xl @4xl/main:border-transparent @4xl/main:px-3 @4xl/main:py-2",
-      active ? "border-foreground/10 bg-muted font-medium text-foreground" : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
+      active ? "border-primary/25 bg-primary/8 font-medium text-foreground" : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
     );
 
   return (
-    <nav aria-label={t("folders.title")} className="no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 @4xl/main:flex-col @4xl/main:gap-1 @4xl/main:overflow-visible @4xl/main:pb-0">
+    <nav aria-label={t("folders.title")} className="no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 @4xl/main:mx-0 @4xl/main:flex-col @4xl/main:gap-1 @4xl/main:overflow-visible @4xl/main:rounded-2xl @4xl/main:border @4xl/main:bg-card @4xl/main:p-2">
       <Link href={notesHref({})} aria-current={!inTrash && !params.folder ? "page" : undefined} className={item(!inTrash && !params.folder)}>
         <NotebookIcon className="size-4" aria-hidden="true" />
         {t("folders.all")}

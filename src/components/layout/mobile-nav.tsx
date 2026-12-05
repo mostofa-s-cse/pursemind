@@ -15,19 +15,20 @@ const TINT: Record<string, string> = {
   "/calendar": "#f97316", "/notes": "#eab308", "/todos": "#22c55e", "/reports": "#6366f1", "/ai": "#ec4899", "/notifications": "#dc2626", "/settings": "#64748b",
 };
 
-export function MobileNav({ addSlot, unread }: { addSlot: React.ReactNode; unread: number }) {
+export function MobileNav({ addSlot, unread, showAi = true }: { addSlot: React.ReactNode; unread: number; showAi?: boolean }) {
   const { t } = useT("common");
   const isActive = useIsActive();
   const [open, setOpen] = useState(false);
 
   const tabs = PRIMARY_NAV.filter((n) => (MOBILE_TABS as readonly string[]).includes(n.href));
-  const more = [...PRIMARY_NAV.filter((n) => !(MOBILE_TABS as readonly string[]).includes(n.href)), ...SECONDARY_NAV];
+  // The assistant has no place in the menu until it can answer (an AI key is set and the admin has not switched it off).
+  const more = [...PRIMARY_NAV.filter((n) => !(MOBILE_TABS as readonly string[]).includes(n.href) && (showAi || n.href !== "/ai")), ...SECONDARY_NAV];
   const moreActive = more.some((n) => isActive(n.href));
 
   const tab = (active: boolean) =>
     cn(
-      "press my-1.5 flex min-h-12 flex-1 flex-col items-center justify-center gap-0.5 rounded-full text-[0.65rem] transition-colors [&_svg]:transition-all",
-      active ? "font-semibold text-primary [&_svg]:stroke-[2.3]" : "font-medium text-muted-foreground",
+      "press my-1.5 flex min-h-12 flex-1 flex-col items-center justify-center gap-0.5 rounded-full text-[0.7rem] transition-colors [&_svg]:transition-all",
+      active ? "font-semibold text-primary [&_svg]:stroke-[2.3]" : "font-medium text-foreground/85",
     );
 
   return (
@@ -36,7 +37,7 @@ export function MobileNav({ addSlot, unread }: { addSlot: React.ReactNode; unrea
         aria-label={t("nav.main")}
         className="pointer-events-none fixed inset-x-0 bottom-0 z-40 px-3 pb-[max(0.5rem,env(safe-area-inset-bottom))] md:hidden"
       >
-        <div className="pointer-events-auto mx-auto flex max-w-xl items-center rounded-full bg-background/55 px-1.5 shadow-[0_8px_30px_-8px_rgb(0_0_0/0.3),inset_0_1px_0_0_rgb(255_255_255/0.12)] ring-1 ring-white/20 backdrop-blur-xl backdrop-saturate-150 dark:bg-white/[0.08] dark:ring-white/12">
+        <div className="pointer-events-auto mx-auto flex max-w-xl items-center rounded-full bg-card/75 px-1.5 shadow-[0_8px_30px_-8px_rgb(0_0_0/0.35),inset_0_1px_0_0_rgb(255_255_255/0.1)] ring-1 ring-border backdrop-blur-2xl backdrop-saturate-150">
           {tabs.slice(0, 2).map(({ href, key, icon: Icon }) => (
             <Link key={href} href={href} className={tab(isActive(href))} aria-current={isActive(href) ? "page" : undefined}>
               <Icon className="size-5" aria-hidden="true" />
@@ -64,7 +65,7 @@ export function MobileNav({ addSlot, unread }: { addSlot: React.ReactNode; unrea
         <SheetContent
           side="bottom"
           showCloseButton={false}
-          className="max-h-[85dvh] gap-0 rounded-t-[1.75rem] border-t-0 bg-background/85 pb-[max(1.25rem,env(safe-area-inset-bottom))] backdrop-blur-md"
+          className="max-h-[85dvh] gap-0 rounded-t-[1.75rem] border-t border-white/15 bg-card/70 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-[inset_0_1px_0_0_rgb(255_255_255/0.12)] backdrop-blur-2xl backdrop-saturate-150 supports-[backdrop-filter]:bg-card/60"
         >
           <span className="mx-auto mt-2.5 h-1 w-10 shrink-0 rounded-full bg-muted-foreground/30" aria-hidden="true" />
           <SheetHeader className="flex-row items-center justify-between px-5 pb-2 pt-4">

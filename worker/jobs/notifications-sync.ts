@@ -8,8 +8,8 @@ export const notificationsSync = defineHandler({
   payload: jobPayloadSchemas["notifications.sync"],
   result: z.object({ ok: z.literal(true) }),
   timeoutMs: 30_000,
-  async run() {
-    await syncNotifications();
+  async run(_ctx, payload) {
+    await syncNotifications(payload.locale);
     return { ok: true as const };
   },
 });

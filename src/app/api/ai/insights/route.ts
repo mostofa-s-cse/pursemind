@@ -11,7 +11,7 @@ export const maxDuration = 300; // the job runs after the response, inside this 
 const body = z.object({ kind: z.enum(AI_KINDS) });
 
 /**
- * Starts an insight job and returns immediately (202). The Claude call can take a minute or two, so it runs in the
+ * Starts an insight job and returns immediately (202). The model call can take a minute or two, so it runs in the
  * background worker; clients poll GET /api/jobs/:id for the result.
  */
 export async function POST(request: NextRequest) {

@@ -32,6 +32,8 @@ describe("job payload schemas", () => {
   it("are strict: unknown keys and bad values are rejected", () => {
     assert.equal(jobPayloadSchemas["notifications.sync"].safeParse({}).success, true);
     assert.equal(jobPayloadSchemas["notifications.sync"].safeParse({ x: 1 }).success, false);
+    assert.equal(jobPayloadSchemas["notifications.sync"].safeParse({ locale: "bn" }).success, true);
+    assert.equal(jobPayloadSchemas["notifications.sync"].safeParse({ locale: "fr" }).success, false);
     assert.equal(jobPayloadSchemas["ai.insight"].safeParse({ kind: "forecast", locale: "bn" }).success, true);
     assert.equal(jobPayloadSchemas["ai.insight"].safeParse({ kind: "forecast", locale: "fr" }).success, false);
     assert.equal(jobPayloadSchemas["ai.insight"].safeParse({ kind: "steal", locale: "en" }).success, false);

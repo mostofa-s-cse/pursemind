@@ -5,8 +5,45 @@
     "placeholder": "Add a todo",
     "button": "Add",
     "dueDate": "Due date",
-    "noDate": "No date"
+    "noDate": "No date",
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "pick": "Pick date"
   },
+  "rel": {
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "yesterday": "Yesterday",
+    "overdue_one": "{{formatted}} day ago",
+    "overdue_other": "{{formatted}} days ago",
+    "soon_one": "In {{formatted}} day",
+    "soon_other": "In {{formatted}} days"
+  },
+  "progress": {
+    "open_one": "{{formatted}} open",
+    "open_other": "{{formatted}} open",
+    "allClear": "All clear",
+    "overdue": "{{formatted}} overdue",
+    "doneOf": "{{done}} of {{total}} done",
+    "dueToday": "{{formatted}} due today"
+  },
+  "filter": {
+    "label": "Show",
+    "open": "Open",
+    "done": "Done",
+    "all": "All"
+  },
+  "clearDone": {
+    "button": "Clear done",
+    "title": "Clear all done todos?",
+    "description": "Every todo you ticked is removed. This cannot be undone.",
+    "confirm": "Clear",
+    "toast": "Done todos cleared"
+  },
+  "emptyOpen": "Nothing open",
+  "emptyOpenHint": "Add something above, or look at the Done tab.",
+  "emptyDone": "Nothing done yet",
+  "emptyDoneHint": "Tick a todo and it will show up here.",
   "groups": {
     "overdue": "Overdue",
     "today": "Today",

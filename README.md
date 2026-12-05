@@ -2,7 +2,7 @@
 
 *Manage your money with intelligence.*
 
-Personal finance & wallet manager for Bangladesh. Next.js 16 (App Router) + Supabase (Postgres, Auth, Storage) + Claude. English and Bangla, light and dark, mobile-first. Default currency ৳ BDT.
+Personal finance & wallet manager for Bangladesh. Next.js 16 (App Router) + Supabase (Postgres, Auth, Storage) + Google Gemini. English and Bangla, light and dark, mobile-first. Default currency ৳ BDT.
 
 ## Run locally
 
@@ -20,7 +20,7 @@ Background work (notification sync, AI insights, exports, restores, file cleanup
 
 Rate limiting uses Upstash Redis when `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` are set (required in production); locally it falls back to in-process memory. Set `NEXT_PUBLIC_TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` to turn on the bot check (Cloudflare's always-pass test keys are in `.env.example`).
 
-Optional: set `ANTHROPIC_API_KEY` in `.env.local` to switch on the AI assistant and receipt scanner (`ANTHROPIC_MODEL` defaults to `claude-opus-5-5`). The key is only read in server code.
+Optional: set `GEMINI_API_KEY` (a Google AI Studio key) in `.env.local` to switch on the AI assistant and receipt scanner (`GEMINI_MODEL` defaults to `gemini-3.1-flash-lite`). The key is only read in server code.
 
 Useful scripts: `pnpm lint`, `pnpm build`, `node scripts/check-i18n.mjs` (fails if any translation key is missing in en or bn). CI (`.github/workflows/ci.yml`) runs lint, typecheck, i18n check, build and a dependency audit on every push and pull request.
 
@@ -36,7 +36,7 @@ src/
   app/api/           export, backup, restore, ai/{insights,chat,receipt}
   features/<name>/   schemas.ts (zod, shared client+server) · actions.ts (server actions) · UI
   lib/data/          server-only read queries (one file per domain)
-  lib/ai/            Claude helper, grounded context builder, guards
+  lib/ai/            Gemini helper, grounded context builder, guards
   lib/supabase/      browser / server / proxy clients
   i18n/locales/      en + bn JSON per namespace
 supabase/migrations/ schema, RLS, triggers, RPCs (the source of truth for money rules)

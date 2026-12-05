@@ -45,6 +45,8 @@ export function messageParams(body: string | null, lng: string, fmt: { date: (is
       name: lng === "bn" && p.nameBn ? String(p.nameBn) : String(p.name ?? ""),
       percent: p.percent,
       date: p.date ? fmt.date(String(p.date)) : "",
+      from: p.from ? fmt.date(String(p.from)) : "",
+      to: p.to ? fmt.date(String(p.to)) : "",
       amount: p.amount !== undefined ? fmt.money(Number(p.amount)) : "",
     };
   } catch {
@@ -60,6 +62,8 @@ export const TONES: Record<string, Tone> = {
   debt_due: "warning",
   todo_due: "warning",
   goal_reached: "success",
+  summary: "info",
+  ai_summary: "success",
   system: "neutral",
 };
 export const toneOf = (type: string): Tone => TONES[type] ?? "neutral";

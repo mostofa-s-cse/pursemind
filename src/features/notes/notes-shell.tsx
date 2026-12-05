@@ -53,7 +53,7 @@ export async function NotesShell({ folders, notes, selected, params, unreadable 
           trash ? (
             <TrashedNote note={selected} params={params} />
           ) : (
-            <NoteEditorLoader note={{ id: selected.id, rawTitle: selected.rawTitle, body: selected.body, version: selected.version }} backHref={notesHref({ ...params, note: undefined })} />
+            <NoteEditorLoader note={{ id: selected.id, rawTitle: selected.rawTitle, body: selected.body, version: selected.version, pinned: selected.pinned, updatedAt: selected.updatedAt, folderName: folders.find((f) => f.id === selected.folderId)?.name ?? null }} backHref={notesHref({ ...params, note: undefined })} />
           )
         ) : (
           <EmptyState icon={<NotebookPenIcon />} title={t("list.empty")} description={t("list.emptyHint")} className="flex-1" />

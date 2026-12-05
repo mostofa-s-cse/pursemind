@@ -17,8 +17,10 @@ const schema = z.object({
   WORKER_POLL_MS: num(100, 60_000, 1500),
   WORKER_LEASE_SECONDS: num(15, 900, 120),
   WORKER_SHUTDOWN_GRACE_MS: num(1000, 300_000, 30_000),
+  GEMINI_API_KEY: z.preprocess((v) => (v === "" ? undefined : v), z.string().min(10).optional()),
+  // Earlier name of GEMINI_API_KEY, still read so an existing deployment keeps working.
   ANTHROPIC_API_KEY: z.preprocess((v) => (v === "" ? undefined : v), z.string().min(10).optional()),
-  ANTHROPIC_MODEL: z.preprocess((v) => (v === "" ? undefined : v), z.string().min(3).default("claude-opus-5-5")),
+  GEMINI_MODEL: z.preprocess((v) => (v === "" ? undefined : v), z.string().min(3).optional()),
   NEXT_PUBLIC_SITE_URL: z.preprocess((v) => (v === "" ? undefined : v), z.url().default("http://localhost:3000")),
   AI_STUB: z.preprocess((v) => v === "1" || v === "true", z.boolean()),
 });

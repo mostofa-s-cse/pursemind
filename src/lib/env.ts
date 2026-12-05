@@ -21,9 +21,11 @@ const schema = z
     SECRETS_ENCRYPTION_KEY: optional(z.string().refine(isMasterKey, "must be 32 random bytes, base64 encoded")),
     /** Encrypts every money amount in the database. Same format as above, but a different key. Losing it loses the amounts. Server and worker only. */
     DATA_ENCRYPTION_KEY: optional(z.string().refine(isMasterKey, "must be 32 random bytes, base64 encoded")),
+    /** Google AI Studio (Gemini) key for the assistant, insights and receipt scanning. Admin > Settings > AI key replaces it. */
+    GEMINI_API_KEY: optional(z.string().min(10)),
+    /** Earlier name of GEMINI_API_KEY, still read so an existing deployment keeps working. Prefer GEMINI_API_KEY. */
     ANTHROPIC_API_KEY: optional(z.string().min(10)),
-    ANTHROPIC_MODEL: z.preprocess(blankToUndefined, z.string().min(3).default("claude-opus-5-5")),
-    /** Used when the AI key is a Google AI Studio (Gemini) key. */
+    /** The model to use (default: see DEFAULT_GEMINI_MODEL). Admin > Settings > AI replaces it. */
     GEMINI_MODEL: z.preprocess(blankToUndefined, z.string().min(3).optional()),
     /** Replaces the model with canned text for local pipeline tests. Refused in production. */
     AI_STUB: z.preprocess((v) => v === "1" || v === "true", z.boolean()),

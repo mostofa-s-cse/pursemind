@@ -36,8 +36,8 @@ Update the checkboxes as pieces ship and mirror the summary in `docs/PROJECT_STA
    - [ ] Lawyer review: confirm age limit, liability cap and indemnity wording, governing law and venue, and name the operator
          (person or company) in the intro; then set `LEGAL_DRAFT = false` and raise `TERMS_VERSION` if the text changed
 3. **Privacy Policy draft** (draft written 2026-10-30, en + bn; lawyer review required)
-   - [x] Drafted (15 sections): what is and is never collected; use; AI only on request (summary to Anthropic); what staff can
-         and cannot see; processors (Supabase, Vercel, Anthropic, Upstash, Cloudflare Turnstile, email provider); storage
+   - [x] Drafted (15 sections): what is and is never collected; use; AI only on request (summary to Google Gemini); what staff can
+         and cannot see; processors (Supabase, Vercel, Google, Upstash, Cloudflare Turnstile, email provider); storage
          outside Bangladesh; essential cookies only; security measures; retention (exports and backups about 1 day, job
          records 7 days, account deletion removes everything except the admin audit trail); rights; breach notice; 18+
    - [ ] Lawyer review: check against the Bangladesh data-protection law in force at launch, name the email provider and

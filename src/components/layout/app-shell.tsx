@@ -19,6 +19,7 @@ export async function AppShell({
   unread,
   avatarUrl = null,
   showAdmin = false,
+  showAi = true,
   children,
 }: {
   name: string;
@@ -26,6 +27,8 @@ export async function AppShell({
   unread: number;
   avatarUrl?: string | null;
   showAdmin?: boolean;
+  /** Whether the AI menu item is shown. */
+  showAi?: boolean;
   children: React.ReactNode;
 }) {
   const { t } = await getT("common");
@@ -42,7 +45,7 @@ export async function AppShell({
         {t("nav.skip")}
       </a>
 
-      <AppSidebar unread={unread} />
+      <AppSidebar unread={unread} showAi={showAi} />
 
       <SidebarInset className="min-w-0 bg-transparent">
         <header className="sticky top-0 z-20 flex h-16 shrink-0 items-center gap-3 border-b border-white/[0.06] bg-background/35 px-4 backdrop-blur-lg dark:bg-white/[0.02] sm:px-6 md:gap-3 md:border-border/60 md:bg-background/70 md:shadow-none md:backdrop-blur-2xl dark:md:bg-background/70">
@@ -65,7 +68,7 @@ export async function AppShell({
         <AppFooter t={t} tl={tl} lng={lng} />
       </SidebarInset>
 
-      <MobileNav addSlot={<MobileAddFab />} unread={unread} />
+      <MobileNav addSlot={<MobileAddFab />} unread={unread} showAi={showAi} />
     </SidebarProvider>
   );
 }

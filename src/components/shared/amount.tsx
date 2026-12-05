@@ -13,6 +13,7 @@ export function Amount({
   compact = false,
   currency,
   className,
+  hideIcon,
 }: {
   value: Money;
   locale: string;
@@ -21,6 +22,7 @@ export function Amount({
   compact?: boolean;
   currency?: string;
   className?: string;
+  hideIcon?: boolean;
 }) {
   const n = Number(value ?? 0);
   const resolved: Exclude<Tone, "auto"> = tone === "auto" ? (n < 0 ? "expense" : n > 0 ? "income" : "neutral") : tone;
@@ -36,7 +38,7 @@ export function Amount({
         className,
       )}
     >
-      <PrivateAmount>
+      <PrivateAmount hideIcon={hideIcon}>
         {prefix}
         {text}
       </PrivateAmount>

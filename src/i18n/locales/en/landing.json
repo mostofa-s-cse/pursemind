@@ -205,7 +205,7 @@
       },
       "ai": {
         "q": "What does the AI see?",
-        "a": "Only when you ask for an insight or use the chat, a summary of the relevant numbers is sent to Anthropic to write the answer. Read the Privacy Policy for details."
+        "a": "Only when you ask for an insight or use the chat, a summary of the relevant numbers is sent to Google (Gemini) to write the answer. Read the Privacy Policy for details."
       },
       "export": {
         "q": "Can I export my data?",

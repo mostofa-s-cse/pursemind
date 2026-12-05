@@ -138,7 +138,13 @@ select public.seal_notes(jsonb_build_array(jsonb_build_object('id', (select id f
 select pg_temp.check('sealing a restored note keeps its original edit date',
   (select updated_at = '2020-01-02T00:00:00Z' from public.notes));
 update public.notes set pinned = true;
-select pg_temp.check('a normal edit still moves the edit date to now',
+select pg_temp.check('pinning does not move the edit date',
+  (select updated_at = '2020-01-02T00:00:00Z' from public.notes));
+update public.notes set folder_id = null, deleted_at = now();
+select pg_temp.check('moving or trashing does not move the edit date',
+  (select updated_at = '2020-01-02T00:00:00Z' from public.notes));
+update public.notes set deleted_at = null, body_enc = 'v1.c.c.c';
+select pg_temp.check('a change to the text moves the edit date to now',
   (select updated_at > now() - interval '1 minute' from public.notes));
 reset role;
 

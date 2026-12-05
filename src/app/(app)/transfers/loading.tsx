@@ -1,10 +1,13 @@
-import { HeaderSkeleton, PageSkeleton, RowsSkeleton } from "@/components/shared/skeletons";
+import { DayListSkeleton, FilterBarSkeleton, HeaderSkeleton, PageSkeleton, PaginationSkeleton, SummaryCardsSkeleton } from "@/components/shared/skeletons";
 
 export default function Loading() {
   return (
-    <PageSkeleton>
+    <PageSkeleton className="space-y-5">
       <HeaderSkeleton />
-      <RowsSkeleton rows={7} />
+      <SummaryCardsSkeleton />
+      <FilterBarSkeleton controls={3} chips={2} />
+      <DayListSkeleton />
+      <PaginationSkeleton />
     </PageSkeleton>
   );
 }

@@ -35,7 +35,7 @@ describe("settings", () => {
     assert.equal(bannerFor(parsePublicSettings({ announcement: { enabled: true } }), "en"), null);
   });
   it("AI limits accept a model id and bounded caps only", () => {
-    assert.equal(aiLimitsSchema.safeParse({ model: "claude-opus-5-5", chat_per_hour: 40 }).success, true);
+    assert.equal(aiLimitsSchema.safeParse({ model: "gemini-3.1-flash-lite", chat_per_hour: 40 }).success, true);
     assert.equal(aiLimitsSchema.safeParse({ model: "bad model!" }).success, false);
     assert.equal(aiLimitsSchema.safeParse({ chat_per_hour: 0 }).success, false);
     assert.equal(aiLimitsSchema.safeParse({ chat_per_hour: 100000 }).success, false);

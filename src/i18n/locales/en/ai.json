@@ -25,14 +25,57 @@
     "title": "Ask about your money",
     "hint": "Answers use your real balances, budgets and transactions.",
     "placeholder": "e.g. Why was my spending high this month?",
+    "new": "New chat",
+    "history": "Chats",
+    "noChats": "No saved chats yet. Ask something and it is kept here.",
+    "groups": { "today": "Today", "yesterday": "Yesterday", "week": "Previous 7 days", "older": "Older" },
+    "delete": { "label": "Delete chat", "title": "Delete this chat?", "description": "The whole conversation is removed. This cannot be undone.", "confirm": "Delete", "toast": "Chat deleted" },
+    "notSaved": "The answer is shown, but this chat could not be saved.",
+    "loadError": "Could not open this chat.",
+    "assistant": "Assistant",
+    "you": "You",
     "send": "Send",
     "s1": "Where can I cut spending this month?",
     "s2": "Will I stay within my budget?",
     "s3": "How much should I save for my goals?"
   },
+  "summary": {
+    "title": "Weekly and monthly summary",
+    "hint": "Worked out from your own transactions. Nothing here is guessed.",
+    "week": "Last week",
+    "month": "Last month",
+    "range": "{{from}} – {{to}}",
+    "spent": "Spent",
+    "earned": "Earned",
+    "kept": "Kept",
+    "overspent": "Overspent",
+    "savingsRate": "Savings rate",
+    "change": {
+      "week": { "up": "{{percent}}% more than the week before", "down": "{{percent}}% less than the week before", "same": "Same as the week before" },
+      "month": { "up": "{{percent}}% more than the month before", "down": "{{percent}}% less than the month before", "same": "Same as the month before" }
+    },
+    "topTitle": "Where it went",
+    "share": "{{percent}}% of spending",
+    "risersTitle": "Went up",
+    "riser": "{{name}} is up {{percent}}%",
+    "wasBefore": "was {{a0}}",
+    "tipsTitle": "What you can do",
+    "tips": {
+      "overspent": "You spent more than you earned. Look at the biggest categories above to close the gap of {{a0}}.",
+      "riser": "{{name}} went up {{percent}}%. Back at the earlier level you would keep {{a0}}.",
+      "concentrated": "{{name}} is {{percent}}% of everything you spent ({{a0}}). Small cuts there save the most.",
+      "saveMore": "Aim to save {{percent}}% of what you earn, which is {{a1}}. You are {{a0}} short of it.",
+      "goal": "To reach {{name}}, set aside {{a0}} a month.",
+      "good": "You kept {{a0}}. Move some of it to a savings goal so it does not get spent."
+    },
+    "noData": "No transactions in that period yet.",
+    "open": "Open",
+    "askAi": "Ask the assistant about this",
+    "aiTitle": "Advice from the assistant"
+  },
   "setup": {
     "title": "AI isn’t switched on yet",
-    "body": "Add your Anthropic API key to the server environment to enable insights. It never leaves the server."
+    "body": "Add a Google AI Studio (Gemini) API key to the server environment to enable insights. It never leaves the server."
   },
   "errors": {
     "generic": "The assistant couldn’t answer right now. Please try again.",

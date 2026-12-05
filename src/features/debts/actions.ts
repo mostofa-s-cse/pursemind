@@ -7,7 +7,9 @@ import { fieldErrors } from "@/lib/validation";
 import type { ActionResult } from "@/types/domain";
 import { sealAmount } from "@/lib/data/seal";
 import { today } from "@/lib/dates";
-import { debtSchema, paymentSchema } from "./schemas";
+import { subMoney } from "@/lib/money";
+import { debtSchema, paymentSchema, personPaymentSchema } from "./schemas";
+import { allocatePayment, personKey } from "./people";
 
 const refresh = () => revalidatePath("/", "layout");
 
@@ -19,7 +21,13 @@ export async function saveDebt(rawId: unknown, input: unknown): Promise<ActionRe
   if (!parsed.success) return { ok: false, error: "errors.generic", fieldErrors: fieldErrors(parsed.error) };
   const v = parsed.data;
   const { supabase, user } = await requireUser();
-  const row = { person_name: v.personName, direction: v.direction, principal: v.principal, due_date: v.dueDate, notes: v.notes };
+  // A name that matches a saved person (any case or spacing) joins that person instead of starting a second one.
+  let personName = v.personName;
+  if (!id) {
+    const { data: names } = await supabase.from("debts").select("person_name").order("created_at", { ascending: true });
+    personName = names?.find((n) => personKey(n.person_name) === personKey(v.personName))?.person_name ?? v.personName;
+  }
+  const row = { person_name: personName, direction: v.direction, principal: v.principal, due_date: v.dueDate, notes: v.notes };
   if (id) {
     const { error } = await supabase.from("debts").update(row).eq("id", id);
     if (error) return { ok: false, error: "errors.generic" };
@@ -38,7 +46,7 @@ export async function saveDebt(rawId: unknown, input: unknown): Promise<ActionRe
         type: "adjustment",
         amount_enc: sealAmount("transactions", "amount_enc", txId, user.id, v.principal),
         is_outflow: v.direction === "lent",
-        description: (v.direction === "lent" ? "Lent to " : "Borrowed from ") + v.personName,
+        description: (v.direction === "lent" ? "Lent to " : "Borrowed from ") + personName,
         transaction_date: today(),
       });
       if (txError) {
@@ -81,6 +89,45 @@ export async function recordPayment(input: unknown): Promise<ActionResult> {
     return /exceeds/.test(error.message)
       ? { ok: false, error: "errors.generic", fieldErrors: { amount: "validation.paymentTooMuch" } }
       : { ok: false, error: "errors.generic" };
+  }
+  refresh();
+  return { ok: true };
+}
+
+/**
+ * A repayment from (recv) or to (paid) a person. It is spread over that person's open loans of the matching kind, oldest
+ * first, so the person's balance falls by exactly the amount. More than they still owe is refused before anything is written.
+ */
+export async function recordPersonPayment(input: unknown): Promise<ActionResult> {
+  const parsed = personPaymentSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: "errors.generic", fieldErrors: fieldErrors(parsed.error) };
+  const v = parsed.data;
+  const { supabase, user } = await requireUser();
+  const { data: debts, error: readError } = await supabase
+    .from("debts")
+    .select("id, person_name, principal, paid_amount")
+    .eq("direction", v.kind === "recv" ? "lent" : "borrowed")
+    .eq("is_settled", false)
+    .order("created_at", { ascending: true });
+  if (readError) return { ok: false, error: "errors.generic" };
+  const open = (debts ?? [])
+    .filter((d) => personKey(d.person_name) === personKey(v.personName))
+    .map((d) => ({ id: d.id, remaining: subMoney(d.principal, d.paid_amount) }));
+  const parts = allocatePayment(open, v.amount);
+  if (!parts) return { ok: false, error: "errors.generic", fieldErrors: { amount: "validation.paymentTooMuch" } };
+  for (const part of parts) {
+    const txId = crypto.randomUUID();
+    const { error } = await supabase.rpc("record_debt_payment", {
+      p_debt: part.debtId,
+      p_amount: part.amount,
+      p_account: v.accountId ?? undefined,
+      p_date: v.date,
+      ...(v.accountId ? { p_tx_id: txId, p_amount_enc: sealAmount("transactions", "amount_enc", txId, user.id, part.amount) } : {}),
+    });
+    if (error) {
+      refresh();
+      return { ok: false, error: "errors.generic" };
+    }
   }
   refresh();
   return { ok: true };

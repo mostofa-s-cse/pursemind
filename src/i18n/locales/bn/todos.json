@@ -5,8 +5,45 @@
     "placeholder": "করণীয় যোগ করুন",
     "button": "যোগ করুন",
     "dueDate": "শেষ তারিখ",
-    "noDate": "তারিখ নেই"
+    "noDate": "তারিখ নেই",
+    "today": "আজ",
+    "tomorrow": "আগামীকাল",
+    "pick": "তারিখ বেছে নিন"
   },
+  "rel": {
+    "today": "আজ",
+    "tomorrow": "আগামীকাল",
+    "yesterday": "গতকাল",
+    "overdue_one": "{{formatted}} দিন আগে",
+    "overdue_other": "{{formatted}} দিন আগে",
+    "soon_one": "{{formatted}} দিন পরে",
+    "soon_other": "{{formatted}} দিন পরে"
+  },
+  "progress": {
+    "open_one": "{{formatted}}টি বাকি",
+    "open_other": "{{formatted}}টি বাকি",
+    "allClear": "সব শেষ",
+    "overdue": "{{formatted}}টি মেয়াদোত্তীর্ণ",
+    "doneOf": "{{total}}টির মধ্যে {{done}}টি শেষ",
+    "dueToday": "আজ {{formatted}}টি"
+  },
+  "filter": {
+    "label": "দেখান",
+    "open": "বাকি",
+    "done": "শেষ",
+    "all": "সব"
+  },
+  "clearDone": {
+    "button": "শেষগুলো মুছুন",
+    "title": "শেষ হওয়া সব করণীয় মুছবেন?",
+    "description": "যেগুলোতে টিক দিয়েছেন সব মুছে যাবে। আর ফেরানো যাবে না।",
+    "confirm": "মুছুন",
+    "toast": "শেষ হওয়াগুলো মুছে গেছে"
+  },
+  "emptyOpen": "কিছু বাকি নেই",
+  "emptyOpenHint": "ওপরে নতুন কিছু যোগ করুন, বা “শেষ” ট্যাব দেখুন।",
+  "emptyDone": "এখনও কিছু শেষ হয়নি",
+  "emptyDoneHint": "কোনো করণীয়তে টিক দিলে এখানে দেখা যাবে।",
   "groups": {
     "overdue": "মেয়াদ পেরিয়েছে",
     "today": "আজ",
