@@ -25,7 +25,7 @@ import { APP_NAME } from "@/lib/brand";
  * The app's main navigation on shadcn's Sidebar: full width on desktop, collapses to icons (Ctrl/Cmd+B or the
  * header button, remembered in a cookie), and becomes a slide-in sheet on phones.
  */
-export function AppSidebar({ unread }: { unread: number }) {
+export function AppSidebar({ unread, showAi = true }: { unread: number; showAi?: boolean }) {
   const { t } = useT("common");
   const isActive = useIsActive();
   const { isMobile, setOpenMobile } = useSidebar();
@@ -63,7 +63,7 @@ export function AppSidebar({ unread }: { unread: number }) {
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupContent>{menu(PRIMARY_NAV)}</SidebarGroupContent>
+          <SidebarGroupContent>{menu(PRIMARY_NAV.filter((n) => showAi || n.href !== "/ai"))}</SidebarGroupContent>
         </SidebarGroup>
         <SidebarSeparator className="mx-3" />
         <SidebarGroup>
