@@ -3,3 +3,6 @@ allowBuilds:
   unrs-resolver: false
   core-js: false
   esbuild: false
+# jspdf pulls in dompurify; versions before 3.5.0 have a template-sanitising bypass (GHSA, high).
+overrides:
+  dompurify: ^3.5.1
