@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { groupTodos, type Todo } from "./todos-core";
+import { countTodos, daysUntil, groupTodos, type Todo } from "./todos-core";
 
 const todo = (id: string, over: Partial<Todo> = {}): Todo => ({ id, title: id, dueDate: null, done: false, doneAt: null, createdAt: "2026-11-01T00:00:00Z", ...over });
 
@@ -37,5 +37,24 @@ describe("groupTodos", () => {
   });
   it("gives five empty groups for an empty list", () => {
     assert.deepEqual(groupTodos([], today), { overdue: [], today: [], upcoming: [], noDate: [], done: [] });
+  });
+});
+
+describe("daysUntil", () => {
+  it("counts whole days, negative when overdue, across month ends", () => {
+    assert.equal(daysUntil("2026-12-05", "2026-12-05"), 0);
+    assert.equal(daysUntil("2026-12-06", "2026-12-05"), 1);
+    assert.equal(daysUntil("2026-12-03", "2026-12-05"), -2);
+    assert.equal(daysUntil("2027-01-02", "2026-12-30"), 3);
+  });
+});
+
+describe("countTodos", () => {
+  it("matches the groups", () => {
+    const g = groupTodos(
+      [todo("a", { dueDate: "2026-12-01" }), todo("b", { dueDate: "2026-12-05" }), todo("c", { dueDate: "2026-12-09" }), todo("d"), todo("e", { dueDate: "2026-11-20", done: true, doneAt: "2026-12-01T00:00:00Z" })],
+      "2026-12-05",
+    );
+    assert.deepEqual(countTodos(g), { open: 4, done: 1, overdue: 1, today: 1 });
   });
 });

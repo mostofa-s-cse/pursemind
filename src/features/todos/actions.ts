@@ -43,3 +43,12 @@ export async function deleteTodo(rawId: unknown): Promise<ActionResult> {
   refresh();
   return { ok: true };
 }
+
+/** Removes every todo that is ticked. Open ones are never touched. */
+export async function clearDoneTodos(): Promise<ActionResult> {
+  const { supabase } = await requireUser();
+  const { error } = await supabase.from("todos").delete().eq("done", true);
+  if (error) return { ok: false, error: "errors.generic" };
+  refresh();
+  return { ok: true };
+}

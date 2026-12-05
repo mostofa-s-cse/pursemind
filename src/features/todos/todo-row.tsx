@@ -12,7 +12,8 @@ import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { DatePicker } from "@/components/shared/date-picker";
 import { Field } from "@/components/shared/form";
 import { formatDate, today } from "@/lib/dates";
-import type { Todo } from "@/lib/data/todos-core";
+import { daysUntil, type Todo } from "@/lib/data/todos-core";
+import { formatNumber } from "@/lib/money";
 import { guard } from "@/lib/net/guard";
 import { cn } from "@/lib/utils";
 import { deleteTodo, saveTodo, setTodoDone } from "./actions";
@@ -74,11 +75,24 @@ function EditDialog({ todo, open, onOpenChange }: { todo: Todo; open: boolean; o
   );
 }
 
+/** "Today", "Tomorrow", "3 days ago", "In 5 days"; a plain date beyond a week ahead. */
+function dueLabel(t: (k: string, o?: Record<string, unknown>) => string, due: string, lng: string): string {
+  const n = daysUntil(due, today());
+  const formatted = (v: number) => formatNumber(v, lng, 0);
+  if (n === 0) return t("rel.today");
+  if (n === 1) return t("rel.tomorrow");
+  if (n === -1) return t("rel.yesterday");
+  if (n < 0) return t("rel.overdue", { count: -n, formatted: formatted(-n) });
+  if (n <= 7) return t("rel.soon", { count: n, formatted: formatted(n) });
+  return formatDate(due, lng, "short");
+}
+
 /** One todo: tick (optimistic, rolled back on failure), edit and delete. Shared by /todos and the calendar day panel. */
 export function TodoRow({ todo, lng, showDate = true }: { todo: Todo; lng: string; showDate?: boolean }) {
   const { t } = useT("todos");
   const { t: tc } = useT("common");
   const [done, setDone] = useState(todo.done);
+  const dueChip = todo.dueDate ? dueLabel(t, todo.dueDate, lng) : null;
   const [edit, setEdit] = useState(false);
   const [confirm, setConfirm] = useState(false);
   const [pending, start] = useTransition();
@@ -104,13 +118,15 @@ export function TodoRow({ todo, lng, showDate = true }: { todo: Todo; lng: strin
 
   return (
     <li className="group flex items-center gap-3 rounded-xl px-2 py-2 transition-colors hover:bg-muted/60">
-      <Checkbox checked={done} onCheckedChange={(v) => toggle(v === true)} aria-label={done ? t("untick") : t("tick")} className="size-5 rounded-md" />
+      <Checkbox checked={done} onCheckedChange={(v) => toggle(v === true)} aria-label={done ? t("untick") : t("tick")} className="size-5 rounded-full" />
       <div className="min-w-0 flex-1">
         <p className={cn("truncate text-sm", done && "text-muted-foreground line-through")}>{todo.title}</p>
-        {showDate && todo.dueDate && (
-          <p className={cn("text-xs", overdue ? "text-destructive" : "text-muted-foreground")}>{t("due", { date: formatDate(todo.dueDate, lng) })}</p>
-        )}
       </div>
+      {showDate && dueChip && (
+        <span className={cn("shrink-0 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-medium", done ? "bg-muted text-muted-foreground" : overdue ? "bg-destructive/10 text-destructive" : todo.dueDate === today() ? "bg-warning/15 text-warning" : "bg-muted text-muted-foreground")}>
+          {dueChip}
+        </span>
+      )}
       <div className="flex shrink-0 gap-0.5 opacity-100 transition-opacity @4xl/main:opacity-0 @4xl/main:group-focus-within:opacity-100 @4xl/main:group-hover:opacity-100">
         <Button variant="ghost" size="icon-sm" aria-label={t("edit.label")} onClick={() => setEdit(true)}>
           <PencilIcon aria-hidden="true" />

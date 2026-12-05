@@ -26,3 +26,15 @@ export function groupTodos(todos: Todo[], today: string): TodoGroups {
 type Row = { id: string; title: string; due_date: string | null; done: boolean; done_at: string | null; created_at: string };
 
 export const toTodo = (r: Row): Todo => ({ id: r.id, title: r.title, dueDate: r.due_date, done: r.done, doneAt: r.done_at, createdAt: r.created_at });
+
+/** Whole days from `today` to `due` (both YYYY-MM-DD): negative when overdue. */
+export function daysUntil(due: string, today: string): number {
+  const ms = (d: string) => Date.UTC(Number(d.slice(0, 4)), Number(d.slice(5, 7)) - 1, Number(d.slice(8, 10)));
+  return Math.round((ms(due) - ms(today)) / 86_400_000);
+}
+
+export type Counts = { open: number; done: number; overdue: number; today: number };
+
+export function countTodos(g: TodoGroups): Counts {
+  return { open: g.overdue.length + g.today.length + g.upcoming.length + g.noDate.length, done: g.done.length, overdue: g.overdue.length, today: g.today.length };
+}

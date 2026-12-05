@@ -36,6 +36,8 @@ export const transfersSearchSchema = z.object({
   ...pageParams,
 });
 
+export const todosSearchSchema = z.object({ show: z.enum(["open", "done", "all"]).catch("open") });
+
 export const budgetsSearchSchema = z.object({ month: opt(monthSchema) });
 export const calendarSearchSchema = z.object({ month: opt(monthSchema), day: opt(isoDateSchema) });
 

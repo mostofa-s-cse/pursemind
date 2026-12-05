@@ -1,22 +1,23 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
 import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { TaskItem, TaskList } from "@tiptap/extension-list";
 import { useT } from "next-i18next/client";
-import { ArrowLeftIcon, CheckIcon, Loader2Icon, TriangleAlertIcon } from "lucide-react";
+import { ArrowLeftIcon, CheckIcon, Loader2Icon, PinIcon, TriangleAlertIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { guard } from "@/lib/net/guard";
 import { cn } from "@/lib/utils";
-import { saveNote } from "./actions";
+import { formatDate } from "@/lib/dates";
+import { saveNote, setNotePinned } from "./actions";
 import { EditorToolbar } from "./editor-toolbar";
 import { NOTE_TITLE_MAX } from "./schemas";
 import { useAutosave } from "./use-autosave";
 
-export type EditorNote = { id: string; rawTitle: string; body: unknown; version: number };
+export type EditorNote = { id: string; rawTitle: string; body: unknown; version: number; pinned: boolean; updatedAt: string; folderName: string | null };
 
 /**
  * The note editor. Keyed by note id in the parent, so switching notes mounts a fresh editor: the props are only read
@@ -24,7 +25,8 @@ export type EditorNote = { id: string; rawTitle: string; body: unknown; version:
  * (and does not) reset what the person is typing.
  */
 export default function NoteEditor({ note, backHref }: { note: EditorNote; backHref: string }) {
-  const { t } = useT("notes");
+  const { t, i18n } = useT("notes");
+  const lng = i18n.language;
   const { t: tc } = useT("common");
   const titleRef = useRef(note.rawTitle);
   const versionRef = useRef(note.version);
@@ -32,6 +34,19 @@ export default function NoteEditor({ note, backHref }: { note: EditorNote; backH
   const savedJson = useRef<string | null>(null);
   const [title, setTitle] = useState(note.rawTitle);
   const [conflict, setConflict] = useState(false);
+  const [pinned, setPinned] = useState(note.pinned);
+  const [pinning, startPin] = useTransition();
+  const togglePin = () => {
+    const next = !pinned;
+    setPinned(next);
+    startPin(async () => {
+      const res = await guard(() => setNotePinned(note.id, next));
+      if (!res.ok) {
+        setPinned(!next);
+        toast.error(tc(res.error.replace(/^common:/, "")));
+      }
+    });
+  };
 
   const editor = useEditor({
     immediatelyRender: false,
@@ -87,6 +102,18 @@ export default function NoteEditor({ note, backHref }: { note: EditorNote; backH
         <Button variant="ghost" size="sm" nativeButton={false} render={<Link href={backHref} />} className="@2xl/main:hidden">
           <ArrowLeftIcon aria-hidden="true" />
           {t("backToList")}
+        </Button>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={togglePin}
+          disabled={pinning || conflict}
+          aria-pressed={pinned}
+          aria-label={pinned ? t("list.unpinNote") : t("list.pinNote")}
+          className={cn(pinned && "text-primary")}
+        >
+          <PinIcon className={cn(pinned && "fill-current")} aria-hidden="true" />
+          {pinned ? t("list.pinned") : t("menu.pin")}
         </Button>
         <p role="status" aria-live="polite" className={cn("ms-auto flex items-center gap-1.5 px-2 text-xs", status === "error" ? "text-destructive" : "text-muted-foreground")}>
           {status === "saving" && (
@@ -144,6 +171,10 @@ export default function NoteEditor({ note, backHref }: { note: EditorNote; backH
           }}
           className="w-full bg-transparent text-2xl font-semibold tracking-tight outline-none placeholder:text-muted-foreground/60"
         />
+        <p className="mt-1 text-xs text-muted-foreground">
+          {note.folderName && <>{note.folderName} · </>}
+          {t("list.edited", { date: formatDate(new Date(note.updatedAt), lng, "medium") })}
+        </p>
       </div>
 
       {editor && <EditorToolbar editor={editor} />}
