@@ -1,47 +1,36 @@
 import "server-only";
+import { cache } from "react";
 import { requireUser } from "./session";
 import { today } from "@/lib/dates";
-import { subMoney, sumMoney } from "@/lib/money";
+import { buildPeople, summarizeDebts, type DebtSide, type DebtSummary, type Person } from "@/features/debts/people";
 
-export type DebtSide = { amount: number; count: number; overdue: number };
-export type DebtSummary = { owedToMe: DebtSide; iOwe: DebtSide };
+export type { DebtSide, DebtSummary };
 
-/** Open (not settled) debts in each direction: what people still owe the user (lent) and what the user still owes (borrowed). */
-export async function getDebtSummary(): Promise<DebtSummary> {
+/** Every person the user has debts with, built once per request however many cards ask for it. */
+export const loadDebtPeople = cache(async (): Promise<Person[]> => {
   const { supabase } = await requireUser();
-  const { data, error } = await supabase.from("debts").select("direction, principal, paid_amount, due_date").eq("is_settled", false);
-  if (error) throw error;
-  const now = today();
-  const side = (direction: "lent" | "borrowed"): DebtSide => {
-    const rows = (data ?? []).filter((d) => d.direction === direction);
-    return {
-      amount: sumMoney(rows.map((d) => subMoney(d.principal, d.paid_amount))),
-      count: rows.length,
-      overdue: rows.filter((d) => d.due_date && d.due_date < now).length,
-    };
-  };
-  return { owedToMe: side("lent"), iOwe: side("borrowed") };
+  const [debts, payments] = await Promise.all([
+    supabase.from("debts").select("id, person_name, direction, principal, paid_amount, due_date, notes, created_at"),
+    supabase.from("debt_payments").select("id, debt_id, amount, payment_date, created_at"),
+  ]);
+  if (debts.error) throw debts.error;
+  if (payments.error) throw payments.error;
+  return buildPeople(debts.data ?? [], payments.data ?? []);
+});
+
+/** What people owe the user and what the user owes, per person, so it matches the debts page. */
+export async function getDebtSummary(): Promise<DebtSummary> {
+  return summarizeDebts(await loadDebtPeople(), today());
 }
 
 export type UpcomingDebt = { id: string; person: string; direction: "lent" | "borrowed"; remaining: number; dueDate: string };
 
-/** Open debts due on or before `until` (so overdue ones come first), soonest first. */
+/** People with money still open and a loan due on or before `until` (overdue first), soonest first. One row per person. */
 export async function listUpcomingDebts(until: string, limit = 5): Promise<UpcomingDebt[]> {
-  const { supabase } = await requireUser();
-  const { data, error } = await supabase
-    .from("debts")
-    .select("id, person_name, direction, principal, paid_amount, due_date")
-    .eq("is_settled", false)
-    .not("due_date", "is", null)
-    .lte("due_date", until)
-    .order("due_date", { ascending: true })
-    .limit(limit);
-  if (error) throw error;
-  return (data ?? []).map((d) => ({
-    id: d.id,
-    person: d.person_name,
-    direction: d.direction as "lent" | "borrowed",
-    remaining: subMoney(d.principal, d.paid_amount),
-    dueDate: d.due_date as string,
-  }));
+  const people = await loadDebtPeople();
+  return people
+    .filter((p) => p.balance !== 0 && p.dueDate !== null && p.dueDate <= until)
+    .sort((a, b) => (a.dueDate as string).localeCompare(b.dueDate as string) || a.name.localeCompare(b.name))
+    .slice(0, limit)
+    .map((p) => ({ id: p.key, person: p.name, direction: p.balance > 0 ? ("lent" as const) : ("borrowed" as const), remaining: Math.abs(p.balance), dueDate: p.dueDate as string }));
 }

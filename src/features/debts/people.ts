@@ -122,3 +122,23 @@ export function allocatePayment(open: { id: string; remaining: number }[], amoun
   }
   return left === 0 ? out : null;
 }
+
+export type DebtSide = { amount: number; count: number; overdue: number };
+export type DebtSummary = { owedToMe: DebtSide; iOwe: DebtSide };
+
+/**
+ * What people owe the user and what the user owes, one figure per person: someone lent to and borrowed from counts once,
+ * as what is left between you. `count` is people, not loans; `overdue` is people with a loan past its due date.
+ * The debts page and the dashboard both use this, so they always agree.
+ */
+export function summarizeDebts(people: Person[], todayDate: string): DebtSummary {
+  const side = (list: Person[], amountOf: (p: Person) => number): DebtSide => ({
+    amount: fromPaisa(list.reduce((a, p) => a + toPaisa(amountOf(p)), 0)),
+    count: list.length,
+    overdue: list.filter((p) => p.dueDate !== null && p.dueDate < todayDate).length,
+  });
+  return {
+    owedToMe: side(people.filter((p) => p.balance > 0), (p) => p.balance),
+    iOwe: side(people.filter((p) => p.balance < 0), (p) => -p.balance),
+  };
+}

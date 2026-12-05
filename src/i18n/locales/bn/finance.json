@@ -493,6 +493,8 @@
     "noneOpen": "কিছু বাকি নেই",
     "openCount_other": "{{formatted}}টি বাকি",
     "overdueCount_other": "{{formatted}}টির মেয়াদ পেরিয়েছে",
+    "peopleOpen_one": "{{formatted}} জন",
+    "peopleOpen_other": "{{formatted}} জন",
     "openCount_one": "{{formatted}}টি বাকি",
     "overdueCount_one": "{{formatted}}টির মেয়াদ পেরিয়েছে"
   },

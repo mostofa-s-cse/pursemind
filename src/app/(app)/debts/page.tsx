@@ -6,9 +6,10 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { PageHeader } from "@/components/shared/page-header";
 import { DebtsLedger } from "@/features/debts/debts-ledger";
 import { EntryButton, type PersonOption } from "@/features/debts/entry-form";
-import { buildPeople } from "@/features/debts/people";
+import { buildPeople, summarizeDebts } from "@/features/debts/people";
 import { requireUser } from "@/lib/data/session";
-import { formatMoney, sumMoney } from "@/lib/money";
+import { today } from "@/lib/dates";
+import { formatMoney } from "@/lib/money";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getT("common");
@@ -25,9 +26,8 @@ export default async function DebtsPage() {
   const list = debts ?? [];
   const people = buildPeople(list, payments ?? []);
   const options: PersonOption[] = people.map((p) => ({ key: p.key, name: p.name, balance: p.balance, openLent: p.openLent, openBorrowed: p.openBorrowed }));
-  // One figure per person: someone you lent to and borrowed from counts once, as what is left between you.
-  const owedToMe = sumMoney(people.filter((p) => p.balance > 0).map((p) => p.balance));
-  const iOwe = sumMoney(people.filter((p) => p.balance < 0).map((p) => -p.balance));
+  // Same figures as the dashboard: one per person, so someone you lent to and borrowed from counts once.
+  const { owedToMe, iOwe } = summarizeDebts(people, today());
 
   return (
     <div className="space-y-6">
@@ -35,8 +35,8 @@ export default async function DebtsPage() {
 
       <div className="grid grid-cols-2 gap-3 sm:gap-4">
         {[
-          { key: "owed", label: t("debts.owedToMe"), value: owedToMe, Icon: ArrowDownLeftIcon, from: "#1fb584", to: "#0b6b52" },
-          { key: "owe", label: t("debts.iOwe"), value: iOwe, Icon: ArrowUpRightIcon, from: "#f0624d", to: "#a62b4a" },
+          { key: "owed", label: t("debts.owedToMe"), value: owedToMe.amount, Icon: ArrowDownLeftIcon, from: "#1fb584", to: "#0b6b52" },
+          { key: "owe", label: t("debts.iOwe"), value: iOwe.amount, Icon: ArrowUpRightIcon, from: "#f0624d", to: "#a62b4a" },
         ].map(({ key, label, value, Icon: Ic, from, to }) => (
           <div
             key={key}

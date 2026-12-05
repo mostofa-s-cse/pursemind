@@ -491,6 +491,8 @@
     "empty": "No debts recorded",
     "emptyHint": "Lend or borrow money? Add it here so nothing is forgotten.",
     "noneOpen": "Nothing open",
+    "peopleOpen_one": "{{formatted}} person",
+    "peopleOpen_other": "{{formatted}} people",
     "openCount_one": "{{formatted}} open",
     "openCount_other": "{{formatted}} open",
     "overdueCount_one": "{{formatted}} overdue",

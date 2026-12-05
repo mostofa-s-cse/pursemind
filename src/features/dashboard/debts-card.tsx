@@ -11,7 +11,7 @@ export async function DebtsCard({ debts }: { debts: DebtSummary }) {
   const { t, lng } = await getT("finance");
   const note = (side: DebtSide) => {
     if (side.count === 0) return t("debts.noneOpen");
-    const open = t("debts.openCount", { count: side.count, formatted: formatNumber(side.count, lng, 0) });
+    const open = t("debts.peopleOpen", { count: side.count, formatted: formatNumber(side.count, lng, 0) });
     return side.overdue > 0 ? `${open} · ${t("debts.overdueCount", { count: side.overdue, formatted: formatNumber(side.overdue, lng, 0) })}` : open;
   };
   const cell = "press block rounded-2xl p-3.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";

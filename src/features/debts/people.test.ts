@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { allocatePayment, buildPeople, inRange, personKey, withRunningBalance, type DebtRow, type PaymentRow } from "./people";
+import { allocatePayment, buildPeople, inRange, personKey, summarizeDebts, withRunningBalance, type DebtRow, type PaymentRow } from "./people";
 
 const debt = (id: string, name: string, direction: "lent" | "borrowed", principal: number, paid: number, created: string, due: string | null = null): DebtRow => ({
   id, person_name: name, direction, principal, paid_amount: paid, due_date: due, notes: null, created_at: created,
@@ -54,4 +54,22 @@ test("a repayment is split over open loans, oldest first, and refuses more than 
   assert.equal(allocatePayment(open, 3000.01), null);
   assert.equal(allocatePayment(open, 0), null);
   assert.deepEqual(allocatePayment([{ id: "x", remaining: 0.1 }, { id: "y", remaining: 0.2 }], 0.3), [{ debtId: "x", amount: 0.1 }, { debtId: "y", amount: 0.2 }]);
+});
+
+test("the summary counts people once and nets someone who is on both sides", () => {
+  const people = buildPeople(
+    [
+      debt("a", "Rahim", "lent", 5000, 0, "2026-11-01T00:00:00Z", "2026-11-30"),
+      debt("b", "Rahim", "lent", 2000, 0, "2026-11-02T00:00:00Z"),
+      debt("c", "Karim", "borrowed", 10000, 4000, "2026-10-01T00:00:00Z"),
+      debt("d", "Sadia", "lent", 1500, 0, "2026-12-03T00:00:00Z"),
+      debt("e", "Sadia", "borrowed", 500, 0, "2026-12-04T00:00:00Z"),
+      debt("f", "Tanvir", "lent", 800, 800, "2026-09-01T00:00:00Z", "2026-09-30"),
+    ],
+    [pay("p", "c", 4000, "2026-11-30"), pay("q", "f", 800, "2026-10-10")],
+    day,
+  );
+  const s = summarizeDebts(people, "2026-12-05");
+  assert.deepEqual(s.owedToMe, { amount: 8000, count: 2, overdue: 1 });
+  assert.deepEqual(s.iOwe, { amount: 6000, count: 1, overdue: 0 });
 });
