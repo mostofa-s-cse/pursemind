@@ -18,7 +18,7 @@ const toggle = () => {
 };
 
 /** Hides a balance (for shoulder-surfing) until it is tapped; tap again to hide. Works inside a link without following it. */
-export function PrivateAmount({ children, className }: { children: React.ReactNode; className?: string }) {
+export function PrivateAmount({ children, className, hideIcon = false }: { children: React.ReactNode; className?: string; hideIcon?: boolean }) {
   const { t } = useT("finance");
   const shown = useSyncExternalStore(subscribe, () => revealed, () => false);
   return (
@@ -46,7 +46,7 @@ export function PrivateAmount({ children, className }: { children: React.ReactNo
       ) : (
         <>
           <span className="num tracking-widest" aria-hidden="true">••••••</span>
-          <EyeIcon className="size-[min(0.8em,1.1rem)] shrink-0 -translate-y-[0.1em] opacity-60" aria-hidden="true" />
+          {!hideIcon && <EyeIcon className="size-[min(0.8em,1.1rem)] shrink-0 -translate-y-[0.1em] opacity-60" aria-hidden="true" />}
         </>
       )}
     </span>
