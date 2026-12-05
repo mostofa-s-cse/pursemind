@@ -6,13 +6,16 @@ import { listChats } from "@/lib/data/ai-chats";
 import { requireUser } from "@/lib/data/session";
 import { getAiKey } from "@/lib/ai/key";
 import { env } from "@/lib/env";
+import { aiSearchSchema, parseSearch } from "@/lib/schemas/search";
+import { SummaryPanel } from "@/features/ai/summary-panel";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getT("common");
   return { title: t("nav.ai") };
 }
 
-export default async function AiPage() {
+export default async function AiPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const { summary } = parseSearch(aiSearchSchema, await searchParams);
   const { t, lng } = await getT("ai");
   const { supabase } = await requireUser();
   const { data } = await supabase
@@ -27,12 +30,15 @@ export default async function AiPage() {
     console.error("[ai] could not list chats", error instanceof Error ? error.name : error);
     return [];
   });
+  const configured = env().AI_STUB || !!(await getAiKey(supabase));
   const initial: SavedInsight[] = (data ?? []).map((r) => ({ id: r.id, kind: r.kind as SavedInsight["kind"], content: r.content, createdAt: r.created_at }));
 
   return (
     <div className="space-y-6">
       <PageHeader title={t("title")} description={t("subtitle")} />
-      <AiPanel configured={env().AI_STUB || !!(await getAiKey(supabase))} initial={initial} chats={chats} locale={lng} />
+      {/* The summary is plain arithmetic on the user's own rows, so it shows even when no AI key is set. */}
+      <SummaryPanel kind={summary} canAsk={configured} />
+      <AiPanel configured={configured} initial={initial} chats={chats} locale={lng} />
     </div>
   );
 }

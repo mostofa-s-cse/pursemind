@@ -8,10 +8,11 @@ import { isoDateSchema, localeSchema } from "@/lib/schemas/common";
 export const JOB_TYPES = ["notifications.sync", "ai.insight", "export.report", "restore.backup", "account.delete"] as const;
 export type JobType = (typeof JOB_TYPES)[number];
 
-export const AI_KINDS = ["monthly_analysis", "savings_tips", "forecast"] as const;
+export const AI_KINDS = ["monthly_analysis", "savings_tips", "forecast", "weekly_summary", "monthly_summary"] as const;
 
 export const jobPayloadSchemas = {
-  "notifications.sync": z.object({}).strict(),
+  // The language the user is reading now (the app's language cookie), so advice written in the background matches it.
+  "notifications.sync": z.object({ locale: localeSchema.optional() }).strict(),
   "ai.insight": z.object({ kind: z.enum(AI_KINDS), locale: localeSchema }).strict(),
   "export.report": z.object({ format: z.enum(["csv", "xlsx", "pdf"]), from: isoDateSchema, to: isoDateSchema }).strict(),
   // Storage object path of the already-validated backup file: <user id>/<uuid>.json

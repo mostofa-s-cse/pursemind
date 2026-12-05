@@ -5,6 +5,30 @@ export default function Loading() {
   return (
     <PageSkeleton>
       <HeaderSkeleton actions={false} />
+      {/* summary: tabs, three figures, category bars */}
+      <section className="space-y-4 rounded-2xl border bg-card p-4 sm:p-6">
+        <div className="flex items-start justify-between gap-3">
+          <div className="space-y-2">
+            <Skeleton className="h-5 w-56" />
+            <Skeleton className="h-4 w-72 max-w-full" />
+          </div>
+          <div className="flex gap-1.5">
+            <Skeleton className="h-8 w-24 rounded-full" />
+            <Skeleton className="h-8 w-24 rounded-full" />
+          </div>
+        </div>
+        <div className="grid grid-cols-3 gap-2 sm:gap-3">
+          {[0, 1, 2].map((i) => (
+            <Skeleton key={i} className="h-16 rounded-xl" />
+          ))}
+        </div>
+        {[70, 50, 35].map((w) => (
+          <div key={w} className="space-y-1.5">
+            <Skeleton className="h-4 w-1/2" />
+            <Skeleton className="h-1.5 rounded-full" style={{ width: `${w}%` }} />
+          </div>
+        ))}
+      </section>
       <PanelSkeleton chart />
       {/* chat: a list of chats beside the conversation */}
       <section className="rounded-2xl border bg-card p-4 sm:p-6">

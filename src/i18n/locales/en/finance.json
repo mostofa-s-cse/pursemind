@@ -173,6 +173,7 @@
         "setup": "Getting started checklist",
         "quick": "Quick actions (phones)",
         "kpis": "Income, expenses, net and savings",
+        "summary": "Weekly and monthly summary",
         "insights": "At a glance",
         "cashflow": "Income vs expenses",
         "upcoming": "Coming up",
@@ -569,6 +570,10 @@
     "retry": "Try again",
     "newCount": "{{count}} new",
     "emptyUnread": "No unread notifications",
+    "summaryWeek": "Your summary for last week ({{from}} – {{to}}) is ready.",
+    "summaryMonth": "Your summary for last month ({{from}} – {{to}}) is ready.",
+    "aiSummaryWeek": "The assistant wrote advice on last week ({{from}} – {{to}}).",
+    "aiSummaryMonth": "The assistant wrote advice on last month ({{from}} – {{to}}).",
     "todoDue": "To do: {{name}} (due {{date}})."
   }
 }

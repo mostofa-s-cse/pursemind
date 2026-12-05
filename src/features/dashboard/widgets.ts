@@ -10,6 +10,7 @@ export const WIDGET_IDS = [
   "quick",
   "kpis",
   "insights",
+  "summary",
   "cashflow",
   "upcoming",
   "budget",

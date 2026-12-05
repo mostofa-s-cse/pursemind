@@ -17,6 +17,7 @@ import { GoalsCard } from "@/features/dashboard/goals-card";
 import { HealthCard } from "@/features/dashboard/health-card";
 import { HeroCard } from "@/features/dashboard/hero-card";
 import { DebtsCard } from "@/features/dashboard/debts-card";
+import { SummaryCard } from "@/features/dashboard/summary-card";
 import { DeltaBadge } from "@/features/dashboard/delta-badge";
 import { InsightsStrip } from "@/features/dashboard/insights-strip";
 import { KpiCard } from "@/features/dashboard/kpi-card";
@@ -99,7 +100,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     show("upcoming") && <UpcomingCard key="upcoming" items={data.upcoming} />,
     show("budget") && <BudgetCard key="budget" usage={data.budgets} total={data.budgetTotal} spent={data.budgetSpent} remaining={data.budgetRemaining} />,
   ].filter(Boolean);
-  const goalsAndDebts = [show("goals") && <GoalsCard key="goals" goals={data.goals} />, show("debts") && <DebtsCard key="debts" debts={data.debts} />].filter(Boolean);
+  const goalsAndDebts = [show("summary") && <SummaryCard key="summary" />, show("goals") && <GoalsCard key="goals" goals={data.goals} />, show("debts") && <DebtsCard key="debts" debts={data.debts} />].filter(Boolean);
 
   return (
     <div className="space-y-6">
