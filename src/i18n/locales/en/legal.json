@@ -90,7 +90,7 @@
       },
       "ai": {
         "title": "AI processing",
-        "body": "AI features run only when you ask for an insight or use the chat. Then a summary of the relevant figures from your account (for example totals by category), and your question, is sent to Anthropic, which provides the AI model, to produce the answer. Your password, email and uploaded files are not sent. Under its commercial terms, Anthropic does not use this data to train its models. If you never use the AI features, nothing is sent."
+        "body": "AI features run only when you ask for an insight or use the chat. Then a summary of the relevant figures from your account (for example totals by category), and your question, is sent to Google, which provides the AI model (Gemini), to produce the answer. Your password and email are not sent. How Google handles this data is set by its Gemini API terms. If you never use the AI features, nothing is sent."
       },
       "access": {
         "title": "Who at PurseMind can see your data",
@@ -98,7 +98,7 @@
       },
       "providers": {
         "title": "Service providers who handle data for us",
-        "body": "Supabase hosts the database, sign-in and file storage. Vercel hosts the website. Anthropic provides the AI features, only when you use them. Upstash stores short-lived counters used to limit abuse. Cloudflare Turnstile checks that sign-ins and sign-ups come from people, not bots. An email delivery service sends account emails. Each provider processes data only to provide its service to us."
+        "body": "Supabase hosts the database, sign-in and file storage. Vercel hosts the website. Google provides the AI features (Gemini), only when you use them. Upstash stores short-lived counters used to limit abuse. Cloudflare Turnstile checks that sign-ins and sign-ups come from people, not bots. An email delivery service sends account emails. Each provider processes data only to provide its service to us."
       },
       "location": {
         "title": "Where your data is stored",

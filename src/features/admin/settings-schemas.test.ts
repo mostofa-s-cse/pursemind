@@ -41,7 +41,7 @@ describe("settings form schemas", () => {
   it("AI limits: blank means unset, numbers are bounded, model id is checked", () => {
     const r = save("ai_limits", { model: " ", insights_per_hour: "", chat_per_hour: "30", receipt_per_hour: " 5 " });
     assert.deepEqual(r.data?.value, { chat_per_hour: 30, receipt_per_hour: 5 });
-    assert.deepEqual(save("ai_limits", { model: "claude-opus-5-5", insights_per_hour: "", chat_per_hour: "", receipt_per_hour: "" }).data?.value, { model: "claude-opus-5-5" });
+    assert.deepEqual(save("ai_limits", { model: "gemini-3.1-flash-lite", insights_per_hour: "", chat_per_hour: "", receipt_per_hour: "" }).data?.value, { model: "gemini-3.1-flash-lite" });
     for (const bad of ["0", "501", "1.5", "abc", "-3"]) {
       assert.equal(save("ai_limits", { model: "", insights_per_hour: bad, chat_per_hour: "", receipt_per_hour: "" }).success, false, bad);
     }
@@ -84,9 +84,9 @@ describe("settings form schemas", () => {
   });
 
   it("AI key: trims, and refuses spaces, quotes and short junk", () => {
-    const ok = aiKeySchema.safeParse({ key: "  sk-ant-api03-abcdefghijklmnop  ", password: "p" });
-    assert.equal(ok.success && ok.data.key, "sk-ant-api03-abcdefghijklmnop");
-    for (const bad of ["short", "sk-ant api03 abcdefghijklmnop", '"sk-ant-api03-abcdefghijklmnop"', ""]) assert.equal(aiKeySchema.safeParse({ key: bad, password: "p" }).success, false, bad);
-    assert.equal(aiKeySchema.safeParse({ key: "sk-ant-api03-abcdefghijklmnop", password: "" }).success, false);
+    const ok = aiKeySchema.safeParse({ key: "  AQ.Ab8abcdefghijklmnop  ", password: "p" });
+    assert.equal(ok.success && ok.data.key, "AQ.Ab8abcdefghijklmnop");
+    for (const bad of ["short", "AQ.Ab8 abcdefghijklmnop", '"AQ.Ab8abcdefghijklmnop"', ""]) assert.equal(aiKeySchema.safeParse({ key: bad, password: "p" }).success, false, bad);
+    assert.equal(aiKeySchema.safeParse({ key: "AQ.Ab8abcdefghijklmnop", password: "" }).success, false);
   });
 });

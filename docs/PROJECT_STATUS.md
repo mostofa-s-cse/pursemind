@@ -16,7 +16,7 @@ Owner: GitHub `mostofa-s-cse`. Repo: `mostofa-s-cse/pursemind` (private; renamed
 - Supabase: Postgres, Auth, Storage. Client libs `@supabase/supabase-js` and `@supabase/ssr`. No Prisma.
 - Forms: react-hook-form + zod v4. Charts: Recharts. Toasts: sonner. Theme: next-themes.
 - i18n: `next-i18next` v16 in cookie mode (no `/en` in URLs), namespaces `common auth finance reports ai settings`.
-- AI: `@anthropic-ai/sdk`, default model `claude-opus-5-5` (override with `ANTHROPIC_MODEL`).
+- AI: Google Gemini over plain REST (`src/lib/ai/gemini.ts`, no SDK), default model `gemini-3.1-flash-lite` (override with `GEMINI_MODEL` or Admin > Settings > AI). Key: `GEMINI_API_KEY` (the old name `ANTHROPIC_API_KEY` is still read) or the admin screen.
 - Exports: `exceljs` (xlsx), `jspdf` + `jspdf-autotable` (pdf), hand-written CSV.
 
 ## Run it
@@ -109,7 +109,7 @@ src/app/(app)/             all signed-in pages; layout loads accounts+categories
 src/app/api/               export, backup, restore, ai/{insights,chat,receipt}
 src/features/<name>/       schemas.ts (zod, shared) · actions.ts ("use server") · client forms/UI
 src/lib/data/              server-only reads (cached with React cache where useful)
-src/lib/ai/                claude.ts (single askClaude), context.ts (facts the model may use), guard.ts
+src/lib/ai/                model.ts (single askAi, Gemini only), gemini.ts (request and response helpers), context.ts (facts the model may use), guard.ts
 src/lib/supabase/          client.ts, server.ts, proxy.ts (session refresh + route gate)
 src/proxy.ts               Next 16 name for middleware: global/auth/write rate limits, session gate, CSP nonce
 src/lib/security/          rate-limit.ts (tiers), csp.ts, origin.ts (CSRF), audit.ts, turnstile.ts
@@ -487,3 +487,8 @@ Design: `docs/superpowers/specs/2026-11-26-notes-todos-design.md`. Plan: `docs/s
 - **/todos:** progress card (conic ring from the done share, open and overdue counts), quick add with None / Today / Tomorrow chips and a "Pick date" chip that reveals the shadcn `DatePicker`, filter links (`?show=open|done|all`, `todosSearchSchema`), group headings with counts, a relative due chip on each row ("Today", "Tomorrow", "3 days ago", "In 5 days", a date beyond a week; `daysUntil` in `todos-core.ts`), and "Clear done" (`clearDoneTodos`, behind a confirm). The calendar day panel uses the same `TodoRow` and `TodoAdd` (with `fixedDate` there are no chips).
 - **/notes:** the three panes stay. The list gets "Pinned" and "Others" headings (only when something is pinned) and a folder tag per note in All notes, the folder column is a card on wide screens, and the editor header has a pin toggle plus a "folder · edited date" line under the title. The editor, autosave and conflict logic are untouched. Migration 041 makes the `notes` update trigger move the edit date only when the title or body ciphertext changes, so pinning, moving, trashing and restoring keep it (covered in `notes.test.sql`).
 - Loading skeletons for both pages follow the new layouts.
+
+## Gemini only, saved AI chats (2026-12-05)
+
+- **Gemini only.** The Anthropic SDK and the Claude code path are gone; `src/lib/ai/claude.ts` became `model.ts` (`askClaude` is now `askAi`). `GEMINI_API_KEY` replaces `ANTHROPIC_API_KEY` (still read as a fallback so an existing deployment keeps working; `ANTHROPIC_MODEL` is no longer read). The admin-stored secret keeps its internal name `anthropic_api_key` because the name is part of its ciphertext. The default model is `gemini-3.1-flash-lite`: with the same 19-token prompt `gemini-3.8-flash` took 104 s on this key, `gemini-3.5-flash` 18 s and `gemini-3.1-flash-lite` 5 s. Chat asks for `thinkingLevel: low` on Gemini 3 and later (`thinkingFor`). The Terms, Privacy Policy and landing FAQ now name Google as the AI provider and no longer claim that the data is not used for training: **re-read them (and Google's Gemini API terms for the plan your key is on) before launch.**
+- **Saved chats** (`/ai`): migration 042 adds `ai_chats` and `ai_chat_messages` (RLS, titles and messages are AES-256-GCM ciphertext from a key derived from `DATA_ENCRYPTION_KEY`, `src/lib/chat-crypto.ts`; account deletion and chat deletion cascade; `ai-chats.test.sql`). `POST /api/ai/chat` takes `{ chatId?, message }`, builds the history from the saved chat (last 10 messages), and saves question and answer together only after the model answered (`saveExchange`); if saving fails the answer is still shown with a warning. The chat panel (`chat-panel.tsx`) has a list grouped by Today / Yesterday / Previous 7 days / Older, New chat, open, and delete behind a confirm; a bubble is as wide as its text. Chats are not part of the backup file.

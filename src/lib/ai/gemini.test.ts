@@ -1,14 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { providerOf, readGeminiResponse, toGeminiRequest } from "./gemini";
-
-describe("providerOf", () => {
-  it("treats sk-ant- keys as Anthropic and everything else as Gemini", () => {
-    assert.equal(providerOf("sk-ant-api03-abc"), "anthropic");
-    assert.equal(providerOf("AQ.Ab8RN6Lc"), "gemini");
-    assert.equal(providerOf("AIzaSyExample"), "gemini");
-  });
-});
+import { readGeminiResponse, thinkingFor, toGeminiRequest } from "./gemini";
 
 describe("toGeminiRequest", () => {
   it("maps system, roles and plain text", () => {
@@ -45,5 +37,22 @@ describe("readGeminiResponse", () => {
     assert.deepEqual(readGeminiResponse(ok([{ text: "  " }])), { ok: false, code: "empty" });
     assert.deepEqual(readGeminiResponse(null), { ok: false, code: "empty" });
     assert.deepEqual(readGeminiResponse({}), { ok: false, code: "empty" });
+  });
+});
+
+describe("thinkingFor", () => {
+  it("asks Gemini 3 and later for low thinking when a quick answer is wanted", () => {
+    assert.deepEqual(thinkingFor("gemini-3.8-flash", "low"), { thinkingConfig: { thinkingLevel: "low" } });
+    assert.deepEqual(thinkingFor("gemini-3-flash-preview", "low"), { thinkingConfig: { thinkingLevel: "low" } });
+  });
+  it("leaves older models and other efforts alone", () => {
+    assert.deepEqual(thinkingFor("gemini-2.5-flash", "low"), {});
+    assert.deepEqual(thinkingFor("gemini-3.8-flash", "medium"), {});
+    assert.deepEqual(thinkingFor("gemini-3.8-flash", undefined), {});
+    assert.deepEqual(thinkingFor(undefined, "low"), {});
+  });
+  it("is put into the request", () => {
+    const r = toGeminiRequest({ system: "s", messages: [{ role: "user", content: "hi" }], maxTokens: 100, model: "gemini-3.8-flash", effort: "low" });
+    assert.deepEqual((r.generationConfig as Record<string, unknown>).thinkingConfig, { thinkingLevel: "low" });
   });
 });

@@ -25,6 +25,15 @@
     "title": "Ask about your money",
     "hint": "Answers use your real balances, budgets and transactions.",
     "placeholder": "e.g. Why was my spending high this month?",
+    "new": "New chat",
+    "history": "Chats",
+    "noChats": "No saved chats yet. Ask something and it is kept here.",
+    "groups": { "today": "Today", "yesterday": "Yesterday", "week": "Previous 7 days", "older": "Older" },
+    "delete": { "label": "Delete chat", "title": "Delete this chat?", "description": "The whole conversation is removed. This cannot be undone.", "confirm": "Delete", "toast": "Chat deleted" },
+    "notSaved": "The answer is shown, but this chat could not be saved.",
+    "loadError": "Could not open this chat.",
+    "assistant": "Assistant",
+    "you": "You",
     "send": "Send",
     "s1": "Where can I cut spending this month?",
     "s2": "Will I stay within my budget?",
@@ -32,7 +41,7 @@
   },
   "setup": {
     "title": "AI isn’t switched on yet",
-    "body": "Add your Anthropic API key to the server environment to enable insights. It never leaves the server."
+    "body": "Add a Google AI Studio (Gemini) API key to the server environment to enable insights. It never leaves the server."
   },
   "errors": {
     "generic": "The assistant couldn’t answer right now. Please try again.",

@@ -30,7 +30,7 @@ export const announcementSchema = z.object({
 
 const perHour = z.number().int().min(1).max(500);
 export const aiLimitsSchema = z.object({
-  model: z.string().trim().regex(/^[a-z0-9][a-z0-9._-]{2,79}$/i, "Use a model id such as claude-opus-5-5").optional(),
+  model: z.string().trim().regex(/^[a-z0-9][a-z0-9._-]{2,79}$/i, "Use a model id such as gemini-3.1-flash-lite").optional(),
   insights_per_hour: perHour.optional(),
   chat_per_hour: perHour.optional(),
   receipt_per_hour: perHour.optional(),

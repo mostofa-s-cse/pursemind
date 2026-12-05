@@ -1,18 +1,17 @@
 "use client";
 
 import { isNetworkError, NET_CODES } from "@/lib/net/guard";
-import { useRef, useState, useTransition } from "react";
+import { useState } from "react";
 import { useT } from "next-i18next/client";
-import { BrainCircuitIcon, Loader2Icon, SendIcon, SparklesIcon, TrendingUpIcon, PiggyBankIcon } from "lucide-react";
+import { BrainCircuitIcon, Loader2Icon, SparklesIcon, TrendingUpIcon, PiggyBankIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Markdown } from "@/components/shared/markdown";
 import { cn } from "@/lib/utils";
 import { enqueueFailureCode, pollJob } from "@/lib/jobs/client";
+import { ChatPanel, type ChatItem } from "./chat-panel";
 
 type Kind = "monthly_analysis" | "savings_tips" | "forecast";
 export type SavedInsight = { id: string; kind: Kind; content: string; createdAt: string };
-type Msg = { role: "user" | "assistant"; content: string };
 
 const KINDS: { kind: Kind; icon: typeof BrainCircuitIcon }[] = [
   { kind: "monthly_analysis", icon: BrainCircuitIcon },
@@ -20,17 +19,12 @@ const KINDS: { kind: Kind; icon: typeof BrainCircuitIcon }[] = [
   { kind: "forecast", icon: TrendingUpIcon },
 ];
 
-export function AiPanel({ configured, initial, locale }: { configured: boolean; initial: SavedInsight[]; locale: string }) {
+export function AiPanel({ configured, initial, chats, locale }: { configured: boolean; initial: SavedInsight[]; chats: ChatItem[]; locale: string }) {
   const { t } = useT("ai");
   const [insights, setInsights] = useState(initial);
   const [active, setActive] = useState<Kind>(initial[0]?.kind ?? "monthly_analysis");
   const [loading, setLoading] = useState<Kind | null>(null);
   const [error, setError] = useState<string | null>(null);
-
-  const [chat, setChat] = useState<Msg[]>([]);
-  const [input, setInput] = useState("");
-  const [sending, startSend] = useTransition();
-  const endRef = useRef<HTMLDivElement>(null);
 
   const fail = (code: string) =>
     setError(NET_CODES.has(code) ? t(`common:errors.${code}`) : t(`errors.${["not_configured", "rate_limited", "not_enough_data", "refused", "overloaded", "busy", "timeout", "feature_disabled"].includes(code) ? code : "generic"}`));
@@ -56,36 +50,15 @@ export function AiPanel({ configured, initial, locale }: { configured: boolean; 
     }
   };
 
-  const send = (text: string) => {
-    const q = text.trim();
-    if (!q || sending) return;
-    setError(null);
-    const next: Msg[] = [...chat, { role: "user", content: q }];
-    setChat(next);
-    setInput("");
-    startSend(async () => {
-      try {
-        const res = await fetch("/api/ai/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: next.slice(-10) }) });
-        const data = await res.json();
-        if (!res.ok) return fail(data.error);
-        setChat((c) => [...c, { role: "assistant", content: data.content }]);
-        setTimeout(() => endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" }), 50);
-      } catch (error) {
-        fail(isNetworkError(error) ? "offline" : "server");
-      }
-    });
-  };
-
   const current = insights.find((i) => i.kind === active);
   const fmt = (iso: string) => new Intl.DateTimeFormat(locale === "bn" ? "bn-BD" : "en-BD", { dateStyle: "medium", timeStyle: "short" }).format(new Date(iso));
-  const suggestions = [t("chat.s1"), t("chat.s2"), t("chat.s3")];
 
   if (!configured) {
     return (
       <div role="status" className="rounded-2xl border border-dashed bg-card p-6 text-sm">
         <p className="font-medium">{t("setup.title")}</p>
         <p className="mt-1 text-muted-foreground">{t("setup.body")}</p>
-        <code className="mt-3 block rounded-lg bg-muted px-3 py-2 text-xs">ANTHROPIC_API_KEY=sk-ant-…</code>
+        <code className="mt-3 block rounded-lg bg-muted px-3 py-2 text-xs">GEMINI_API_KEY=AQ.…</code>
       </div>
     );
   }
@@ -145,48 +118,7 @@ export function AiPanel({ configured, initial, locale }: { configured: boolean; 
         )}
       </section>
 
-      <section className="rounded-2xl border bg-card p-4 sm:p-6">
-        <h2 className="mb-1 font-semibold">{t("chat.title")}</h2>
-        <p className="mb-4 text-sm text-muted-foreground">{t("chat.hint")}</p>
-
-        {chat.length === 0 ? (
-          <div className="mb-4 flex flex-wrap gap-2">
-            {suggestions.map((s) => (
-              <button key={s} type="button" onClick={() => send(s)} className="rounded-full border bg-background px-3 py-1.5 text-start text-xs hover:bg-muted">
-                {s}
-              </button>
-            ))}
-          </div>
-        ) : (
-          <ul className="mb-4 max-h-[28rem] space-y-3 overflow-y-auto" aria-live="polite">
-            {chat.map((m, i) => (
-              <li key={i} className={cn("max-w-[92%] rounded-2xl px-4 py-2.5 text-sm", m.role === "user" ? "ms-auto bg-primary text-primary-foreground" : "bg-muted")}>
-                {m.role === "user" ? m.content : <Markdown text={m.content} />}
-              </li>
-            ))}
-            {sending && (
-              <li className="flex items-center gap-2 text-xs text-muted-foreground">
-                <Loader2Icon className="size-3.5 animate-spin" aria-hidden="true" />
-                {t("thinking")}
-              </li>
-            )}
-            <div ref={endRef} />
-          </ul>
-        )}
-
-        <form
-          className="flex gap-2"
-          onSubmit={(e) => {
-            e.preventDefault();
-            send(input);
-          }}
-        >
-          <Input value={input} onChange={(e) => setInput(e.target.value)} maxLength={1500} placeholder={t("chat.placeholder")} aria-label={t("chat.placeholder")} className="h-10" />
-          <Button type="submit" size="lg" disabled={sending || !input.trim()} aria-label={t("chat.send")}>
-            <SendIcon aria-hidden="true" />
-          </Button>
-        </form>
-      </section>
+      <ChatPanel initialChats={chats} />
     </div>
   );
 }

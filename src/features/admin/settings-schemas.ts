@@ -63,7 +63,7 @@ export const aiLimitsForm = z
       .string()
       .trim()
       .max(80)
-      .refine((s) => s === "" || /^[a-z0-9][a-z0-9._-]{2,79}$/i.test(s), "Use a model id such as claude-opus-5-5 or gemini-3.8-flash"),
+      .refine((s) => s === "" || /^[a-z0-9][a-z0-9._-]{2,79}$/i.test(s), "Use a model id such as gemini-3.1-flash-lite"),
     insights_per_hour: optionalPerHour,
     chat_per_hour: optionalPerHour,
     receipt_per_hour: optionalPerHour,
@@ -108,7 +108,7 @@ export const defaultsForm = z
   .transform(({ language, theme }) => (language === "auto" ? { theme } : { language, theme }));
 export const deletionForm = z.object({ grace_days: z.coerce.number().pipe(z.union([z.literal(15), z.literal(30)])) });
 
-/** Anthropic keys look like sk-ant-...; the check is loose on purpose (formats change) but rejects pasted spaces and junk. */
+/** Google AI Studio keys look like AQ.… or AIza…; the check is loose on purpose (formats change) but rejects pasted spaces and junk. */
 export const aiKeySchema = z.object({ key: z.string().trim().min(20, "That looks too short for an API key").max(300, "That looks too long for an API key").regex(/^[A-Za-z0-9._-]+$/, "Use the key only, with no spaces or quotes"), password });
 export const clearAiKeySchema = z.object({ password });
 

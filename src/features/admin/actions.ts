@@ -145,7 +145,7 @@ export async function saveAiKey(input: unknown): Promise<ActionResult> {
   return { ok: true };
 }
 
-/** Removes the stored key; the ANTHROPIC_API_KEY environment variable, if any, applies again. */
+/** Removes the stored key; the GEMINI_API_KEY environment variable, if any, applies again. */
 export async function clearAiKey(input: unknown): Promise<ActionResult> {
   const parsed = clearAiKeySchema.safeParse(input);
   if (!parsed.success) return invalid(parsed.error);

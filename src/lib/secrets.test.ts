@@ -8,10 +8,10 @@ const other = randomBytes(32).toString("base64");
 
 describe("secrets", () => {
   it("round-trips and never contains the plain text", () => {
-    const blob = encryptSecret("sk-ant-api03-very-secret", "anthropic_api_key", key);
+    const blob = encryptSecret("AQ.very-secret", "anthropic_api_key", key);
     assert.ok(blob.startsWith("v1."));
     assert.ok(!blob.includes("very-secret"));
-    assert.equal(decryptSecret(blob, "anthropic_api_key", key), "sk-ant-api03-very-secret");
+    assert.equal(decryptSecret(blob, "anthropic_api_key", key), "AQ.very-secret");
   });
   it("uses a fresh nonce each time", () => {
     assert.notEqual(encryptSecret("same", "n", key), encryptSecret("same", "n", key));

@@ -1,12 +1,12 @@
 import { z } from "zod";
-import { AiError } from "../../src/lib/ai/claude";
+import { AiError } from "../../src/lib/ai/model";
 import { generateInsight } from "../../src/lib/ai/insight";
 import { jobPayloadSchemas } from "../../src/lib/jobs/schemas";
 import { PermanentError } from "../errors";
 import { defineHandler } from "./types";
 
 /**
- * Claude insight for one user. Expected, non-retryable outcomes (no data, refusal, AI not configured) become permanent
+ * AI insight for one user. Expected, non-retryable outcomes (no data, refusal, AI not configured) become permanent
  * failures with a short code the UI can translate. Rate limits and upstream errors are retried with backoff.
  */
 export const aiInsight = defineHandler({

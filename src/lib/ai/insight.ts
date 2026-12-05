@@ -1,5 +1,5 @@
 import "server-only";
-import { askClaude, AiError, currentModel, FINANCE_SYSTEM } from "@/lib/ai/claude";
+import { askAi, AiError, currentModel, FINANCE_SYSTEM } from "@/lib/ai/model";
 import { buildFinancialContext, hasEnoughData } from "@/lib/ai/context";
 import { requireUser } from "@/lib/data/session";
 import type { AI_KINDS } from "@/lib/jobs/schemas";
@@ -25,7 +25,7 @@ const TASKS = {
 export type Insight = { id: string; createdAt: string; content: string; kind: InsightKind };
 
 /**
- * Builds the user's financial context, asks Claude, stores and returns the insight. Runs as the current user
+ * Builds the user's financial context, asks the model, stores and returns the insight. Runs as the current user
  * (RLS applies), whether that is a web request or the background worker. Throws AiError for expected failures.
  */
 export async function generateInsight(kind: InsightKind, locale: "en" | "bn"): Promise<Insight> {
@@ -33,7 +33,7 @@ export async function generateInsight(kind: InsightKind, locale: "en" | "bn"): P
   const ctx = await buildFinancialContext();
   if (!hasEnoughData(ctx)) throw new AiError("not_enough_data");
 
-  const content = await askClaude({
+  const content = await askAi({
     system: FINANCE_SYSTEM(locale),
     maxTokens: 3000,
     messages: [{ role: "user", content: `<financial_data>\n${JSON.stringify(ctx)}\n</financial_data>\n\nTask:\n${TASKS[kind]}` }],

@@ -6,9 +6,9 @@ const base = { NEXT_PUBLIC_SUPABASE_URL: "http://127.0.0.1:54321", NEXT_PUBLIC_S
 
 describe("env", () => {
   it("applies defaults and treats blank values as unset", () => {
-    const e = parseEnv({ ...base, ANTHROPIC_API_KEY: "", ANTHROPIC_MODEL: "", NEXT_PUBLIC_SITE_URL: "", UPSTASH_REDIS_REST_URL: "", UPSTASH_REDIS_REST_TOKEN: "" });
-    assert.equal(e.ANTHROPIC_API_KEY, undefined);
-    assert.equal(e.ANTHROPIC_MODEL, "claude-opus-5-5");
+    const e = parseEnv({ ...base, GEMINI_API_KEY: "", GEMINI_MODEL: "", NEXT_PUBLIC_SITE_URL: "", UPSTASH_REDIS_REST_URL: "", UPSTASH_REDIS_REST_TOKEN: "" });
+    assert.equal(e.GEMINI_API_KEY, undefined);
+    assert.equal(e.GEMINI_MODEL, undefined);
     assert.equal(e.NEXT_PUBLIC_SITE_URL, "http://localhost:3000");
     assert.equal(e.UPSTASH_REDIS_REST_URL, undefined);
   });
@@ -28,7 +28,7 @@ describe("env", () => {
   });
   it("error messages never contain the secret values", () => {
     try {
-      parseEnv({ ...base, ANTHROPIC_API_KEY: "short", UPSTASH_REDIS_REST_TOKEN: "SUPER-SECRET-TOKEN-VALUE" });
+      parseEnv({ ...base, GEMINI_API_KEY: "short", UPSTASH_REDIS_REST_TOKEN: "SUPER-SECRET-TOKEN-VALUE" });
       assert.fail("should have thrown");
     } catch (e) {
       assert.doesNotMatch(String((e as Error).message), /SUPER-SECRET-TOKEN-VALUE|short/);
